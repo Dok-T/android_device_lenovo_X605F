@@ -1,0 +1,177 @@
+name: LineageOS 16.0 build (X605F)
+on:
+  push:
+    branches: [main, lineage-16.0]
+  workflow_dispatch:
+    inputs:
+      publish:
+        type: boolean
+        description: Create a draft prerelease with the successful artifacts
+        default: false
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify source dependencies
+        run: |
+          bash -n tools/restore-prebuilts.sh
+          bash tools/restore-prebuilts.sh
+          test -s configs/wifi/WCNSS_qcom_wlan_nv.bin
+          grep -q 'PRODUCT_DEVICE := X605F' lineage_X605F.mk
+  build:
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build]')
+    concurrency:
+      group: build-X605F-lineage-16.0
+      cancel-in-progress: true
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    env:
+      SRC: /mnt/android
+      OUT_DIR: /home/runner/out
+      USE_CCACHE: "1"
+      CCACHE_EXEC: /usr/bin/ccache
+      CCACHE_DIR: /home/runner/.ccache
+      WITHOUT_CHECK_API: "true"
+      SKIP_ABI_CHECKS: "true"
+      LC_ALL: C
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: bash tools/restore-prebuilts.sh
+      - name: Job clock
+        run: echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: Free the runner's disk
+        run: |
+          df -h / /mnt
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/local/share/boost \
+            /usr/share/swift /usr/local/.ghcup /usr/local/share/powershell /usr/local/share/chromium \
+            /usr/local/lib/node_modules /opt/microsoft /opt/google /usr/lib/jvm /usr/local/julia* /opt/az \
+            /usr/local/share/vcpkg /usr/share/miniconda /usr/local/aws-cli /usr/local/aws-sam-cli \
+            /usr/share/kotlinc /opt/pipx /usr/local/n /usr/share/sbt /usr/share/gradle-* /usr/share/apache-maven-* \
+            "$HOME/.rustup" "$HOME/.cargo"
+          sudo docker image prune -a -f >/dev/null 2>&1 || true
+          sudo apt-get remove -y --purge '^llvm-.*' '^clang-.*' '^php.*' '^mysql-.*' '^mongodb-.*' '^dotnet-.*' \
+            azure-cli google-cloud-cli google-chrome-stable firefox powershell mono-devel >/dev/null 2>&1 || true
+          sudo apt-get autoremove -y >/dev/null 2>&1 || true; sudo apt-get clean
+          sudo mkdir -p "$SRC" && sudo chown "$USER" "$SRC"
+          df -h / /mnt
+
+      - name: Swap (8 GiB)
+        run: |
+          sudo fallocate -l 8G /mnt/swapfile && sudo chmod 600 /mnt/swapfile && sudo mkswap /mnt/swapfile >/dev/null && sudo swapon /mnt/swapfile
+          free -g
+
+      - name: Build packages (LineageOS wiki, Pie)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bc bison build-essential ccache curl flex g++-multilib gcc-multilib git gnupg \
+            gperf imagemagick lib32ncurses5-dev lib32readline-dev lib32z1-dev liblz4-tool libncurses5 libncurses5-dev \
+            libsdl1.2-dev libssl-dev libxml2 libxml2-utils lzop pngcrush rsync schedtool squashfs-tools xsltproc zip \
+            zlib1g-dev python2 zstd git-lfs >/dev/null
+
+          mkdir -p ~/bin && ln -sf /usr/bin/python2 ~/bin/python
+          mkdir -p ~/bin && curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo > ~/bin/repo && chmod a+x ~/bin/repo
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+          git config --global user.name "X605F CI"
+          git config --global user.email "ci@x605f.invalid"
+          git config --global color.ui false
+
+
+      - name: Sync Android sources
+        working-directory: /mnt/android
+        run: |
+          repo init -u https://github.com/LineageOS/android.git -b lineage-16.0 -g default,-darwin,-mips --depth=1 --no-clone-bundle
+          for i in 1 2 3 4; do
+            repo sync -c -j6 --no-tags --no-clone-bundle --optimized-fetch && break
+            if [ "$i" = 4 ]; then exit 1; fi
+            sleep 40
+          done
+          mkdir -p device/lenovo/X605F
+          rsync -a --exclude=.git --exclude=.github "$GITHUB_WORKSPACE/" device/lenovo/X605F/
+          get_tree() {
+            local dst=$1 repo=$2 rev=$3
+            mkdir -p "$dst"
+            git -C "$dst" init -q
+            git -C "$dst" fetch --no-tags --depth=1 "https://github.com/$repo.git" "$rev"
+            git -C "$dst" checkout -q --detach FETCH_HEAD
+            test "$(git -C "$dst" rev-parse HEAD)" = "$rev"
+          }
+          get_tree vendor/lenovo/X605F Dok-T/android_vendor_lenovo_X605F d5ad90913c3170df0e1f230c6c6fdd0d3245d956
+          bash vendor/lenovo/X605F/fetch-blobs.sh
+          get_tree kernel/lenovo/X605F Dok-T/android_kernel_lenovo_X605F 71070ded2014ecbb12c9fdb173522657f3dc931d
+          get_tree device/lenovo/X605F/hardware/iwpriv/src LineageOS/android_external_wireless-tools 91d69aa6978517b0bf615656b3bd7178585230d6
+          mv device/lenovo/X605F/hardware/iwpriv/src/Android.mk "$RUNNER_TEMP/iwpriv.mk"
+          (cd external/chromium-webview/prebuilt/arm64 && git lfs install --local && git lfs pull && unzip -tq webview.apk >/dev/null)
+          repo manifest -r -o "$RUNNER_TEMP/manifest.xml"
+          rm -rf .repo/project-objects .repo/projects
+          df -h / /mnt
+      - uses: actions/cache/restore@v5
+        with:
+          path: /home/runner/.ccache
+          key: lineage-images-ccache-${{ github.sha }}
+          restore-keys: lineage-images-ccache-
+      - name: Build LineageOS 16.0
+        working-directory: /mnt/android
+        shell: bash
+        run: |
+          ccache -M 4G
+          export USE_CCACHE=1
+          export HOSTCFLAGS=-fcommon
+          exec > >(tee "$RUNNER_TEMP/build.log") 2>&1
+          source build/envsetup.sh
+          lunch lineage_X605F-userdebug
+          left=$((JOB_START + 335 * 60 - $(date +%s)))
+          test "$left" -gt 0
+          timeout -k 3m -s INT "$left" setarch "$(uname -m)" -R build/soong/soong_ui.bash --make-mode -j"$(nproc)" systemimage bootimage
+          cd "$OUT_DIR/target/product/X605F"
+          mkdir -p "$RUNNER_TEMP/flash"
+          test -s boot.img && test "$(stat -c %s boot.img)" -le 67108864 || exit 1
+          test -s system.img
+          cp boot.img "$RUNNER_TEMP/flash/"
+          zstd -T0 -8 system.img -o "$RUNNER_TEMP/flash/system.img.zst"
+          cp "$RUNNER_TEMP/manifest.xml" "$RUNNER_TEMP/flash/"
+          cd "$RUNNER_TEMP/flash"
+          sha256sum * > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lineage-images-log
+          path: ${{ runner.temp }}/build.log
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lineage-images
+          path: ${{ runner.temp }}/flash/
+          retention-days: 14
+          if-no-files-found: error
+      - uses: actions/cache/save@v5
+        continue-on-error: true
+        with:
+          path: /home/runner/.ccache
+          key: lineage-images-ccache-${{ github.sha }}
+  publish:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: lineage-images
+          path: flash
+      - name: Stage draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd flash && sha256sum -c SHA256SUMS)
+          gh release create "lineage-images-$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --prerelease --title "LineageOS 16.0 X605F #$GITHUB_RUN_NUMBER" --notes "Experimental. Hardware validation pending. Commit $GITHUB_SHA." flash/*
