@@ -247,3 +247,6 @@ ro.com.android.dataroaming=false
 ro.qq.camera.sensor=3
 
 #
+
+# OTA channel for this LineageOS version (tools/ota_feed.py, branch ota)
+lineage.updater.uri=https://raw.githubusercontent.com/Dok-T/android_device_lenovo_X605F/ota/lineage-16.0/{device}.json
