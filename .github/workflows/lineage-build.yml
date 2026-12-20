@@ -126,6 +126,7 @@ jobs:
           ccache -M 4G
           export USE_CCACHE=1
           export HOSTCFLAGS=-fcommon
+          export KBUILD_BUILD_USER=android
           exec > >(tee "$RUNNER_TEMP/build.log") 2>&1
           source build/envsetup.sh
           lunch lineage_X605F-userdebug

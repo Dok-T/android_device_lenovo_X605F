@@ -1,3 +1,4 @@
+LOCAL_PATH := device/lenovo/X605F
 #
 # Copyright (C) 2017-2018 The LineageOS Project
 #

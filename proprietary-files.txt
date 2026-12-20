@@ -2789,7 +2789,6 @@ vendor/lib/libwfdmodulehdcpsession.so
 vendor/lib64/libwfdhdcpcp.so
 
 # WiFi
-bin/iwpriv
 vendor/bin/cnss-daemon
 vendor/bin/cnss_diag
 
