@@ -82,6 +82,9 @@ TARGET_KERNEL_CONFIG := m10_msmcortex_defconfig
 TARGET_KERNEL_CROSS_COMPILE_PREFIX := aarch64-linux-android-
 # TODO - can we use LOS generic kernel ? TARGET_KERNEL_SOURCE := kernel/lenovo/msm8953
 TARGET_KERNEL_SOURCE := kernel/lenovo/X605F
+# GCC 10+ hosts default to -fno-common, which breaks the 3.18 dtc link
+# ("multiple definition of `yylloc'"). Same flag as the kernel repository CI.
+TARGET_KERNEL_ADDITIONAL_FLAGS := HOSTCFLAGS=-fcommon
 
 # kernel - ramdisk
 BOARD_RAMDISK_OFFSET := 0x01000000
