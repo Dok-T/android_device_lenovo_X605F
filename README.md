@@ -11,7 +11,7 @@ Actions → LineageOS 16.0 build → Run workflow, or push a commit containing `
 - Place the device tree in `device/lenovo/X605F` and run `bash tools/restore-prebuilts.sh` from that directory to fetch the two Wi-Fi files.
 - Place [vendor](https://github.com/Dok-T/android_vendor_lenovo_X605F) in `vendor/lenovo/X605F` and run its fetch-blobs.sh.
 - Use [official-3.18.120](https://github.com/Dok-T/android_kernel_lenovo_X605F/tree/official-3.18.120) at `kernel/lenovo/X605F`. The defconfig is m10_msmcortex_defconfig. Do not assume compatibility with stock WLAN modules.
-- For iwpriv, populate hardware/iwpriv/src from LineageOS/android_external_wireless-tools at 91d69aa6978517b0bf615656b3bd7178585230d6 without its Android.mk. The workflow handles this automatically.
+- For iwpriv, populate hardware/iwpriv/src from LineageOS/android_external_wireless-tools at 91d69aa6978517b0bf615656b3bd7178585230d6 without its Android.mk. The workflow handles this automatically. Android 9 bionic lacks `<net/if_ether.h>`, so hardware/iwpriv adds a small compatibility header and builds with `-D_BSD_SOURCE`.
 - Use `lunch lineage_X605F-userdebug` and `m systemimage bootimage` in a Pie build environment.
 
 ### Upstream notes
