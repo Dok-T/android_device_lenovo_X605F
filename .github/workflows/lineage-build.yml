@@ -111,7 +111,7 @@ jobs:
             git -C "$dst" checkout -q --detach FETCH_HEAD
             test "$(git -C "$dst" rev-parse HEAD)" = "$rev"
           }
-          get_tree vendor/lenovo/X605F Dok-T/android_vendor_lenovo_X605F 0fc72c181314bafe314abe4f60b3b46819b2f879
+          get_tree vendor/lenovo/X605F Dok-T/android_vendor_lenovo_X605F c2f997298751db8a2c7998d2b9b4ee52472cdba8
           bash vendor/lenovo/X605F/fetch-blobs.sh
           get_tree kernel/lenovo/X605F Dok-T/android_kernel_lenovo_X605F 71070ded2014ecbb12c9fdb173522657f3dc931d
           get_tree device/lenovo/X605F/hardware/iwpriv/src LineageOS/android_external_wireless-tools 91d69aa6978517b0bf615656b3bd7178585230d6
