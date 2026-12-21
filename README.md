@@ -6,11 +6,15 @@ Experimental Wi-Fi tablet target. No boot, hardware or OTA validation yet. Do no
 
 Actions → LineageOS 16.0 build → Run workflow, or push a commit containing `[build]`. Other pushes run the preflight only. The workflow adapts the [LibreHU Android 9 build](https://github.com/LibreHU/android_device_alps_ac8257_demo/blob/46130f29578b784d72475d99d450618fd27f3743/.github/workflows/lineage-build.yml) for X605F. It uses an enforcing kernel command line, ccache and Git LFS. Build outputs are boot.img, system.img.zst, a manifest and checksums, retained for 14 days. These images use the public test keys. No LibreHU keys are used.
 
+### Releases
+
+As LibreHU publishes its ROM builds, each successful manual build of `lineage-16.0` becomes a public prerelease `lineage-16.0-<YYYYMMDD-HHMM>-<commit>` (build date from `ro.build.date.utc`), unless `publish` is unticked. It holds boot.img, system.img.zst, build.prop, manifest.xml and SHA256SUMS; the images contain Lenovo and Qualcomm proprietary files. `lineage-publish-existing.yml` publishes a build of the last 14 days from its artifacts; `lineage-delete-release.yml` deletes one build release. Not tested on the tablet.
+
 ### OTA
 
-Run the workflow manually with `ota`. The job builds target files, signs them with the private keys in the `X605F_SIGNING_KEYS` secret and makes a signed OTA zip, following the [LineageOS signing guide](https://wiki.lineageos.org/signing_builds). With `ota` alone, the zip stays a workflow artifact. With `ota` and `publish`, the zip becomes a public prerelease and is added to the version channel on branch `ota`.
+Run the workflow manually with `ota`. The job builds target files, signs them with the private keys in the `X605F_SIGNING_KEYS` secret and makes a signed OTA zip, following the [LineageOS signing guide](https://wiki.lineageos.org/signing_builds). With `ota` and `publish`, the zip joins the build release and its entry is added to the version channel on branch `ota`.
 
-Each LineageOS version has its own channel. `lineage.updater.uri` in system.prop points this 16.0 tree at `lineage-16.0/{device}.json`, so a 16.0 tablet never receives another version. The OTA zip contains the system, vendor and boot images, so it redistributes Lenovo and Qualcomm proprietary files. Publication stays a manual decision for each run.
+Each LineageOS version has its own channel. `lineage.updater.uri` in system.prop points this 16.0 tree at `lineage-16.0/{device}.json`, so a 16.0 tablet never receives another version. The OTA zip contains the system, vendor and boot images, so it redistributes Lenovo and Qualcomm proprietary files. 
 
 ### Inputs
 

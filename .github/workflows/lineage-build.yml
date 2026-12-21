@@ -6,8 +6,8 @@ on:
     inputs:
       publish:
         type: boolean
-        description: Without ota, a draft prerelease of the images. With ota, a public OTA release and a lineage-16.0 feed update
-        default: false
+        description: Publish the build (public prerelease, plus the lineage-16.0 channel with ota). Unticked, the images stay 14 days as an artifact (lineage-publish-existing.yml)
+        default: true
       ota:
         type: boolean
         description: Build target files, sign them with the X605F_SIGNING_KEYS secret and make an OTA zip
@@ -150,11 +150,11 @@ jobs:
           mkdir -p "$RUNNER_TEMP/flash"
           test -s boot.img && test "$(stat -c %s boot.img)" -le 67108864 || exit 1
           test -s system.img
-          cp boot.img "$RUNNER_TEMP/flash/"
+          cp boot.img system/build.prop "$RUNNER_TEMP/flash/"
           zstd -T0 -8 system.img -o "$RUNNER_TEMP/flash/system.img.zst"
           cp "$RUNNER_TEMP/manifest.xml" "$RUNNER_TEMP/flash/"
           cd "$RUNNER_TEMP/flash"
-          sha256sum * > SHA256SUMS
+          sha256sum -- * > SHA256SUMS
           if [ "$OTA" = true ]; then
             # LineageOS signing guide: sign_target_files_apks -o -d, then ota_from_target_files -k releasekey --block --backup=true.
             cd /mnt/android
@@ -174,8 +174,6 @@ jobs:
             ./build/tools/releasetools/ota_from_target_files -p "$host" -k "$keys/x605f/releasekey" --block --backup=true \
               "$RUNNER_TEMP/signed-target_files.zip" "$RUNNER_TEMP/ota/$name"
             rm -rf "$keys"
-            python3 device/lenovo/X605F/tools/ota_feed.py entry --build-prop "$RUNNER_TEMP/build.prop" --zip "$RUNNER_TEMP/ota/$name" \
-              --url-base "https://github.com/$GITHUB_REPOSITORY/releases/download/lineage-ota-$GITHUB_RUN_ID" > "$RUNNER_TEMP/ota/entry.json"
             (cd "$RUNNER_TEMP/ota" && sha256sum "$name" > SHA256SUMS)
           fi
       - uses: actions/upload-artifact@v4
@@ -202,55 +200,46 @@ jobs:
         with:
           path: /home/runner/.ccache
           key: lineage-images-ccache-${{ github.sha }}
+  # Release of the build, as LibreHU publishes its ROM builds (tools/ci/publish_release.sh): one public prerelease per
+  # build on lineage-16.0, by hand unless publish is unticked. With ota, the signed zip goes in the same release and
+  # its entry in the lineage-16.0 channel (branch ota). An earlier build: lineage-publish-existing.yml.
   publish:
     needs: build
-    if: github.event_name == 'workflow_dispatch' && inputs.publish && !inputs.ota
-    permissions:
-      contents: write
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: lineage-images
-          path: flash
-      - name: Stage draft release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          (cd flash && sha256sum -c SHA256SUMS)
-          gh release create "lineage-images-$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --prerelease --title "LineageOS 16.0 X605F #$GITHUB_RUN_NUMBER" --notes "Experimental. Hardware validation pending. Commit $GITHUB_SHA." flash/*
-  publish-ota:
-    needs: build
-    if: github.event_name == 'workflow_dispatch' && inputs.publish && inputs.ota
+    if: ${{ !cancelled() && needs.build.result == 'success' && github.ref == 'refs/heads/lineage-16.0' && (github.event_name != 'workflow_dispatch' || inputs.publish) }}
     permissions:
       contents: write
     concurrency:
       group: ota-feed-X605F
       cancel-in-progress: false
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OTA: ${{ github.event_name == 'workflow_dispatch' && inputs.ota }}
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
           path: src
-      - uses: actions/checkout@v6
-        with:
-          ref: ota
-          path: feed
       - uses: actions/download-artifact@v4
+        with:
+          name: lineage-images
+          path: flash
+      - uses: actions/download-artifact@v4
+        if: env.OTA == 'true'
         with:
           name: lineage-ota
           path: ota
-      - name: Publish the OTA release
+      - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          (cd ota && sha256sum -c SHA256SUMS)
-          zip=$(python3 -c 'import json; print(json.load(open("ota/entry.json"))["filename"])')
-          gh release create "lineage-ota-$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
-            --title "LineageOS 16.0 X605F OTA #$GITHUB_RUN_NUMBER" \
-            --notes "Signed OTA for TB-X605F. Experimental, hardware validation pending. Commit $GITHUB_SHA." "ota/$zip" ota/SHA256SUMS
+        run: src/tools/ci/publish_release.sh 16.0 flash "$GITHUB_SHA" ${{ env.OTA == 'true' && 'ota' || '' }}
+      - uses: actions/checkout@v6
+        if: env.OTA == 'true'
+        with:
+          ref: ota
+          path: feed
       - name: Update the version channel
+        if: env.OTA == 'true'
         run: |
           rel=$(python3 src/tools/ota_feed.py path --entry ota/entry.json --device X605F)
           python3 src/tools/ota_feed.py add --feed "feed/$rel" --entry ota/entry.json
