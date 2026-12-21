@@ -26,9 +26,9 @@ jobs:
           [[ "$TAG" =~ ^lineage-[0-9]+\.[0-9]+-[0-9]{8}-[0-9]{4}-[0-9a-f]{7}$ ]] || { echo "::error::not a build tag: $TAG"; exit 1; }
           VER=${TAG#lineage-}; VER=${VER%%-*}
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null
-          feed=$(gh api "repos/$GITHUB_REPOSITORY/contents/lineage-$VER/X605F.json?ref=ota" -H 'Accept: application/vnd.github.raw' 2>/dev/null || true)
+          feed=$(gh api "repos/$GITHUB_REPOSITORY/contents/$VER/X605F.json?ref=ota" -H 'Accept: application/vnd.github.raw' 2>/dev/null || true)
           if grep -qF "/releases/download/$TAG/" <<<"$feed"; then
-            echo "::error::the lineage-$VER channel (branch ota) still offers $TAG: remove its entry first"
+            echo "::error::the $VER channel (branch ota) still offers $TAG: remove its entry first"
             exit 1
           fi
           gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag

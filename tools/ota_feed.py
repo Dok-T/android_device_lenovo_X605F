@@ -3,7 +3,7 @@
 """LineageOS 16.0 Updater feed for X605F: one JSON file per LineageOS version.
 
   ota_feed.py entry --build-prop build.prop --zip OTA.zip --url-base URL > entry.json
-  ota_feed.py path --entry entry.json --device X605F       -> lineage-16.0/X605F.json
+  ota_feed.py path --entry entry.json --device X605F       -> 16.0/X605F.json
   ota_feed.py add --feed FEED.json --entry entry.json
 
 The fields are the ones packages/apps/Updater (lineage-16.0) reads:
@@ -63,7 +63,7 @@ def check_entry(entry):
 
 
 def channel_path(entry, device):
-    return "lineage-%s/%s.json" % (entry["version"], device)
+    return "%s/%s.json" % (entry["version"], device)
 
 
 def add_entry(feed, entry):

@@ -14,7 +14,7 @@ As LibreHU publishes its ROM builds, each successful manual build of `lineage-16
 
 Run the workflow manually with `ota`. The job builds target files, signs them with the private keys in the `X605F_SIGNING_KEYS` secret and makes a signed OTA zip, following the [LineageOS signing guide](https://wiki.lineageos.org/signing_builds). With `ota` and `publish`, the zip joins the build release and its entry is added to the version channel on branch `ota`.
 
-Each LineageOS version has its own channel. `lineage.updater.uri` in system.prop points this 16.0 tree at `lineage-16.0/{device}.json`, so a 16.0 tablet never receives another version. The OTA zip contains the system, vendor and boot images, so it redistributes Lenovo and Qualcomm proprietary files. 
+Each LineageOS version has its own channel. `lineage.updater.uri` in system.prop points this 16.0 tree at `16.0/{device}.json` (Android 9 caps a property value at 91 bytes), so a 16.0 tablet never receives another version. The OTA zip contains the system, vendor and boot images, so it redistributes Lenovo and Qualcomm proprietary files. 
 
 ### Inputs
 

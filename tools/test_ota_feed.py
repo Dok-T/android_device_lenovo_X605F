@@ -40,7 +40,7 @@ class FeedTest(unittest.TestCase):
         self.assertTrue(entry["url"].endswith("/t/lineage-16.0-20261220-UNOFFICIAL-X605F.zip"))
 
     def test_channel_path_per_version(self):
-        self.assertEqual(ota_feed.channel_path(self.entry(), "X605F"), "lineage-16.0/X605F.json")
+        self.assertEqual(ota_feed.channel_path(self.entry(), "X605F"), "16.0/X605F.json")
 
     def test_add_is_idempotent_and_sorted(self):
         old = dict(self.entry(), id="old", datetime=1)
