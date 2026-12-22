@@ -10,8 +10,8 @@ on:
         default: true
       ota:
         type: boolean
-        description: Build target files, sign them with the X605F_SIGNING_KEYS secret and make an OTA zip
-        default: false
+        description: Zip for TWRP and the updater (boot, system, vendor), signed with the X605F_SIGNING_KEYS secret. Unticked, unsigned boot.img and system.img only
+        default: true
       kernel_4_19:
         type: boolean
         description: Experimental. boot.img with the 4.19 kernel of the kernel repository (latest-4.19), not with ota
