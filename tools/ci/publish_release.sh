@@ -34,7 +34,8 @@ TAG=lineage-$VERSION-$(date -u -d "@$DT" +%Y%m%d-%H%M)-${SHA::7}
 
 # Files of the release, with one SHA256SUMS for all of them
 REL=$(mktemp -d)
-for f in boot.img system.img.zst build.prop manifest.xml; do ln "$DIR/$f" "$REL/$f"; done
+[ -s "$DIR/vendor.img.zst" ] || { echo "::error::no vendor.img.zst: the images of this build cannot start with another vendor partition"; exit 1; }
+for f in boot.img system.img.zst vendor.img.zst build.prop manifest.xml; do ln "$DIR/$f" "$REL/$f"; done
 KERNEL=
 if [ -s "$DIR/kernel-4.19.txt" ]; then
 	ln "$DIR/kernel-4.19.txt" "$REL/"
@@ -51,7 +52,7 @@ fi
 (cd "$REL" && sha256sum -- * > SHA256SUMS)
 
 TITLE="LineageOS $VERSION X605F, $(date -u -d "@$DT" +%Y-%m-%d) (${SHA::7})${KERNEL:+, kernel 4.19}"
-NOTES="LineageOS $VERSION for the Lenovo Tab M10 TB-X605F, tree ${SHA::7}. Experimental: not tested on the tablet.$KERNEL Signing: $KEYS. Files: boot.img, system.img.zst (zstd), build.prop, manifest.xml (pinned sources), SHA256SUMS. The images contain Lenovo and Qualcomm proprietary files."
+NOTES="LineageOS $VERSION for the Lenovo Tab M10 TB-X605F, tree ${SHA::7}. Experimental: not tested on the tablet.$KERNEL Signing: $KEYS. Files: boot.img, system.img.zst and vendor.img.zst (zstd, flash the three together), build.prop, manifest.xml (pinned sources), SHA256SUMS. The images contain Lenovo and Qualcomm proprietary files."
 
 # GitHub refuses the workflow token a new tag on a commit whose .github/workflows differ from the tip of its branch
 # (HTTP 403 "Resource not accessible by integration", seen by LibreHU). The tag then goes on the tip, and the notes
