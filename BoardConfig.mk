@@ -69,6 +69,11 @@ BOARD_KERNEL_CMDLINE += earlycon=msm_hsl_uart,0x78af000
 BOARD_KERNEL_CMDLINE += firmware_class.path=/vendor/firmware_mnt/image 
 BOARD_KERNEL_CMDLINE += loop.max_part=7 
 #BOARD_KERNEL_CMDLINE += androidboot.usbconfigfs=false 
+X605F_KERNEL_4_19 ?= false
+# The 4.19 kernel has no android_usb gadget: without configfs there is neither ADB nor MTP. See X605F_KERNEL_4_19.
+ifeq ($(X605F_KERNEL_4_19),true)
+BOARD_KERNEL_CMDLINE += androidboot.usbconfigfs=true
+endif
 #BOARD_KERNEL_CMDLINE += buildvariant=user
 # Use enforcing SELinux, collect denial logs during bring-up.
 BOARD_KERNEL_IMAGE_NAME := Image.gz-dtb
@@ -243,7 +248,6 @@ BOARD_HOSTAPD_PRIVATE_LIB := lib_driver_cmd_$(BOARD_WLAN_DEVICE)
 # X605F_KERNEL_4_19 := true when the ROM moves to the 4.19 kernel (kernel repo, branch 4.19): its Pronto
 # driver is built in (CONFIG_PRONTO_WLAN=y), so libwifi-hal must not insmod a wlan.ko. Without
 # WIFI_DRIVER_MODULE_PATH, wifi_load_driver() only sets wlan.driver.status. The 3.18 kernel keeps wlan.ko.
-X605F_KERNEL_4_19 ?= false
 ifneq ($(X605F_KERNEL_4_19),true)
 WIFI_DRIVER_MODULE_PATH          := "/system/lib/modules/wlan.ko"
 WIFI_DRIVER_MODULE_NAME          := "wlan"

@@ -16,3 +16,13 @@ genfscon sysfs /devices/soc.0/7824900.sdhci/mmc_host/mmc0 u:object_r:sysfs_disk_
 genfscon sysfs /devices/soc.0/7824900.sdhci/mmc_host/mmc1 u:object_r:sysfs_mmc_host:s0
 genfscon sysfs /devices/platform/msm_hsusb               u:object_r:sysfs_android_usb:s0
 genfscon sysfs /devices/platform/msm_hsusb_host          u:object_r:sysfs_android_usb:s0
+
+# 4.19 kernel: devices are under /devices/platform/soc. device/qcom/sepolicy already labels the backlight, LEDs,
+# battery, vibrator and GPU there.
+genfscon sysfs /devices/platform/soc/a000000.qcom,wcnss-wlan                       u:object_r:sysfs_net:s0
+genfscon sysfs /devices/platform/soc/7824900.sdhci/mmc_host/mmc0                   u:object_r:sysfs_disk_stat:s0
+genfscon sysfs /devices/platform/soc/7864900.sdhci/mmc_host/mmc1                   u:object_r:sysfs_mmc_host:s0
+genfscon sysfs /devices/platform/soc/soc:qcom,cpu-cpu-ddr-bw/devfreq               u:object_r:sysfs_devfreq:s0
+genfscon sysfs /devices/platform/soc/soc:qcom,cpu0-cpu-ddr-latfloor/devfreq        u:object_r:sysfs_devfreq:s0
+genfscon sysfs /devices/platform/soc/soc:qcom,cpu4-cpu-ddr-latfloor/devfreq        u:object_r:sysfs_devfreq:s0
+genfscon sysfs /devices/platform/soc/200f000.qcom,spmi/spmi-0/spmi0-00/200f000.qcom,spmi:qcom,pm8953@0:qcom,pm8953_rtc/rtc u:object_r:sysfs_rtc:s0
