@@ -54,21 +54,19 @@ TITLE="LineageOS $VERSION X605F, $(date -u -d "@$DT" +%Y-%m-%d) (${SHA::7})${KER
 NOTES="LineageOS $VERSION for the Lenovo Tab M10 TB-X605F, tree ${SHA::7}. Experimental: not tested on the tablet.$KERNEL Signing: $KEYS. Files: boot.img, system.img.zst (zstd), build.prop, manifest.xml (pinned sources), SHA256SUMS. The images contain Lenovo and Qualcomm proprietary files."
 
 # GitHub refuses the workflow token a new tag on a commit whose .github/workflows differ from the tip of its branch
-# (HTTP 403 "Resource not accessible by integration", seen by LibreHU). The tag then goes on the tip when only files
-# that are not in the ROM changed since the build commit: same ROM sources. Otherwise it stops, explained.
-# A tag that the owner already pushed on the build commit is used as it is.
+# (HTTP 403 "Resource not accessible by integration", seen by LibreHU). The tag then goes on the tip, and the notes
+# say if the ROM sources are the same (only files that are not in the ROM changed) or name the commit to use.
 # Not in the ROM: .github/, tools/ci/, the OTA feed tools and their test, documentation (docs/, *.md).
 BRANCH=lineage-$VERSION
 TARGET=$SHA
 CHANGED=$(gh api "repos/$R/compare/$SHA...$BRANCH" --jq 'if .status == "identical" then "" elif .status == "ahead" then ([.files[].filename] | join("\n")) else "DIVERGED" end' || echo FAILED)
-TAGGED=$(gh api "repos/$R/commits/$TAG" --jq .sha 2>/dev/null || true)
-if [ "$TAGGED" != "$SHA" ] && [ -n "$CHANGED" ] && grep -q '^\.github/workflows/' <<<"$CHANGED" && ! gh release view "$TAG" --repo "$R" >/dev/null 2>&1; then
+if [ -n "$CHANGED" ] && grep -q '^\.github/workflows/' <<<"$CHANGED" && ! gh release view "$TAG" --repo "$R" >/dev/null 2>&1; then
+	[ "$CHANGED" != DIVERGED ] && [ "$CHANGED" != FAILED ] || { echo "::error::cannot compare ${SHA::7} with $BRANCH: $CHANGED"; exit 1; }
+	TARGET=$(gh api "repos/$R/commits/$BRANCH" --jq .sha)
 	if ! grep -v -q -E '^(\.github/|tools/ci/|tools/ota_feed\.py$|tools/test_ota_feed\.py$|docs/)|\.md$' <<<"$CHANGED"; then
-		TARGET=$(gh api "repos/$R/commits/$BRANCH" --jq .sha)
 		NOTES="$NOTES Tag on ${TARGET::7}, tip of $BRANCH: same ROM sources as ${SHA::7}."
 	else
-		echo "::error::workflows of $BRANCH changed since ${SHA::7} together with other files ($(tr '\n' ' ' <<<"$CHANGED")): the workflow token cannot tag ${SHA::7}. Build again from the tip of $BRANCH."
-		exit 1
+		NOTES="$NOTES Warning: GitHub only allowed the tag on ${TARGET::7}, a later commit. The sources of this build are commit $SHA, not the source archives below."
 	fi
 fi
 
