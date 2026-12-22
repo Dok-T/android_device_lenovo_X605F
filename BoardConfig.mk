@@ -240,8 +240,14 @@ BOARD_HOSTAPD_DRIVER := NL80211
 BOARD_HOSTAPD_PRIVATE_LIB := lib_driver_cmd_$(BOARD_WLAN_DEVICE)
 
 # wifi - libwifi_hal
+# X605F_KERNEL_4_19 := true when the ROM moves to the 4.19 kernel (kernel repo, branch 4.19): its Pronto
+# driver is built in (CONFIG_PRONTO_WLAN=y), so libwifi-hal must not insmod a wlan.ko. Without
+# WIFI_DRIVER_MODULE_PATH, wifi_load_driver() only sets wlan.driver.status. The 3.18 kernel keeps wlan.ko.
+X605F_KERNEL_4_19 ?= false
+ifneq ($(X605F_KERNEL_4_19),true)
 WIFI_DRIVER_MODULE_PATH          := "/system/lib/modules/wlan.ko"
 WIFI_DRIVER_MODULE_NAME          := "wlan"
+endif
 
 # copy all kernel modules to /system/lib/modules (including wlan.ko)
 # this is executed *after* all kernel modules are built (at end of TARGET_KERNEL_MODULES)

@@ -37,6 +37,19 @@ function 8953_sched_dcvs_eas()
     echo 1401600 > /sys/devices/system/cpu/cpufreq/schedutil/hispeed_freq
     #default value for hispeed_load is 90, for 8953 and sdm450 it should be 85
     echo 85 > /sys/devices/system/cpu/cpufreq/schedutil/hispeed_load
+
+    # X605F, kernel 4.19: schedutil tunables are per policy and rate_limit_us is split in
+    # up_rate_limit_us / down_rate_limit_us. Ramp up at once as rate_limit_us=0 did, but keep
+    # 20 ms before lowering the frequency (no zero on both limits). Absent on 3.18: no effect.
+    for sugov in /sys/devices/system/cpu/cpufreq/policy*/schedutil
+    do
+        if [ -f $sugov/up_rate_limit_us ]; then
+            echo 0 > $sugov/up_rate_limit_us
+            echo 20000 > $sugov/down_rate_limit_us
+            echo 1401600 > $sugov/hispeed_freq
+            echo 85 > $sugov/hispeed_load
+        fi
+    done
 }
 
 function 8917_sched_dcvs_eas()
@@ -1736,6 +1749,32 @@ case "$target" in
                     done
                 done
 
+                # X605F, kernel 4.19: the CPU-DDR bus votes are soc:qcom,cpu-cpu-ddr-bw (bimc-bwmon2)
+                # and soc:qcom,cpu[04]-cpu-ddr-latfloor (compute monitors), left at "performance" by
+                # the device tree. Same bw_hwmon values as the 3.18 cpubw above. Absent on 3.18.
+                for cpubw in /sys/class/devfreq/soc:qcom,cpu-cpu-ddr-bw
+                do
+                    if grep -q bw_hwmon $cpubw/available_governors; then
+                        echo "bw_hwmon" > $cpubw/governor
+                        echo 34 > $cpubw/bw_hwmon/io_percent
+                        echo 0 > $cpubw/bw_hwmon/guard_band_mbps
+                        echo 20 > $cpubw/bw_hwmon/hist_memory
+                        echo 10 > $cpubw/bw_hwmon/hyst_length
+                        echo 1600 > $cpubw/bw_hwmon/idle_mbps
+                        echo 20 > $cpubw/bw_hwmon/low_power_delay
+                        echo 34 > $cpubw/bw_hwmon/low_power_io_percent
+                        echo "1611 3221 5859 6445 7104" > $cpubw/bw_hwmon/mbps_zones
+                        echo 4 > $cpubw/bw_hwmon/sample_ms
+                        echo 250 > $cpubw/bw_hwmon/up_scale
+                        echo 1611 > $cpubw/min_freq
+                    fi
+                done
+                for latfloor in /sys/class/devfreq/soc:qcom,cpu*-cpu-ddr-latfloor
+                do
+                    if grep -q compute $latfloor/available_governors; then
+                        echo "compute" > $latfloor/governor
+                    fi
+                done
                 for gpu_bimc_io_percent in /sys/class/devfreq/soc:qcom,gpubw/bw_hwmon/io_percent
                 do
                     echo 40 > $gpu_bimc_io_percent
