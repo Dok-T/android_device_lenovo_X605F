@@ -43,8 +43,9 @@
     <bool name="config_suspendWhenScreenOffDueToProximity">true</bool>
 
     <!-- Flag indicating whether the we should enable the automatic brightness in Settings.
-         Software implementation will be used if config_hardware_auto_brightness_available is not set -->
-    <bool name="config_automatic_brightness_available">true</bool>
+         Software implementation will be used if config_hardware_auto_brightness_available is not set.
+         The TB-X605F has no ambient light sensor: the sensor HAL only lists an accelerometer. -->
+    <bool name="config_automatic_brightness_available">false</bool>
 
     <!-- Stability requirements in milliseconds for accepting a new brightness level.  This is used
          for debouncing the light sensor.  Different constants are used to debounce the light sensor
