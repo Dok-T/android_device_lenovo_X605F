@@ -1,0 +1,11 @@
+// init (soong) links TARGET_INIT_VENDOR_LIB: Android 10 needs a soong module, make modules come later
+cc_library_static {
+    name: "libinit_x605f",
+    recovery_available: true,
+    srcs: ["init_x605f.cpp"],
+    cflags: ["-Wall"],
+    include_dirs: [
+        "system/core/base/include",
+        "system/core/init",
+    ],
+}
