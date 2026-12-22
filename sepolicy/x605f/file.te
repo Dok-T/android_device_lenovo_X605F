@@ -1,0 +1,5 @@
+# Lenovo customisation partition, mounted on /lenovocust
+type lenovocust_file, file_type;
+
+# Kernel settings of the tablet settings app: display colours and touch gesture
+type sysfs_x605f, fs_type, sysfs_type;

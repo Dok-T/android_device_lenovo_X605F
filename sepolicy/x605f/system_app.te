@@ -1,0 +1,8 @@
+# Settings, memory page
+allow system_app proc_pagetypeinfo:file r_file_perms;
+r_dir_file(system_app, sysfs_zram)
+# Settings pokes every service after a developer option change; installd and netd do not need it.
+dontaudit system_app { installd netd }:binder call;
+# Tablet settings app
+set_prop(system_app, x605f_prop)
+r_dir_file(system_app, sysfs_x605f)

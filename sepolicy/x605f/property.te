@@ -1,0 +1,2 @@
+# Choices of the tablet settings app, see parts/init.x605f.settings.rc
+type x605f_prop, property_type;

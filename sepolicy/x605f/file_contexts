@@ -1,0 +1,2 @@
+/lenovocust(/.*)?                                               u:object_r:lenovocust_file:s0
+/dev/block/platform/soc/7824900\.sdhci/by-name/lenovocust       u:object_r:lenovocust_block_device:s0

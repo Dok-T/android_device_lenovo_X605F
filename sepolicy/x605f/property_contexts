@@ -1,0 +1,4 @@
+persist.camera.        u:object_r:camera_prop:s0
+qemu.hw.mainkeys       u:object_r:exported_default_prop:s0
+persist.x605f.         u:object_r:x605f_prop:s0
+sys.x605f.             u:object_r:x605f_prop:s0

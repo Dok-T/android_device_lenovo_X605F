@@ -1,0 +1,5 @@
+allow init lenovocust_file:dir mounton;
+# init.usb.rc: chown of the mass storage lun file
+allow init sysfs:file setattr;
+# init.x605f.settings.rc
+allow init { sysfs_leds sysfs_x605f sysfs_devices_system_cpu }:file w_file_perms;

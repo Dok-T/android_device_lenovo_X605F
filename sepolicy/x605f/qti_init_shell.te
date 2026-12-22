@@ -1,0 +1,5 @@
+# init.qcom.early_boot.sh: navigation bar
+set_prop(qti_init_shell, exported_default_prop)
+# init.qcom.post_boot.sh: read-ahead of the dm devices
+allow qti_init_shell sysfs_dm:dir r_dir_perms;
+allow qti_init_shell sysfs_dm:file rw_file_perms;
