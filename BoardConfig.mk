@@ -191,7 +191,7 @@ BOARD_SUPPORTS_SOUND_TRIGGER := true
 
 # Charger - enable suspend during charger mode
 BOARD_CHARGER_ENABLE_SUSPEND := true
-BOARD_CHARGER_SHOW_PERCENTAGE : = true
+BOARD_CHARGER_SHOW_PERCENTAGE := true
 
 # Display
 TARGET_USES_ION := true
