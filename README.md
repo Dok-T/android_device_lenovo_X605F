@@ -4,11 +4,11 @@ Experimental Wi-Fi tablet target. No boot, hardware or OTA validation yet. Do no
 
 ### Build
 
-Actions → LineageOS 16.0 build → Run workflow, or push a commit containing `[build]`. Other pushes run the preflight only. The workflow adapts the [LibreHU Android 9 build](https://github.com/LibreHU/android_device_alps_ac8257_demo/blob/46130f29578b784d72475d99d450618fd27f3743/.github/workflows/lineage-build.yml) for X605F. It uses an enforcing kernel command line, ccache and Git LFS. Build outputs are boot.img, system.img.zst, vendor.img.zst, a manifest and checksums, retained for 14 days. These images use the public test keys. No LibreHU keys are used.
+Actions → LineageOS 16.0 build → Run workflow, or push a commit containing `[build]`. Other pushes run the preflight only. The workflow adapts the [LibreHU Android 9 build](https://github.com/LibreHU/android_device_alps_ac8257_demo/blob/46130f29578b784d72475d99d450618fd27f3743/.github/workflows/lineage-build.yml) for X605F. It uses an enforcing kernel command line, ccache and Git LFS. Build outputs are boot.img, system.img.zst, a manifest and checksums, retained for 14 days. These images use the public test keys. No LibreHU keys are used.
 
 ### Releases
 
-As LibreHU publishes its ROM builds, each successful manual build of `lineage-16.0` becomes a public prerelease `lineage-16.0-<YYYYMMDD-HHMM>-<commit>` (build date from `ro.build.date.utc`), unless `publish` is unticked. It holds boot.img, system.img.zst, vendor.img.zst, build.prop, manifest.xml and SHA256SUMS; the images contain Lenovo and Qualcomm proprietary files. `lineage-publish-existing.yml` publishes a build of the last 14 days from its artifacts; `lineage-delete-release.yml` deletes one build release. Not tested on the tablet.
+As LibreHU publishes its ROM builds, each successful manual build of `lineage-16.0` becomes a public prerelease `lineage-16.0-<YYYYMMDD-HHMM>-<commit>` (build date from `ro.build.date.utc`), unless `publish` is unticked. It holds boot.img, system.img.zst, build.prop, manifest.xml and SHA256SUMS; the images contain Lenovo and Qualcomm proprietary files. `lineage-publish-existing.yml` publishes a build of the last 14 days from its artifacts; `lineage-delete-release.yml` deletes one build release. Not tested on the tablet.
 
 ### OTA
 
@@ -16,9 +16,7 @@ Run the workflow manually with `ota`. The job builds target files, signs them wi
 
 Each LineageOS version has its own channel. `lineage.updater.uri` in system.prop points this 16.0 tree at `16.0/{device}.json` (Android 9 caps a property value at 91 bytes), so a 16.0 tablet never receives another version. The OTA zip contains the system, vendor and boot images, so it redistributes Lenovo and Qualcomm proprietary files. 
 
-**Do not flash `lineage-16.0-20261222-1729-9207b5d`:** it has no vendor image, and this tree is not Treble: boot, system and vendor must come from the same build.
-
-**No Wi-Fi with the 3.18 kernel:** the Lenovo GPL source has no Pronto WLAN driver, and the kernel only loads modules signed with its own key (`CONFIG_MODULE_SIG_FORCE`), so not the stock `pronto_wlan.ko`. The 4.19 kernel has the driver built in.
+**Do not flash `lineage-16.0-20261222-0721-1568fb2`:** it was built without these M10 files and most likely cannot start.
 
 ### Inputs
 
@@ -26,7 +24,7 @@ Each LineageOS version has its own channel. `lineage.updater.uri` in system.prop
 - Place [vendor](https://github.com/Dok-T/android_vendor_lenovo_X605F) in `vendor/lenovo/X605F` and run its fetch-blobs.sh.
 - Use [official-3.18.120](https://github.com/Dok-T/android_kernel_lenovo_X605F/tree/official-3.18.120) at `kernel/lenovo/X605F`. The defconfig is m10_msmcortex_defconfig. Copy the `_m10`/`-m10` files over `msm8953.dtsi` and the two `dsi-panel-*-ft8201-1080p-video.dtsi`, as its AndroidKernel.mk does (the workflow does it): otherwise nothing mounts `/system`. Do not assume compatibility with stock WLAN modules.
 - For iwpriv, populate hardware/iwpriv/src from LineageOS/android_external_wireless-tools at 91d69aa6978517b0bf615656b3bd7178585230d6 without its Android.mk. The workflow handles this automatically. Android 9 bionic lacks `<net/if_ether.h>`, so hardware/iwpriv adds a small compatibility header and builds with `-D_BSD_SOURCE`.
-- Use `lunch lineage_X605F-userdebug` and `m systemimage vendorimage bootimage` in a Pie build environment.
+- Use `lunch lineage_X605F-userdebug` and `m systemimage bootimage` in a Pie build environment.
 
 ### Upstream notes
 

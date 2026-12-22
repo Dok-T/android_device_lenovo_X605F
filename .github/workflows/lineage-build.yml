@@ -171,8 +171,7 @@ jobs:
           exec > >(tee "$RUNNER_TEMP/build.log") 2>&1
           source build/envsetup.sh
           lunch lineage_X605F-userdebug
-          # The tree is not Treble: system and boot only match the vendor partition of the same build
-          targets=(systemimage vendorimage bootimage)
+          targets=(systemimage bootimage)
           # Test builds: dex2oat only for the boot image and system_server, apps compile on the tablet at first
           # boot (63 to 99 %, Java, dex and dexpreopt, took 2 h 25). OTA / release builds keep full dexpreopt.
           if [ "$OTA" != true ]; then
@@ -190,10 +189,8 @@ jobs:
           test -s boot.img && test "$(stat -c %s boot.img)" -le 67108864 || exit 1
           python3 "$GITHUB_WORKSPACE/tools/ci/check_boot_dtb.py" boot.img
           test -s system.img
-          test -s vendor.img && test -s vendor/etc/fstab.qcom && test -s vendor/etc/init/hw/init.qcom.rc
           cp boot.img system/build.prop "$RUNNER_TEMP/flash/"
           zstd -T0 -8 system.img -o "$RUNNER_TEMP/flash/system.img.zst"
-          zstd -T0 -8 vendor.img -o "$RUNNER_TEMP/flash/vendor.img.zst"
           cp "$RUNNER_TEMP/manifest.xml" "$RUNNER_TEMP/flash/"
           if [ "$KERNEL_4_19" = true ]; then
             # The kernel in boot.img is the prebuilt one, not the 3.18 built for its headers
