@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Налаштування планшета</string>
+    <string name="app_summary">Індикатор, кольори екрана, дотик, продуктивність</string>
+    <string name="led_category">Індикатор</string>
+    <string name="led_mode">Режим індикатора</string>
+    <string name="led_mode_system">Заряджання та сповіщення</string>
+    <string name="led_mode_off">Завжди вимкнений</string>
+    <string name="led_mode_on">Завжди ввімкнений</string>
+    <string name="led_color">Колір</string>
+    <string name="red">Червоний</string>
+    <string name="green">Зелений</string>
+    <string name="blue">Синій</string>
+    <string name="led_color_all">Усі</string>
+    <string name="led_brightness">Яскравість</string>
+    <string name="display_category">Екран</string>
+    <string name="tone">Колірний тон</string>
+    <string name="tone_warm">Теплий</string>
+    <string name="tone_cool">Холодний</string>
+    <string name="standard">Стандарт</string>
+    <string name="saturation">Насиченість</string>
+    <string name="saturation_grey">Відтінки сірого</string>
+    <string name="saturation_soft">М’яка</string>
+    <string name="saturation_vivid">Яскрава</string>
+    <string name="saturation_very_vivid">Дуже яскрава</string>
+    <string name="contrast">Контраст</string>
+    <string name="contrast_low">Низький</string>
+    <string name="contrast_high">Високий</string>
+    <string name="touch_category">Дотик</string>
+    <string name="double_tap">Увімкнення подвійним дотиком</string>
+    <string name="performance_category">Продуктивність</string>
+    <string name="cpu">Швидкість процесора</string>
+    <string name="cpu_saver">Заощадження заряду</string>
+    <string name="cpu_max_saver">Максимальне заощадження заряду</string>
+    <string name="touch_boost">Прискорення під час дотику</string>
+    <string name="touch_boost_summary">Ненадовго підвищує швидкість процесора під час кожного дотику</string>
+</resources>

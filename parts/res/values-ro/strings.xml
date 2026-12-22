@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Setările tabletei</string>
+    <string name="app_summary">LED, culorile ecranului, atingere, performanță</string>
+    <string name="led_category">LED</string>
+    <string name="led_mode">Mod LED</string>
+    <string name="led_mode_system">Încărcare și notificări</string>
+    <string name="led_mode_off">Mereu stins</string>
+    <string name="led_mode_on">Mereu aprins</string>
+    <string name="led_color">Culoare</string>
+    <string name="red">Roșu</string>
+    <string name="green">Verde</string>
+    <string name="blue">Albastru</string>
+    <string name="led_color_all">Toate</string>
+    <string name="led_brightness">Luminozitate</string>
+    <string name="display_category">Ecran</string>
+    <string name="tone">Nuanță</string>
+    <string name="tone_warm">Caldă</string>
+    <string name="tone_cool">Rece</string>
+    <string name="standard">Standard</string>
+    <string name="saturation">Saturație</string>
+    <string name="saturation_grey">Tonuri de gri</string>
+    <string name="saturation_soft">Redusă</string>
+    <string name="saturation_vivid">Vie</string>
+    <string name="saturation_very_vivid">Foarte vie</string>
+    <string name="contrast">Contrast</string>
+    <string name="contrast_low">Scăzut</string>
+    <string name="contrast_high">Ridicat</string>
+    <string name="touch_category">Atingere</string>
+    <string name="double_tap">Atinge de două ori pentru activare</string>
+    <string name="performance_category">Performanță</string>
+    <string name="cpu">Viteza procesorului</string>
+    <string name="cpu_saver">Economisirea bateriei</string>
+    <string name="cpu_max_saver">Economisire maximă a bateriei</string>
+    <string name="touch_boost">Accelerare la atingere</string>
+    <string name="touch_boost_summary">Crește pentru o clipă viteza procesorului la fiecare atingere</string>
+</resources>

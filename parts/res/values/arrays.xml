@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="led_mode_entries">
+        <item>@string/led_mode_system</item>
+        <item>@string/led_mode_off</item>
+        <item>@string/led_mode_on</item>
+    </string-array>
+    <string-array name="led_mode_values" translatable="false">
+        <item>system</item>
+        <item>off</item>
+        <item>on</item>
+    </string-array>
+
+    <string-array name="led_brightness_entries" translatable="false">
+        <item>10\u00a0%</item>
+        <item>25\u00a0%</item>
+        <item>50\u00a0%</item>
+        <item>75\u00a0%</item>
+        <item>100\u00a0%</item>
+    </string-array>
+    <string-array name="led_brightness_values" translatable="false">
+        <item>26</item>
+        <item>64</item>
+        <item>128</item>
+        <item>191</item>
+        <item>255</item>
+    </string-array>
+
+    <!-- kcal: red, green and blue, 256 is neutral -->
+    <string-array name="tone_entries">
+        <item>@string/standard</item>
+        <item>@string/tone_warm</item>
+        <item>@string/tone_cool</item>
+    </string-array>
+    <string-array name="tone_values" translatable="false">
+        <item>256 256 256</item>
+        <item>256 238 210</item>
+        <item>224 238 256</item>
+    </string-array>
+
+    <!-- kcal_sat: 224 to 383, 255 is neutral, 128 is greyscale -->
+    <string-array name="saturation_entries">
+        <item>@string/saturation_grey</item>
+        <item>@string/saturation_soft</item>
+        <item>@string/standard</item>
+        <item>@string/saturation_vivid</item>
+        <item>@string/saturation_very_vivid</item>
+    </string-array>
+    <string-array name="saturation_values" translatable="false">
+        <item>128</item>
+        <item>240</item>
+        <item>255</item>
+        <item>272</item>
+        <item>290</item>
+    </string-array>
+
+    <!-- kcal_cont: 128 to 383, 255 is neutral -->
+    <string-array name="contrast_entries">
+        <item>@string/contrast_low</item>
+        <item>@string/standard</item>
+        <item>@string/contrast_high</item>
+    </string-array>
+    <string-array name="contrast_values" translatable="false">
+        <item>243</item>
+        <item>255</item>
+        <item>267</item>
+    </string-array>
+
+    <!-- kHz. The kernel limits the first value to its own maximum, 1804800 or 2016000 when overclocked. -->
+    <string-array name="cpu_entries">
+        <item>@string/standard</item>
+        <item>@string/cpu_saver</item>
+        <item>@string/cpu_max_saver</item>
+    </string-array>
+    <string-array name="cpu_values" translatable="false">
+        <item>2016000</item>
+        <item>1401600</item>
+        <item>1036800</item>
+    </string-array>
+</resources>

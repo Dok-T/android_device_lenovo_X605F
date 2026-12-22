@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Настройки планшета</string>
+    <string name="app_summary">Индикатор, цвета экрана, касания, производительность</string>
+    <string name="led_category">Индикатор</string>
+    <string name="led_mode">Режим индикатора</string>
+    <string name="led_mode_system">Зарядка и уведомления</string>
+    <string name="led_mode_off">Всегда выключен</string>
+    <string name="led_mode_on">Всегда включён</string>
+    <string name="led_color">Цвет</string>
+    <string name="red">Красный</string>
+    <string name="green">Зелёный</string>
+    <string name="blue">Синий</string>
+    <string name="led_color_all">Все</string>
+    <string name="led_brightness">Яркость</string>
+    <string name="display_category">Экран</string>
+    <string name="tone">Цветовой тон</string>
+    <string name="tone_warm">Тёплый</string>
+    <string name="tone_cool">Холодный</string>
+    <string name="standard">Стандарт</string>
+    <string name="saturation">Насыщенность</string>
+    <string name="saturation_grey">Оттенки серого</string>
+    <string name="saturation_soft">Мягкая</string>
+    <string name="saturation_vivid">Яркая</string>
+    <string name="saturation_very_vivid">Очень яркая</string>
+    <string name="contrast">Контраст</string>
+    <string name="contrast_low">Низкий</string>
+    <string name="contrast_high">Высокий</string>
+    <string name="touch_category">Касания</string>
+    <string name="double_tap">Включение двойным касанием</string>
+    <string name="performance_category">Производительность</string>
+    <string name="cpu">Скорость процессора</string>
+    <string name="cpu_saver">Экономия заряда</string>
+    <string name="cpu_max_saver">Максимальная экономия заряда</string>
+    <string name="touch_boost">Ускорение при касании</string>
+    <string name="touch_boost_summary">Ненадолго повышает скорость процессора при каждом касании</string>
+</resources>

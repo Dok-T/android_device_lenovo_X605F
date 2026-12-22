@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Setelan tablet</string>
+    <string name="app_summary">LED, warna layar, sentuhan, performa</string>
+    <string name="led_category">LED</string>
+    <string name="led_mode">Mode LED</string>
+    <string name="led_mode_system">Pengisian daya dan notifikasi</string>
+    <string name="led_mode_off">Selalu mati</string>
+    <string name="led_mode_on">Selalu nyala</string>
+    <string name="led_color">Warna</string>
+    <string name="red">Merah</string>
+    <string name="green">Hijau</string>
+    <string name="blue">Biru</string>
+    <string name="led_color_all">Semua</string>
+    <string name="led_brightness">Kecerahan</string>
+    <string name="display_category">Layar</string>
+    <string name="tone">Rona warna</string>
+    <string name="tone_warm">Hangat</string>
+    <string name="tone_cool">Dingin</string>
+    <string name="standard">Standar</string>
+    <string name="saturation">Saturasi</string>
+    <string name="saturation_grey">Skala abu-abu</string>
+    <string name="saturation_soft">Lembut</string>
+    <string name="saturation_vivid">Cerah</string>
+    <string name="saturation_very_vivid">Sangat cerah</string>
+    <string name="contrast">Kontras</string>
+    <string name="contrast_low">Rendah</string>
+    <string name="contrast_high">Tinggi</string>
+    <string name="touch_category">Sentuhan</string>
+    <string name="double_tap">Ketuk dua kali untuk mengaktifkan</string>
+    <string name="performance_category">Performa</string>
+    <string name="cpu">Kecepatan prosesor</string>
+    <string name="cpu_saver">Hemat baterai</string>
+    <string name="cpu_max_saver">Hemat baterai maksimum</string>
+    <string name="touch_boost">Percepatan sentuh</string>
+    <string name="touch_boost_summary">Menaikkan kecepatan prosesor sesaat pada setiap sentuhan</string>
+</resources>

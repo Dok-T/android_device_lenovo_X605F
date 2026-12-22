@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tabletinstellingen</string>
+    <string name="app_summary">Led, schermkleuren, aanraking, prestaties</string>
+    <string name="led_category">Led</string>
+    <string name="led_mode">Ledmodus</string>
+    <string name="led_mode_system">Opladen en meldingen</string>
+    <string name="led_mode_off">Altijd uit</string>
+    <string name="led_mode_on">Altijd aan</string>
+    <string name="led_color">Kleur</string>
+    <string name="red">Rood</string>
+    <string name="green">Groen</string>
+    <string name="blue">Blauw</string>
+    <string name="led_color_all">Alle</string>
+    <string name="led_brightness">Helderheid</string>
+    <string name="display_category">Scherm</string>
+    <string name="tone">Kleurtoon</string>
+    <string name="tone_warm">Warm</string>
+    <string name="tone_cool">Koel</string>
+    <string name="standard">Standaard</string>
+    <string name="saturation">Verzadiging</string>
+    <string name="saturation_grey">Grijstinten</string>
+    <string name="saturation_soft">Zacht</string>
+    <string name="saturation_vivid">Levendig</string>
+    <string name="saturation_very_vivid">Zeer levendig</string>
+    <string name="contrast">Contrast</string>
+    <string name="contrast_low">Laag</string>
+    <string name="contrast_high">Hoog</string>
+    <string name="touch_category">Aanraking</string>
+    <string name="double_tap">Dubbeltik om te activeren</string>
+    <string name="performance_category">Prestaties</string>
+    <string name="cpu">Processorsnelheid</string>
+    <string name="cpu_saver">Batterijbesparing</string>
+    <string name="cpu_max_saver">Maximale batterijbesparing</string>
+    <string name="touch_boost">Aanraakversnelling</string>
+    <string name="touch_boost_summary">Verhoogt de processorsnelheid even bij elke aanraking</string>
+</resources>

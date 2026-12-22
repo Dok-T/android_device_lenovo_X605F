@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">平板電腦設定</string>
+    <string name="app_summary">LED、螢幕色彩、觸控、效能</string>
+    <string name="led_category">LED</string>
+    <string name="led_mode">LED 模式</string>
+    <string name="led_mode_system">充電和通知</string>
+    <string name="led_mode_off">一律關閉</string>
+    <string name="led_mode_on">一律開啟</string>
+    <string name="led_color">顏色</string>
+    <string name="red">紅色</string>
+    <string name="green">綠色</string>
+    <string name="blue">藍色</string>
+    <string name="led_color_all">全部</string>
+    <string name="led_brightness">亮度</string>
+    <string name="display_category">螢幕</string>
+    <string name="tone">色調</string>
+    <string name="tone_warm">暖色</string>
+    <string name="tone_cool">冷色</string>
+    <string name="standard">標準</string>
+    <string name="saturation">飽和度</string>
+    <string name="saturation_grey">灰階</string>
+    <string name="saturation_soft">柔和</string>
+    <string name="saturation_vivid">鮮豔</string>
+    <string name="saturation_very_vivid">非常鮮豔</string>
+    <string name="contrast">對比</string>
+    <string name="contrast_low">低</string>
+    <string name="contrast_high">高</string>
+    <string name="touch_category">觸控</string>
+    <string name="double_tap">輕觸兩下喚醒</string>
+    <string name="performance_category">效能</string>
+    <string name="cpu">處理器速度</string>
+    <string name="cpu_saver">省電</string>
+    <string name="cpu_max_saver">超級省電</string>
+    <string name="touch_boost">觸控加速</string>
+    <string name="touch_boost_summary">每次觸碰時短暫提高處理器速度</string>
+</resources>

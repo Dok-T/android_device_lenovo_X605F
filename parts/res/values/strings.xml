@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tablet settings</string>
+    <string name="app_summary">LED, display colours, touch, performance</string>
+    <string name="led_category">LED</string>
+    <string name="led_mode">LED mode</string>
+    <string name="led_mode_system">Charging and notifications</string>
+    <string name="led_mode_off">Always off</string>
+    <string name="led_mode_on">Always on</string>
+    <string name="led_color">Colour</string>
+    <string name="red">Red</string>
+    <string name="green">Green</string>
+    <string name="blue">Blue</string>
+    <string name="led_color_all">All</string>
+    <string name="led_brightness">Brightness</string>
+    <string name="display_category">Display</string>
+    <string name="tone">Colour tone</string>
+    <string name="tone_warm">Warm</string>
+    <string name="tone_cool">Cool</string>
+    <string name="standard">Standard</string>
+    <string name="saturation">Saturation</string>
+    <string name="saturation_grey">Greyscale</string>
+    <string name="saturation_soft">Soft</string>
+    <string name="saturation_vivid">Vivid</string>
+    <string name="saturation_very_vivid">Very vivid</string>
+    <string name="contrast">Contrast</string>
+    <string name="contrast_low">Low</string>
+    <string name="contrast_high">High</string>
+    <string name="touch_category">Touch</string>
+    <string name="double_tap">Double tap to wake</string>
+    <string name="performance_category">Performance</string>
+    <string name="cpu">Processor speed</string>
+    <string name="cpu_saver">Battery saver</string>
+    <string name="cpu_max_saver">Maximum battery saver</string>
+    <string name="touch_boost">Touch boost</string>
+    <string name="touch_boost_summary">Raises the processor speed for a moment at each touch</string>
+</resources>

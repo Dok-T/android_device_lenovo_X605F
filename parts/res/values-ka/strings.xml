@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ტაბლეტის პარამეტრები</string>
+    <string name="app_summary">LED, ეკრანის ფერები, შეხება, წარმადობა</string>
+    <string name="led_category">LED</string>
+    <string name="led_mode">LED რეჟიმი</string>
+    <string name="led_mode_system">დატენვა და შეტყობინებები</string>
+    <string name="led_mode_off">ყოველთვის გამორთული</string>
+    <string name="led_mode_on">ყოველთვის ჩართული</string>
+    <string name="led_color">ფერი</string>
+    <string name="red">წითელი</string>
+    <string name="green">მწვანე</string>
+    <string name="blue">ლურჯი</string>
+    <string name="led_color_all">ყველა</string>
+    <string name="led_brightness">სიკაშკაშე</string>
+    <string name="display_category">ეკრანი</string>
+    <string name="tone">ფერის ტონი</string>
+    <string name="tone_warm">თბილი</string>
+    <string name="tone_cool">ცივი</string>
+    <string name="standard">სტანდარტული</string>
+    <string name="saturation">გაჯერება</string>
+    <string name="saturation_grey">ნაცრისფერი ტონები</string>
+    <string name="saturation_soft">რბილი</string>
+    <string name="saturation_vivid">მკვეთრი</string>
+    <string name="saturation_very_vivid">ძალიან მკვეთრი</string>
+    <string name="contrast">კონტრასტი</string>
+    <string name="contrast_low">დაბალი</string>
+    <string name="contrast_high">მაღალი</string>
+    <string name="touch_category">შეხება</string>
+    <string name="double_tap">გაღვიძება ორმაგი შეხებით</string>
+    <string name="performance_category">წარმადობა</string>
+    <string name="cpu">პროცესორის სიჩქარე</string>
+    <string name="cpu_saver">ბატარეის დაზოგვა</string>
+    <string name="cpu_max_saver">ბატარეის მაქსიმალური დაზოგვა</string>
+    <string name="touch_boost">აჩქარება შეხებისას</string>
+    <string name="touch_boost_summary">ყოველი შეხებისას მცირე ხნით ზრდის პროცესორის სიჩქარეს</string>
+</resources>

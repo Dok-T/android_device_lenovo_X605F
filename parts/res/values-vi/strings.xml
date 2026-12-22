@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cài đặt máy tính bảng</string>
+    <string name="app_summary">LED, màu màn hình, cảm ứng, hiệu suất</string>
+    <string name="led_category">LED</string>
+    <string name="led_mode">Chế độ LED</string>
+    <string name="led_mode_system">Sạc và thông báo</string>
+    <string name="led_mode_off">Luôn tắt</string>
+    <string name="led_mode_on">Luôn bật</string>
+    <string name="led_color">Màu</string>
+    <string name="red">Đỏ</string>
+    <string name="green">Xanh lục</string>
+    <string name="blue">Xanh lam</string>
+    <string name="led_color_all">Tất cả</string>
+    <string name="led_brightness">Độ sáng</string>
+    <string name="display_category">Màn hình</string>
+    <string name="tone">Tông màu</string>
+    <string name="tone_warm">Ấm</string>
+    <string name="tone_cool">Lạnh</string>
+    <string name="standard">Chuẩn</string>
+    <string name="saturation">Độ bão hòa</string>
+    <string name="saturation_grey">Thang độ xám</string>
+    <string name="saturation_soft">Dịu</string>
+    <string name="saturation_vivid">Rực rỡ</string>
+    <string name="saturation_very_vivid">Rất rực rỡ</string>
+    <string name="contrast">Độ tương phản</string>
+    <string name="contrast_low">Thấp</string>
+    <string name="contrast_high">Cao</string>
+    <string name="touch_category">Cảm ứng</string>
+    <string name="double_tap">Nhấn đúp để đánh thức</string>
+    <string name="performance_category">Hiệu suất</string>
+    <string name="cpu">Tốc độ bộ xử lý</string>
+    <string name="cpu_saver">Tiết kiệm pin</string>
+    <string name="cpu_max_saver">Tiết kiệm pin tối đa</string>
+    <string name="touch_boost">Tăng tốc khi chạm</string>
+    <string name="touch_boost_summary">Tăng tốc độ bộ xử lý trong giây lát mỗi lần chạm</string>
+</resources>

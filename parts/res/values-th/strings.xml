@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">การตั้งค่าแท็บเล็ต</string>
+    <string name="app_summary">LED, สีหน้าจอ, การสัมผัส, ประสิทธิภาพ</string>
+    <string name="led_category">LED</string>
+    <string name="led_mode">โหมด LED</string>
+    <string name="led_mode_system">การชาร์จและการแจ้งเตือน</string>
+    <string name="led_mode_off">ปิดเสมอ</string>
+    <string name="led_mode_on">เปิดเสมอ</string>
+    <string name="led_color">สี</string>
+    <string name="red">แดง</string>
+    <string name="green">เขียว</string>
+    <string name="blue">น้ำเงิน</string>
+    <string name="led_color_all">ทั้งหมด</string>
+    <string name="led_brightness">ความสว่าง</string>
+    <string name="display_category">หน้าจอ</string>
+    <string name="tone">โทนสี</string>
+    <string name="tone_warm">อุ่น</string>
+    <string name="tone_cool">เย็น</string>
+    <string name="standard">มาตรฐาน</string>
+    <string name="saturation">ความอิ่มตัวของสี</string>
+    <string name="saturation_grey">ระดับสีเทา</string>
+    <string name="saturation_soft">นุ่มนวล</string>
+    <string name="saturation_vivid">สดใส</string>
+    <string name="saturation_very_vivid">สดใสมาก</string>
+    <string name="contrast">คอนทราสต์</string>
+    <string name="contrast_low">ต่ำ</string>
+    <string name="contrast_high">สูง</string>
+    <string name="touch_category">การสัมผัส</string>
+    <string name="double_tap">แตะสองครั้งเพื่อปลุก</string>
+    <string name="performance_category">ประสิทธิภาพ</string>
+    <string name="cpu">ความเร็วโปรเซสเซอร์</string>
+    <string name="cpu_saver">ประหยัดแบตเตอรี่</string>
+    <string name="cpu_max_saver">ประหยัดแบตเตอรี่สูงสุด</string>
+    <string name="touch_boost">เร่งความเร็วเมื่อสัมผัส</string>
+    <string name="touch_boost_summary">เพิ่มความเร็วโปรเซสเซอร์ชั่วครู่ทุกครั้งที่สัมผัส</string>
+</resources>

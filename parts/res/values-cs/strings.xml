@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nastavení tabletu</string>
+    <string name="app_summary">LED, barvy displeje, dotyk, výkon</string>
+    <string name="led_category">LED</string>
+    <string name="led_mode">Režim LED</string>
+    <string name="led_mode_system">Nabíjení a oznámení</string>
+    <string name="led_mode_off">Vždy vypnuto</string>
+    <string name="led_mode_on">Vždy zapnuto</string>
+    <string name="led_color">Barva</string>
+    <string name="red">Červená</string>
+    <string name="green">Zelená</string>
+    <string name="blue">Modrá</string>
+    <string name="led_color_all">Všechny</string>
+    <string name="led_brightness">Jas</string>
+    <string name="display_category">Displej</string>
+    <string name="tone">Barevný tón</string>
+    <string name="tone_warm">Teplý</string>
+    <string name="tone_cool">Studený</string>
+    <string name="standard">Standardní</string>
+    <string name="saturation">Sytost</string>
+    <string name="saturation_grey">Stupně šedi</string>
+    <string name="saturation_soft">Jemná</string>
+    <string name="saturation_vivid">Živá</string>
+    <string name="saturation_very_vivid">Velmi živá</string>
+    <string name="contrast">Kontrast</string>
+    <string name="contrast_low">Nízký</string>
+    <string name="contrast_high">Vysoký</string>
+    <string name="touch_category">Dotyk</string>
+    <string name="double_tap">Probuzení dvojitým klepnutím</string>
+    <string name="performance_category">Výkon</string>
+    <string name="cpu">Rychlost procesoru</string>
+    <string name="cpu_saver">Úspora baterie</string>
+    <string name="cpu_max_saver">Maximální úspora baterie</string>
+    <string name="touch_boost">Zrychlení při dotyku</string>
+    <string name="touch_boost_summary">Při každém dotyku krátce zvýší rychlost procesoru</string>
+</resources>

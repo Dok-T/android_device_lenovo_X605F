@@ -73,3 +73,6 @@ source build/envsetup.sh
 brunch lineage_X605F-eng
 ```
 
+## Tablet settings
+
+`parts/` adds a "Tablet settings" page to the Android settings: LED (mode, colour, brightness), display colours, double tap to wake, processor speed and touch boost. The app stores each choice in a `persist.x605f.*` property; `parts/init.x605f.settings.rc` writes it to the kernel, now and at each boot. Settings that the running kernel lacks are hidden: display colours and touch boost need the 4.19 kernel. Not tested on the tablet.

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <PreferenceCategory
+        android:key="led"
+        android:title="@string/led_category">
+        <ListPreference
+            android:key="led_mode"
+            android:persistent="false"
+            android:title="@string/led_mode"
+            android:entries="@array/led_mode_entries"
+            android:entryValues="@array/led_mode_values" />
+        <ListPreference
+            android:key="led_color"
+            android:persistent="false"
+            android:title="@string/led_color" />
+        <ListPreference
+            android:key="led_brightness"
+            android:persistent="false"
+            android:title="@string/led_brightness"
+            android:entries="@array/led_brightness_entries"
+            android:entryValues="@array/led_brightness_values" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="display"
+        android:title="@string/display_category">
+        <ListPreference
+            android:key="tone"
+            android:persistent="false"
+            android:title="@string/tone"
+            android:entries="@array/tone_entries"
+            android:entryValues="@array/tone_values" />
+        <ListPreference
+            android:key="saturation"
+            android:persistent="false"
+            android:title="@string/saturation"
+            android:entries="@array/saturation_entries"
+            android:entryValues="@array/saturation_values" />
+        <ListPreference
+            android:key="contrast"
+            android:persistent="false"
+            android:title="@string/contrast"
+            android:entries="@array/contrast_entries"
+            android:entryValues="@array/contrast_values" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="touch"
+        android:title="@string/touch_category">
+        <SwitchPreference
+            android:key="gesture"
+            android:persistent="false"
+            android:title="@string/double_tap" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="performance"
+        android:title="@string/performance_category">
+        <ListPreference
+            android:key="cpu"
+            android:persistent="false"
+            android:title="@string/cpu"
+            android:entries="@array/cpu_entries"
+            android:entryValues="@array/cpu_values" />
+        <SwitchPreference
+            android:key="touch_boost"
+            android:persistent="false"
+            android:title="@string/touch_boost"
+            android:summary="@string/touch_boost_summary" />
+    </PreferenceCategory>
+</PreferenceScreen>

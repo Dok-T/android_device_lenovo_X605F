@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ajustes de la tablet</string>
+    <string name="app_summary">LED, colores de pantalla, táctil, rendimiento</string>
+    <string name="led_category">LED</string>
+    <string name="led_mode">Modo del LED</string>
+    <string name="led_mode_system">Carga y notificaciones</string>
+    <string name="led_mode_off">Siempre apagado</string>
+    <string name="led_mode_on">Siempre encendido</string>
+    <string name="led_color">Color</string>
+    <string name="red">Rojo</string>
+    <string name="green">Verde</string>
+    <string name="blue">Azul</string>
+    <string name="led_color_all">Todos</string>
+    <string name="led_brightness">Brillo</string>
+    <string name="display_category">Pantalla</string>
+    <string name="tone">Tono de color</string>
+    <string name="tone_warm">Cálido</string>
+    <string name="tone_cool">Frío</string>
+    <string name="standard">Estándar</string>
+    <string name="saturation">Saturación</string>
+    <string name="saturation_grey">Escala de grises</string>
+    <string name="saturation_soft">Suave</string>
+    <string name="saturation_vivid">Viva</string>
+    <string name="saturation_very_vivid">Muy viva</string>
+    <string name="contrast">Contraste</string>
+    <string name="contrast_low">Bajo</string>
+    <string name="contrast_high">Alto</string>
+    <string name="touch_category">Pantalla táctil</string>
+    <string name="double_tap">Tocar dos veces para activar</string>
+    <string name="performance_category">Rendimiento</string>
+    <string name="cpu">Velocidad del procesador</string>
+    <string name="cpu_saver">Ahorro de batería</string>
+    <string name="cpu_max_saver">Ahorro máximo de batería</string>
+    <string name="touch_boost">Impulso táctil</string>
+    <string name="touch_boost_summary">Aumenta un momento la velocidad del procesador con cada toque</string>
+</resources>

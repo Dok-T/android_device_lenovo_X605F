@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">태블릿 설정</string>
+    <string name="app_summary">LED, 화면 색상, 터치, 성능</string>
+    <string name="led_category">LED</string>
+    <string name="led_mode">LED 모드</string>
+    <string name="led_mode_system">충전 및 알림</string>
+    <string name="led_mode_off">항상 끄기</string>
+    <string name="led_mode_on">항상 켜기</string>
+    <string name="led_color">색상</string>
+    <string name="red">빨간색</string>
+    <string name="green">초록색</string>
+    <string name="blue">파란색</string>
+    <string name="led_color_all">모두</string>
+    <string name="led_brightness">밝기</string>
+    <string name="display_category">화면</string>
+    <string name="tone">색조</string>
+    <string name="tone_warm">따뜻하게</string>
+    <string name="tone_cool">차갑게</string>
+    <string name="standard">표준</string>
+    <string name="saturation">채도</string>
+    <string name="saturation_grey">회색조</string>
+    <string name="saturation_soft">부드럽게</string>
+    <string name="saturation_vivid">선명하게</string>
+    <string name="saturation_very_vivid">매우 선명하게</string>
+    <string name="contrast">대비</string>
+    <string name="contrast_low">낮음</string>
+    <string name="contrast_high">높음</string>
+    <string name="touch_category">터치</string>
+    <string name="double_tap">두 번 탭하여 켜기</string>
+    <string name="performance_category">성능</string>
+    <string name="cpu">프로세서 속도</string>
+    <string name="cpu_saver">배터리 절약</string>
+    <string name="cpu_max_saver">최대 배터리 절약</string>
+    <string name="touch_boost">터치 부스트</string>
+    <string name="touch_boost_summary">터치할 때마다 프로세서 속도를 잠시 높여요</string>
+</resources>

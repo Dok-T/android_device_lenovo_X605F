@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tablet ayarları</string>
+    <string name="app_summary">LED, ekran renkleri, dokunma, performans</string>
+    <string name="led_category">LED</string>
+    <string name="led_mode">LED modu</string>
+    <string name="led_mode_system">Şarj ve bildirimler</string>
+    <string name="led_mode_off">Her zaman kapalı</string>
+    <string name="led_mode_on">Her zaman açık</string>
+    <string name="led_color">Renk</string>
+    <string name="red">Kırmızı</string>
+    <string name="green">Yeşil</string>
+    <string name="blue">Mavi</string>
+    <string name="led_color_all">Tümü</string>
+    <string name="led_brightness">Parlaklık</string>
+    <string name="display_category">Ekran</string>
+    <string name="tone">Renk tonu</string>
+    <string name="tone_warm">Sıcak</string>
+    <string name="tone_cool">Soğuk</string>
+    <string name="standard">Standart</string>
+    <string name="saturation">Doygunluk</string>
+    <string name="saturation_grey">Gri tonlama</string>
+    <string name="saturation_soft">Yumuşak</string>
+    <string name="saturation_vivid">Canlı</string>
+    <string name="saturation_very_vivid">Çok canlı</string>
+    <string name="contrast">Kontrast</string>
+    <string name="contrast_low">Düşük</string>
+    <string name="contrast_high">Yüksek</string>
+    <string name="touch_category">Dokunma</string>
+    <string name="double_tap">Uyandırmak için iki kez dokunun</string>
+    <string name="performance_category">Performans</string>
+    <string name="cpu">İşlemci hızı</string>
+    <string name="cpu_saver">Pil tasarrufu</string>
+    <string name="cpu_max_saver">En yüksek pil tasarrufu</string>
+    <string name="touch_boost">Dokunma hızlandırması</string>
+    <string name="touch_boost_summary">Her dokunuşta işlemci hızını kısa süre artırır</string>
+</resources>
