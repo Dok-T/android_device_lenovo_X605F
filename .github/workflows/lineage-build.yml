@@ -12,6 +12,10 @@ on:
         type: boolean
         description: Build target files, sign them with the X605F_SIGNING_KEYS secret and make an OTA zip
         default: false
+      kernel_4_19:
+        type: boolean
+        description: Experimental. boot.img with the 4.19 kernel of the kernel repository (latest-4.19), not with ota
+        default: false
 permissions:
   contents: read
 jobs:
@@ -25,6 +29,7 @@ jobs:
       - name: Verify source dependencies
         run: |
           bash -n tools/restore-prebuilts.sh
+          bash -n tools/fetch-kernel-4.19.sh
           bash tools/restore-prebuilts.sh
           test -s configs/wifi/WCNSS_qcom_wlan_nv.bin
           grep -q 'PRODUCT_DEVICE := X605F' lineage_X605F.mk
@@ -47,11 +52,19 @@ jobs:
       SKIP_ABI_CHECKS: "true"
       LC_ALL: C
       OTA: ${{ github.event_name == 'workflow_dispatch' && inputs.ota }}
+      KERNEL_4_19: ${{ github.event_name == 'workflow_dispatch' && inputs.kernel_4_19 }}
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - run: bash tools/restore-prebuilts.sh
+      - name: Kernel 4.19 of the kernel repository
+        if: env.KERNEL_4_19 == 'true'
+        run: |
+          if [ "$OTA" = true ]; then echo "::error::the 4.19 kernel is experimental: no OTA"; exit 1; fi
+          bash tools/fetch-kernel-4.19.sh
+          sed -i 's/^X605F_KERNEL_4_19 ?= false$/X605F_KERNEL_4_19 := true/' BoardConfig.mk
+          grep -qx 'X605F_KERNEL_4_19 := true' BoardConfig.mk
       - name: Job clock
         run: echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
 
@@ -173,6 +186,12 @@ jobs:
           cp boot.img system/build.prop "$RUNNER_TEMP/flash/"
           zstd -T0 -8 system.img -o "$RUNNER_TEMP/flash/system.img.zst"
           cp "$RUNNER_TEMP/manifest.xml" "$RUNNER_TEMP/flash/"
+          if [ "$KERNEL_4_19" = true ]; then
+            # The kernel in boot.img is the prebuilt one, not the 3.18 built for its headers
+            k=$GITHUB_WORKSPACE/prebuilt/kernel-4.19
+            python3 -c 'import struct, sys; b = open("boot.img", "rb").read(); n, p = struct.unpack_from("<I", b, 8)[0], struct.unpack_from("<I", b, 36)[0]; sys.exit(b[p:p + n] != open(sys.argv[1], "rb").read())' "$k/Image.gz-dtb"
+            cp "$k/release.txt" "$RUNNER_TEMP/flash/kernel-4.19.txt"
+          fi
           cd "$RUNNER_TEMP/flash"
           sha256sum -- * > SHA256SUMS
           if [ "$OTA" = true ]; then

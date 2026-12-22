@@ -255,9 +255,18 @@ endif
 
 # copy all kernel modules to /system/lib/modules (including wlan.ko)
 # this is executed *after* all kernel modules are built (at end of TARGET_KERNEL_MODULES)
+ifeq ($(X605F_KERNEL_4_19),true)
+# The 4.19 kernel comes built from its own CI (tools/fetch-kernel-4.19.sh). The 3.18 source is still built for the
+# kernel headers that the HALs need; its image is replaced here, before it goes in boot.img. No module to copy.
+X605F_PREBUILT_KERNEL := $(LOCAL_PATH)/prebuilt/kernel-4.19/$(BOARD_KERNEL_IMAGE_NAME)
+COPY_MODULES:
+	test -s $(X605F_PREBUILT_KERNEL)
+	cp -f $(X605F_PREBUILT_KERNEL) $(KERNEL_OUT)/arch/$(TARGET_KERNEL_ARCH)/boot/$(BOARD_KERNEL_IMAGE_NAME)
+else
 COPY_MODULES:
 	mkdir -p $(TARGET_OUT)/lib/modules
 	find $(KERNEL_OUT) -iname '*.ko' -exec cp -at $(TARGET_OUT)/lib/modules {} +
+endif
 
 TARGET_KERNEL_MODULES += COPY_MODULES
 
