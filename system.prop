@@ -251,3 +251,6 @@ ro.qq.camera.sensor=3
 # OTA channel for this LineageOS version (tools/ota_feed.py, branch ota). Android 9 caps a property
 # value at 91 bytes, so the path is <version>/{device}.json.
 lineage.updater.uri=https://raw.githubusercontent.com/Dok-T/android_device_lenovo_X605F/ota/16.0/{device}.json
+
+# No hardware navigation keys
+qemu.hw.mainkeys=0

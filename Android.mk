@@ -59,4 +59,14 @@ ifdef CREATE_SYMLINKS
      $(eval ALL_DEFAULT_INSTALLED_MODULES += $(full_link_name)))
 endif
 
+# -----------------------------------------------------------------
+# Mount points of fstab.qcom. The vendor partition is read only: without them the firmware does not mount,
+# and there is no Wi-Fi, no audio DSP and no TrustZone application.
+X605F_MOUNT_POINTS := $(addprefix $(TARGET_OUT_VENDOR)/,firmware_mnt dsp bt_firmware)
+$(X605F_MOUNT_POINTS):
+	@echo "Mount point: $@"
+	$(hide) mkdir -p $@
+
+ALL_DEFAULT_INSTALLED_MODULES += $(X605F_MOUNT_POINTS)
+
 endif #X605F

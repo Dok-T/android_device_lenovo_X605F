@@ -209,6 +209,7 @@ jobs:
             test -s "$keys/x605f/releasekey.pk8" && test -s "$keys/x605f/platform.pk8"
             set -- "$OUT_DIR"/target/product/X605F/obj/PACKAGING/target_files_intermediates/*-target_files-*.zip
             test "$#" -eq 1 && test -s "$1"
+            python3 "$GITHUB_WORKSPACE/tools/ci/check_vendor.py" "$1"
             # Signing filled the disk (run 51161127865). The build is finished: only the target-files zip and the
             # host tools are needed from here.
             df -h /

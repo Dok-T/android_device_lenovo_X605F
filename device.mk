@@ -69,13 +69,20 @@ PRODUCT_PACKAGES += \
 PRODUCT_COPY_FILES += $(foreach audio_config, $(wildcard $(LOCAL_PATH)/configs/audio/*), \
     $(audio_config):$(addprefix $(TARGET_COPY_OUT_VENDOR)/etc/, $(notdir $(audio_config))) )
 
-# bluetooth
+# Included by audio_policy_configuration.xml
+PRODUCT_COPY_FILES += \
+    frameworks/av/services/audiopolicy/config/a2dp_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/a2dp_audio_policy_configuration.xml \
+    frameworks/av/services/audiopolicy/config/default_volume_tables.xml:$(TARGET_COPY_OUT_VENDOR)/etc/default_volume_tables.xml \
+    frameworks/av/services/audiopolicy/config/r_submix_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/r_submix_audio_policy_configuration.xml \
+    frameworks/av/services/audiopolicy/config/usb_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/usb_audio_policy_configuration.xml \
+    frameworks/av/media/libeffects/data/audio_effects.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_effects.xml
+
+# bluetooth: android.hardware.bluetooth@1.0-service-qti is a stock file. The generic service would register
+# the same interface.
 PRODUCT_PACKAGES += \
     libbt-vendor \
     libbthost_if \
-    android.hardware.bluetooth@1.0-impl-qti \
-    android.hardware.bluetooth@1.0-impl \
-    android.hardware.bluetooth@1.0-service
+    android.hardware.bluetooth@1.0-impl-qti
 
 # Camera
 PRODUCT_PACKAGES += \
@@ -91,6 +98,7 @@ PRODUCT_PACKAGES += \
 # Display
 PRODUCT_PACKAGES += \
     libvulkan \
+    android.hardware.renderscript@1.0-impl \
     vendor.display.config@1.0
 
 # DRM - hidl
@@ -116,7 +124,6 @@ PRODUCT_COPY_FILES += $(foreach gps_config, $(wildcard $(LOCAL_PATH)/configs/gps
 
 # gps - hidl
 PRODUCT_PACKAGES += \
-    android.hardware.gnss@1.0-impl \
     android.hardware.gnss@1.0-impl-qti
 
 # graphics - hidl
@@ -168,7 +175,8 @@ PRODUCT_COPY_FILES += $(foreach irq_config, $(wildcard $(LOCAL_PATH)/configs/irq
 # Light - hidl
 PRODUCT_PACKAGES += \
     android.hardware.light@2.0-impl \
-    android.hardware.light@2.0-service
+    android.hardware.light@2.0-service \
+    lights.msm8953
 
 # Media
 PRODUCT_PACKAGES += \
@@ -261,6 +269,48 @@ PRODUCT_PACKAGES += \
 # /vendor/etc/sensors
 CREATE_SYMLINKS += \
     /vendor/etc/sensors:/vendor/snsc
+
+# Stock libraries link to these
+PRODUCT_PACKAGES += \
+    libjson \
+    librmnetctl
+
+# Remote file system of the DSPs, served by tftp_server
+CREATE_SYMLINKS += \
+    /mnt/vendor/persist/rfs/msm/adsp:/vendor/rfs/msm/adsp/readwrite \
+    /data/vendor/tombstones/rfs/lpass:/vendor/rfs/msm/adsp/ramdumps \
+    /mnt/vendor/persist/hlos_rfs/shared:/vendor/rfs/msm/adsp/hlos \
+    /mnt/vendor/persist/rfs/shared:/vendor/rfs/msm/adsp/shared \
+    /vendor/firmware_mnt:/vendor/rfs/msm/adsp/readonly/firmware \
+    /vendor/firmware:/vendor/rfs/msm/adsp/readonly/vendor/firmware \
+    /mnt/vendor/persist/rfs/msm/cdsp:/vendor/rfs/msm/cdsp/readwrite \
+    /data/vendor/tombstones/rfs/cdsp:/vendor/rfs/msm/cdsp/ramdumps \
+    /mnt/vendor/persist/hlos_rfs/shared:/vendor/rfs/msm/cdsp/hlos \
+    /mnt/vendor/persist/rfs/shared:/vendor/rfs/msm/cdsp/shared \
+    /vendor/firmware_mnt:/vendor/rfs/msm/cdsp/readonly/firmware \
+    /vendor/firmware:/vendor/rfs/msm/cdsp/readonly/vendor/firmware \
+    /mnt/vendor/persist/rfs/msm/slpi:/vendor/rfs/msm/slpi/readwrite \
+    /data/vendor/tombstones/rfs/slpi:/vendor/rfs/msm/slpi/ramdumps \
+    /mnt/vendor/persist/hlos_rfs/shared:/vendor/rfs/msm/slpi/hlos \
+    /mnt/vendor/persist/rfs/shared:/vendor/rfs/msm/slpi/shared \
+    /vendor/firmware_mnt:/vendor/rfs/msm/slpi/readonly/firmware \
+    /vendor/firmware:/vendor/rfs/msm/slpi/readonly/vendor/firmware \
+    /mnt/vendor/persist/rfs/msm/mpss:/vendor/rfs/msm/mpss/readwrite \
+    /data/vendor/tombstones/rfs/modem:/vendor/rfs/msm/mpss/ramdumps \
+    /mnt/vendor/persist/hlos_rfs/shared:/vendor/rfs/msm/mpss/hlos \
+    /mnt/vendor/persist/rfs/shared:/vendor/rfs/msm/mpss/shared \
+    /vendor/firmware_mnt:/vendor/rfs/msm/mpss/readonly/firmware \
+    /vendor/firmware:/vendor/rfs/msm/mpss/readonly/vendor/firmware \
+    /mnt/vendor/persist/rfs/apq/gnss:/vendor/rfs/apq/gnss/readwrite \
+    /data/vendor/tombstones/rfs/modem:/vendor/rfs/apq/gnss/ramdumps \
+    /mnt/vendor/persist/hlos_rfs/shared:/vendor/rfs/apq/gnss/hlos \
+    /mnt/vendor/persist/rfs/shared:/vendor/rfs/apq/gnss/shared \
+    /vendor/firmware_mnt:/vendor/rfs/apq/gnss/readonly/firmware \
+    /vendor/firmware:/vendor/rfs/apq/gnss/readonly/vendor/firmware
+
+# Tablet settings: LED, display colours, touch, performance
+PRODUCT_PACKAGES += \
+    X605FSettings
 
 # System Properties
 -include $(LOCAL_PATH)/system_prop.mk
