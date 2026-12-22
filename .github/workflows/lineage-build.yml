@@ -133,6 +133,11 @@ jobs:
           get_tree vendor/lenovo/X605F Dok-T/android_vendor_lenovo_X605F c2f997298751db8a2c7998d2b9b4ee52472cdba8
           bash vendor/lenovo/X605F/fetch-blobs.sh
           get_tree kernel/lenovo/X605F Dok-T/android_kernel_lenovo_X605F 71070ded2014ecbb12c9fdb173522657f3dc931d
+          # M10 device tree files, as Lenovo's AndroidKernel.mk does: LineageOS does not use that makefile. Without
+          # them no system node in the device tree, so nothing mounts /system, and the wrong reserved memory.
+          for f in msm8953:_ dsi-panel-boe-ft8201-1080p-video:- dsi-panel-inx-ft8201-1080p-video:-; do
+            (cd kernel/lenovo/X605F/arch/arm/boot/dts/qcom && cp -f "${f%:*}${f#*:}m10.dtsi" "${f%:*}.dtsi")
+          done
           get_tree device/lenovo/X605F/hardware/iwpriv/src LineageOS/android_external_wireless-tools 91d69aa6978517b0bf615656b3bd7178585230d6
           mv device/lenovo/X605F/hardware/iwpriv/src/Android.mk "$RUNNER_TEMP/iwpriv.mk"
           (cd external/chromium-webview/prebuilt/arm64 && git lfs install --local && git lfs pull && unzip -tq webview.apk >/dev/null)
@@ -182,6 +187,7 @@ jobs:
           cd "$OUT_DIR/target/product/X605F"
           mkdir -p "$RUNNER_TEMP/flash"
           test -s boot.img && test "$(stat -c %s boot.img)" -le 67108864 || exit 1
+          python3 "$GITHUB_WORKSPACE/tools/ci/check_boot_dtb.py" boot.img
           test -s system.img
           cp boot.img system/build.prop "$RUNNER_TEMP/flash/"
           zstd -T0 -8 system.img -o "$RUNNER_TEMP/flash/system.img.zst"

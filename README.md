@@ -16,11 +16,13 @@ Run the workflow manually with `ota`. The job builds target files, signs them wi
 
 Each LineageOS version has its own channel. `lineage.updater.uri` in system.prop points this 16.0 tree at `16.0/{device}.json` (Android 9 caps a property value at 91 bytes), so a 16.0 tablet never receives another version. The OTA zip contains the system, vendor and boot images, so it redistributes Lenovo and Qualcomm proprietary files. 
 
+**Do not flash `lineage-16.0-20261222-0721-1568fb2`:** it was built without these M10 files and most likely cannot start.
+
 ### Inputs
 
 - Place the device tree in `device/lenovo/X605F` and run `bash tools/restore-prebuilts.sh` from that directory to fetch the two Wi-Fi files.
 - Place [vendor](https://github.com/Dok-T/android_vendor_lenovo_X605F) in `vendor/lenovo/X605F` and run its fetch-blobs.sh.
-- Use [official-3.18.120](https://github.com/Dok-T/android_kernel_lenovo_X605F/tree/official-3.18.120) at `kernel/lenovo/X605F`. The defconfig is m10_msmcortex_defconfig. Do not assume compatibility with stock WLAN modules.
+- Use [official-3.18.120](https://github.com/Dok-T/android_kernel_lenovo_X605F/tree/official-3.18.120) at `kernel/lenovo/X605F`. The defconfig is m10_msmcortex_defconfig. Copy the `_m10`/`-m10` files over `msm8953.dtsi` and the two `dsi-panel-*-ft8201-1080p-video.dtsi`, as its AndroidKernel.mk does (the workflow does it): otherwise nothing mounts `/system`. Do not assume compatibility with stock WLAN modules.
 - For iwpriv, populate hardware/iwpriv/src from LineageOS/android_external_wireless-tools at 91d69aa6978517b0bf615656b3bd7178585230d6 without its Android.mk. The workflow handles this automatically. Android 9 bionic lacks `<net/if_ether.h>`, so hardware/iwpriv adds a small compatibility header and builds with `-D_BSD_SOURCE`.
 - Use `lunch lineage_X605F-userdebug` and `m systemimage bootimage` in a Pie build environment.
 
