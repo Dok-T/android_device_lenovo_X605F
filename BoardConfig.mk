@@ -69,7 +69,7 @@ BOARD_KERNEL_CMDLINE += earlycon=msm_hsl_uart,0x78af000
 BOARD_KERNEL_CMDLINE += firmware_class.path=/vendor/firmware_mnt/image 
 BOARD_KERNEL_CMDLINE += loop.max_part=7 
 #BOARD_KERNEL_CMDLINE += androidboot.usbconfigfs=false 
-X605F_KERNEL_4_19 ?= false
+X605F_KERNEL_4_19 ?= true
 # The 4.19 kernel has no android_usb gadget: without configfs there is neither ADB nor MTP. See X605F_KERNEL_4_19.
 ifeq ($(X605F_KERNEL_4_19),true)
 BOARD_KERNEL_CMDLINE += androidboot.usbconfigfs=true
@@ -87,9 +87,6 @@ TARGET_KERNEL_CONFIG := m10_msmcortex-perf_defconfig
 TARGET_KERNEL_CROSS_COMPILE_PREFIX := aarch64-linux-android-
 # TODO - can we use LOS generic kernel ? TARGET_KERNEL_SOURCE := kernel/lenovo/msm8953
 TARGET_KERNEL_SOURCE := kernel/lenovo/X605F
-# GCC 10+ hosts default to -fno-common, which breaks the 3.18 dtc link
-# ("multiple definition of `yylloc'"). Same flag as the kernel repository CI.
-TARGET_KERNEL_ADDITIONAL_FLAGS := HOSTCFLAGS=-fcommon
 
 # kernel - ramdisk
 BOARD_RAMDISK_OFFSET := 0x01000000
@@ -119,7 +116,7 @@ TARGET_BOARD_PLATFORM_GPU := qcom-adreno506
 TARGET_RECOVERY_FSTAB := $(LOCAL_PATH)/recovery/root/etc/recovery.fstab
 
 # SELinux
-include device/qcom/sepolicy/sepolicy.mk
+include device/qcom/sepolicy-legacy-um/sepolicy.mk
 # Full path on purpose: $(LOCAL_PATH) is expanded later, inside system/sepolicy, and never pointed here.
 # The older files directly in sepolicy/ were therefore never compiled, and do not compile as they are.
 BOARD_SEPOLICY_DIRS += device/lenovo/X605F/sepolicy/x605f
@@ -254,20 +251,17 @@ WIFI_DRIVER_MODULE_PATH          := "/system/lib/modules/wlan.ko"
 WIFI_DRIVER_MODULE_NAME          := "wlan"
 endif
 
-# copy all kernel modules to /system/lib/modules (including wlan.ko)
-# this is executed *after* all kernel modules are built (at end of TARGET_KERNEL_MODULES)
-ifeq ($(X605F_KERNEL_4_19),true)
-# The 4.19 kernel comes built from its own CI (tools/fetch-kernel-4.19.sh). The 3.18 source is still built for the
-# kernel headers that the HALs need; its image is replaced here, before it goes in boot.img. No module to copy.
+# The 4.19 kernel comes built from its own CI (tools/fetch-kernel-4.19.sh). TARGET_KERNEL_SOURCE stays the 3.18
+# source: soong takes from it the kernel headers that the msm8996 HALs need. Android.mk gives the image to make.
 X605F_PREBUILT_KERNEL := $(LOCAL_PATH)/prebuilt/kernel-4.19/$(BOARD_KERNEL_IMAGE_NAME)
-COPY_MODULES:
-	test -s $(X605F_PREBUILT_KERNEL)
-	cp -f $(X605F_PREBUILT_KERNEL) $(KERNEL_OUT)/arch/$(TARGET_KERNEL_ARCH)/boot/$(BOARD_KERNEL_IMAGE_NAME)
-else
-COPY_MODULES:
-	mkdir -p $(TARGET_OUT)/lib/modules
-	find $(KERNEL_OUT) -iname '*.ko' -exec cp -at $(TARGET_OUT)/lib/modules {} +
-endif
 
-TARGET_KERNEL_MODULES += COPY_MODULES
+# Android 10 mounts the system partition as a read-only root: folders that init.target.rc made in the ramdisk
+BOARD_ROOT_EXTRA_FOLDERS := lenovocust
+BOARD_ROOT_EXTRA_SYMLINKS := \
+    /vendor/dsp:/dsp \
+    /vendor/firmware_mnt:/firmware \
+    /mnt/vendor/persist:/persist
+
+# Stock files and source modules install some of the same files, as in the LineageOS 17.1 msm8953 trees
+BUILD_BROKEN_DUP_RULES := true
 

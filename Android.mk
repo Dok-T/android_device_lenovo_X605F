@@ -29,6 +29,16 @@ ifeq ($(TARGET_DEVICE),X605F)
 
 include $(call all-makefiles-under,$(LOCAL_PATH))
 
+# vendor/lineage/build/tasks/kernel.mk takes a prebuilt kernel only without a kernel source. It runs after this
+# file, and soong has already read the source for the kernel headers.
+ifeq ($(X605F_KERNEL_4_19),true)
+ifeq ($(wildcard $(X605F_PREBUILT_KERNEL)),)
+$(error $(X605F_PREBUILT_KERNEL) is missing: run tools/fetch-kernel-4.19.sh in the device tree)
+endif
+TARGET_KERNEL_SOURCE :=
+TARGET_PREBUILT_KERNEL := $(X605F_PREBUILT_KERNEL)
+endif
+
 include $(CLEAR_VARS)
 
 

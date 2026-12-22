@@ -10,7 +10,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ota_feed  # noqa: E402
 
-PROP = "ro.build.date.utc=1797770000\nro.lineage.build.version=16.0\nro.lineage.releasetype=UNOFFICIAL\n"
+PROP = "ro.build.date.utc=1797770000\nro.lineage.build.version=17.1\nro.lineage.releasetype=UNOFFICIAL\n"
 
 
 class FeedTest(unittest.TestCase):
@@ -20,7 +20,7 @@ class FeedTest(unittest.TestCase):
         self.prop = os.path.join(self.dir, "build.prop")
         with open(self.prop, "w") as handle:
             handle.write("# comment\n" + PROP)
-        self.zip = os.path.join(self.dir, "lineage-16.0-20261220-UNOFFICIAL-X605F.zip")
+        self.zip = os.path.join(self.dir, "lineage-17.1-20261220-UNOFFICIAL-X605F.zip")
         with open(self.zip, "wb") as handle:
             handle.write(b"ota")
 
@@ -33,14 +33,14 @@ class FeedTest(unittest.TestCase):
     def test_entry_has_updater_fields(self):
         entry = self.entry()
         self.assertEqual(sorted(entry), sorted(ota_feed.FIELDS))
-        self.assertEqual(entry["version"], "16.0")
+        self.assertEqual(entry["version"], "17.1")
         self.assertEqual(entry["romtype"], "UNOFFICIAL")
         self.assertEqual(entry["size"], 3)
         self.assertEqual(entry["datetime"], 1797770000)
-        self.assertTrue(entry["url"].endswith("/t/lineage-16.0-20261220-UNOFFICIAL-X605F.zip"))
+        self.assertTrue(entry["url"].endswith("/t/lineage-17.1-20261220-UNOFFICIAL-X605F.zip"))
 
     def test_channel_path_per_version(self):
-        self.assertEqual(ota_feed.channel_path(self.entry(), "X605F"), "16.0/X605F.json")
+        self.assertEqual(ota_feed.channel_path(self.entry(), "X605F"), "17.1/X605F.json")
 
     def test_add_is_idempotent_and_sorted(self):
         old = dict(self.entry(), id="old", datetime=1)
@@ -49,7 +49,7 @@ class FeedTest(unittest.TestCase):
         self.assertEqual([u["id"] for u in feed["response"]], [self.entry()["id"], "old"])
 
     def test_refuses_mixed_versions(self):
-        other = dict(self.entry(), id="x", version="17.1")
+        other = dict(self.entry(), id="x", version="16.0")
         with self.assertRaises(ValueError):
             ota_feed.add_entry({"response": [other]}, self.entry())
 
@@ -60,7 +60,7 @@ class FeedTest(unittest.TestCase):
             self.entry()
         with self.assertRaises(ValueError):
             ota_feed.check_entry(dict(ota_feed.make_entry(
-                {"ro.build.date.utc": "1", "ro.lineage.build.version": "16.0", "ro.lineage.releasetype": "UNOFFICIAL"},
+                {"ro.build.date.utc": "1", "ro.lineage.build.version": "17.1", "ro.lineage.releasetype": "UNOFFICIAL"},
                 self.zip, "http://insecure")))
 
     def test_cli_roundtrip(self):

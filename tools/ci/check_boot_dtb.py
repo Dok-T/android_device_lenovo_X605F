@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check that the device trees of the TB-X605F in a boot.img declare the system partition.
 
-LineageOS 16.0 mounts /system only through the fstab of the device tree. Every device tree of
+LineageOS 17.1 mounts /system only through the fstab of the device tree. Every device tree of
 msm-id 351 (SDA450) must have it.
 
   tools/ci/check_boot_dtb.py boot.img

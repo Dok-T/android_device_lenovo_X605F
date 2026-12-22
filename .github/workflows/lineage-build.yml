@@ -1,21 +1,21 @@
-name: LineageOS 16.0 build (X605F)
+name: LineageOS 17.1 build (X605F)
 on:
   push:
-    branches: [main, lineage-16.0]
+    branches: [lineage-17.1]
   workflow_dispatch:
     inputs:
       publish:
         type: boolean
-        description: Publish the build (public prerelease, plus the lineage-16.0 channel with ota). Unticked, the images stay 14 days as an artifact (lineage-publish-existing.yml)
-        default: true
+        description: Publish the build (public prerelease, plus the lineage-17.1 channel with ota). Unticked, the images stay 14 days as an artifact (lineage-publish-existing.yml)
+        default: false
       ota:
         type: boolean
         description: Zip for TWRP and the updater (boot, system, vendor), signed with the X605F_SIGNING_KEYS secret. Unticked, unsigned boot.img and system.img only
         default: true
       kernel_4_19:
         type: boolean
-        description: Experimental. boot.img with the 4.19 kernel of the kernel repository (latest-4.19), not with ota
-        default: false
+        description: boot.img with the 4.19 kernel of the kernel repository (latest-4.19). Unticked, the 3.18 kernel is built from source
+        default: true
 permissions:
   contents: read
 jobs:
@@ -38,7 +38,7 @@ jobs:
     needs: verify
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build]')
     concurrency:
-      group: build-X605F-lineage-16.0
+      group: build-X605F-lineage-17.1
       cancel-in-progress: true
     runs-on: ubuntu-22.04
     timeout-minutes: 360
@@ -52,19 +52,28 @@ jobs:
       SKIP_ABI_CHECKS: "true"
       LC_ALL: C
       OTA: ${{ github.event_name == 'workflow_dispatch' && inputs.ota }}
-      KERNEL_4_19: ${{ github.event_name == 'workflow_dispatch' && inputs.kernel_4_19 }}
+      KERNEL_4_19: ${{ github.event_name != 'workflow_dispatch' || inputs.kernel_4_19 }}
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - run: bash tools/restore-prebuilts.sh
       - name: Kernel 4.19 of the kernel repository
-        if: env.KERNEL_4_19 == 'true'
         run: |
-          if [ "$OTA" = true ]; then echo "::error::the 4.19 kernel is experimental: no OTA"; exit 1; fi
-          bash tools/fetch-kernel-4.19.sh
-          sed -i 's/^X605F_KERNEL_4_19 ?= false$/X605F_KERNEL_4_19 := true/' BoardConfig.mk
-          grep -qx 'X605F_KERNEL_4_19 := true' BoardConfig.mk
+          if [ "$KERNEL_4_19" = true ]; then bash tools/fetch-kernel-4.19.sh; fi
+          sed -i "s/^X605F_KERNEL_4_19 ?= true$/X605F_KERNEL_4_19 := $KERNEL_4_19/" BoardConfig.mk
+          grep -qx "X605F_KERNEL_4_19 := $KERNEL_4_19" BoardConfig.mk
+      # Before the hours of build, not after
+      - name: Check the signing keys
+        if: env.OTA == 'true'
+        env:
+          SIGNING_KEYS: ${{ secrets.X605F_SIGNING_KEYS }}
+        run: |
+          test -n "$SIGNING_KEYS" || { echo "::error::The X605F_SIGNING_KEYS secret is missing"; exit 1; }
+          keys=$(mktemp -d)
+          trap 'rm -rf "$keys"' EXIT
+          printf '%s' "$SIGNING_KEYS" | base64 -di | tar -xz -C "$keys"
+          python3 tools/ci/signing.py keys "$keys/x605f" releasekey platform shared media networkstack
       - name: Job clock
         run: echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
 
@@ -90,7 +99,7 @@ jobs:
           sudo fallocate -l 8G /mnt/swapfile && sudo chmod 600 /mnt/swapfile && sudo mkswap /mnt/swapfile >/dev/null && sudo swapon /mnt/swapfile
           free -g
 
-      - name: Build packages (LineageOS wiki, Pie)
+      - name: Build packages (LineageOS wiki, Android 10)
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq bc bison build-essential ccache curl flex g++-multilib gcc-multilib git gnupg \
@@ -114,7 +123,7 @@ jobs:
       - name: Sync Android sources
         working-directory: /mnt/android
         run: |
-          repo init -u https://github.com/LineageOS/android.git -b lineage-16.0 -g default,-darwin,-mips --depth=1 --no-clone-bundle
+          repo init -u https://github.com/LineageOS/android.git -b lineage-17.1 -g default,-darwin,-mips --depth=1 --no-clone-bundle
           for i in 1 2 3 4; do
             repo sync -c -j"$(( $(nproc) * 3 ))" --no-tags --no-clone-bundle --optimized-fetch && break
             if [ "$i" = 4 ]; then exit 1; fi
@@ -130,7 +139,7 @@ jobs:
             git -C "$dst" checkout -q --detach FETCH_HEAD
             test "$(git -C "$dst" rev-parse HEAD)" = "$rev"
           }
-          get_tree vendor/lenovo/X605F Dok-T/android_vendor_lenovo_X605F c2f997298751db8a2c7998d2b9b4ee52472cdba8
+          get_tree vendor/lenovo/X605F Dok-T/android_vendor_lenovo_X605F 2e0661b88efafa12e61bb78c684a0c738b71979d
           bash vendor/lenovo/X605F/fetch-blobs.sh
           get_tree kernel/lenovo/X605F Dok-T/android_kernel_lenovo_X605F 71070ded2014ecbb12c9fdb173522657f3dc931d
           # M10 device tree files, as Lenovo's AndroidKernel.mk does: LineageOS does not use that makefile. Without
@@ -142,6 +151,10 @@ jobs:
           mv device/lenovo/X605F/hardware/iwpriv/src/Android.mk "$RUNNER_TEMP/iwpriv.mk"
           (cd external/chromium-webview/prebuilt/arm64 && git lfs install --local && git lfs pull && unzip -tq webview.apk >/dev/null)
           repo manifest -r -o "$RUNNER_TEMP/manifest.xml"
+          # The Android 9 build ended with 6.8 GB free (run 51176548593) and Android 10 is larger. Debug sections,
+          # which are stripped from every installed file, are the largest part of the objects.
+          sed -i 's/^\t\t"-g",$/\t\t"-g0",/' build/soong/cc/config/global.go
+          grep -qP '^\t\t"-g0",$' build/soong/cc/config/global.go
           rm -rf .repo/project-objects .repo/projects
           df -h / /mnt
       - name: Wait for the disk cleanup
@@ -152,13 +165,11 @@ jobs:
       - uses: actions/cache/restore@v5
         with:
           path: /home/runner/.ccache
-          key: lineage-images-ccache-${{ github.sha }}
-          restore-keys: lineage-images-ccache-
-      - name: Build LineageOS 16.0
+          key: lineage-17.1-ccache-${{ github.sha }}
+          restore-keys: lineage-17.1-ccache-
+      - name: Build LineageOS 17.1
         working-directory: /mnt/android
         shell: bash
-        env:
-          SIGNING_KEYS: ${{ github.event_name == 'workflow_dispatch' && inputs.ota && secrets.X605F_SIGNING_KEYS || '' }}
         run: |
           # ccache: 6 GB compressed (repository cache limit 10 GB), saved even when the build fails (below):
           # every build so far started cold ("Cache not found", run 50851070145), 0 to 63 % took 1 h 05.
@@ -167,7 +178,8 @@ jobs:
           ccache -z >/dev/null
           export USE_CCACHE=1
           export HOSTCFLAGS=-fcommon
-          export KBUILD_BUILD_USER=android
+          # Name and author of the 3.18 kernel when it is built here, as in the 4.19 one
+          export KBUILD_BUILD_USER=dokt KBUILD_BUILD_HOST=github LOCALVERSION=-X605F-Dok-T
           exec > >(tee "$RUNNER_TEMP/build.log") 2>&1
           source build/envsetup.sh
           lunch lineage_X605F-userdebug
@@ -178,9 +190,11 @@ jobs:
             export WITH_DEXPREOPT_BOOT_IMG_AND_SYSTEM_SERVER_ONLY=true
           fi
           if [ "$OTA" = true ]; then
-            test -n "$SIGNING_KEYS" || { echo "::error::The X605F_SIGNING_KEYS secret is missing"; exit 1; }
             targets=(target-files-package otatools)
           fi
+          # Lowest free space of the build, in the log every 5 minutes
+          (while sleep 300 >/dev/null 2>&1; do echo "disk: $(df -h --output=avail / | tail -1) free"; done) & disk=$!
+          trap 'kill $disk 2>/dev/null || true' EXIT
           left=$((JOB_START + 335 * 60 - $(date +%s)))
           test "$left" -gt 0
           timeout -k 3m -s INT "$left" setarch "$(uname -m)" -R build/soong/soong_ui.bash --make-mode -j"$(nproc)" "${targets[@]}"
@@ -193,7 +207,7 @@ jobs:
           zstd -T0 -8 system.img -o "$RUNNER_TEMP/flash/system.img.zst"
           cp "$RUNNER_TEMP/manifest.xml" "$RUNNER_TEMP/flash/"
           if [ "$KERNEL_4_19" = true ]; then
-            # The kernel in boot.img is the prebuilt one, not the 3.18 built for its headers
+            # The kernel in boot.img is the prebuilt one
             k=$GITHUB_WORKSPACE/prebuilt/kernel-4.19
             python3 -c 'import struct, sys; b = open("boot.img", "rb").read(); n, p = struct.unpack_from("<I", b, 8)[0], struct.unpack_from("<I", b, 36)[0]; sys.exit(b[p:p + n] != open(sys.argv[1], "rb").read())' "$k/Image.gz-dtb"
             cp "$k/release.txt" "$RUNNER_TEMP/flash/kernel-4.19.txt"
@@ -201,50 +215,57 @@ jobs:
           cd "$RUNNER_TEMP/flash"
           sha256sum -- * > SHA256SUMS
           if [ "$OTA" = true ]; then
-            # LineageOS signing guide: sign_target_files_apks -o -d, then ota_from_target_files -k releasekey --block --backup=true.
-            cd /mnt/android
-            keys=$(mktemp -d)
-            trap 'rm -rf "$keys"' EXIT
-            printf '%s' "$SIGNING_KEYS" | base64 -di | tar -xz -C "$keys"
-            test -s "$keys/x605f/releasekey.pk8" && test -s "$keys/x605f/platform.pk8"
             set -- "$OUT_DIR"/target/product/X605F/obj/PACKAGING/target_files_intermediates/*-target_files-*.zip
             test "$#" -eq 1 && test -s "$1"
             python3 "$GITHUB_WORKSPACE/tools/ci/check_vendor.py" "$1"
             # Signing filled the disk (run 51161127865). The build is finished: only the target-files zip and the
             # host tools are needed from here.
-            df -h /
+            df -h / "$OUT_DIR"
             mv "$1" "$RUNNER_TEMP/unsigned-target_files.zip"
             rm -rf "$OUT_DIR/target"
-            set -- "$RUNNER_TEMP/unsigned-target_files.zip"
-            df -h /
-            host="$OUT_DIR/host/linux-x86"
-            ./build/tools/releasetools/sign_target_files_apks -p "$host" -o -d "$keys/x605f" "$1" "$RUNNER_TEMP/signed-target_files.zip"
-            rm -f "$1"
-            unzip -p "$RUNNER_TEMP/signed-target_files.zip" SYSTEM/build.prop > "$RUNNER_TEMP/build.prop"
-            version=$(sed -n 's/^ro.lineage.version=//p' "$RUNNER_TEMP/build.prop")
-            test -n "$version"
-            mkdir -p "$RUNNER_TEMP/ota"
-            name="lineage-$version.zip"
-            ./build/tools/releasetools/ota_from_target_files -p "$host" -k "$keys/x605f/releasekey" --block --backup=true \
-              "$RUNNER_TEMP/signed-target_files.zip" "$RUNNER_TEMP/ota/$name"
-            rm -rf "$keys"
-            df -h /
-            (cd "$RUNNER_TEMP/ota" && sha256sum "$name" > SHA256SUMS)
+            df -h / "$OUT_DIR"
           fi
-      - uses: actions/upload-artifact@v4
+      # A step of its own: the thousands of build commands before it never see the keys.
+      # LineageOS signing guide: sign_target_files_apks -o -d, then ota_from_target_files -k releasekey --block --backup=true.
+      - name: Sign the ROM
+        if: env.OTA == 'true'
+        working-directory: /mnt/android
+        shell: bash
+        env:
+          SIGNING_KEYS: ${{ secrets.X605F_SIGNING_KEYS }}
+        run: |
+          keys=$(mktemp -d)
+          trap 'rm -rf "$keys"' EXIT
+          printf '%s' "$SIGNING_KEYS" | base64 -di | tar -xz -C "$keys"
+          unset SIGNING_KEYS
+          host="$OUT_DIR/host/linux-x86"
+          signed="$RUNNER_TEMP/signed-target_files.zip"
+          ./build/tools/releasetools/sign_target_files_apks -p "$host" -o -d "$keys/x605f" "$RUNNER_TEMP/unsigned-target_files.zip" "$signed"
+          rm -f "$RUNNER_TEMP/unsigned-target_files.zip"
+          unzip -p "$signed" SYSTEM/build.prop > "$RUNNER_TEMP/build.prop"
+          version=$(sed -n 's/^ro.lineage.version=//p' "$RUNNER_TEMP/build.prop")
+          test -n "$version"
+          mkdir -p "$RUNNER_TEMP/ota"
+          name="lineage-$version.zip"
+          ./build/tools/releasetools/ota_from_target_files -p "$host" -k "$keys/x605f/releasekey" --block --backup=true \
+            "$signed" "$RUNNER_TEMP/ota/$name"
+          python3 "$GITHUB_WORKSPACE/tools/ci/signing.py" rom "$keys/x605f" "$signed" "$RUNNER_TEMP/ota/$name"
+          df -h /
+          (cd "$RUNNER_TEMP/ota" && sha256sum "$name" > SHA256SUMS)
+      - uses: actions/upload-artifact@v6
         if: env.OTA == 'true'
         with:
           name: lineage-ota
           path: ${{ runner.temp }}/ota/
           retention-days: 14
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: lineage-images-log
           path: ${{ runner.temp }}/build.log
           retention-days: 14
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: lineage-images
           path: ${{ runner.temp }}/flash/
@@ -258,13 +279,13 @@ jobs:
         continue-on-error: true
         with:
           path: /home/runner/.ccache
-          key: lineage-images-ccache-${{ github.sha }}
+          key: lineage-17.1-ccache-${{ github.sha }}
   # Release of the build, as LibreHU publishes its ROM builds (tools/ci/publish_release.sh): one public prerelease per
-  # build on lineage-16.0, by hand unless publish is unticked. With ota, the signed zip goes in the same release and
-  # its entry in the lineage-16.0 channel (branch ota). An earlier build: lineage-publish-existing.yml.
+  # build on lineage-17.1, by hand unless publish is unticked. With ota, the signed zip goes in the same release and
+  # its entry in the lineage-17.1 channel (branch ota). An earlier build: lineage-publish-existing.yml.
   publish:
     needs: build
-    if: ${{ !cancelled() && needs.build.result == 'success' && github.ref == 'refs/heads/lineage-16.0' && (github.event_name != 'workflow_dispatch' || inputs.publish) }}
+    if: ${{ !cancelled() && needs.build.result == 'success' && github.ref == 'refs/heads/lineage-17.1' && (github.event_name != 'workflow_dispatch' || inputs.publish) }}
     permissions:
       contents: write
     concurrency:
@@ -279,11 +300,11 @@ jobs:
         with:
           persist-credentials: false
           path: src
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: lineage-images
           path: flash
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         if: env.OTA == 'true'
         with:
           name: lineage-ota
@@ -291,7 +312,7 @@ jobs:
       - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: src/tools/ci/publish_release.sh 16.0 flash "$GITHUB_SHA" ${{ env.OTA == 'true' && 'ota' || '' }}
+        run: src/tools/ci/publish_release.sh 17.1 flash "$GITHUB_SHA" ${{ env.OTA == 'true' && 'ota' || '' }}
       - uses: actions/checkout@v6
         if: env.OTA == 'true'
         with:

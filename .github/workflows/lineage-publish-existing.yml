@@ -1,20 +1,20 @@
-name: LineageOS 16.0 publish an existing build (X605F)
+name: LineageOS 17.1 publish an existing build (X605F)
 
-# Publishes an earlier "LineageOS 16.0 build" run of lineage-16.0 (artifacts kept 14 days) without building again,
-# as LibreHU does: a build run with publish unticked, or one whose release was refused. Run it on lineage-16.0.
-# With the lineage-ota artifact of that run, the signed zip goes in the release and in the lineage-16.0 channel.
+# Publishes an earlier "LineageOS 17.1 build" run of lineage-17.1 (artifacts kept 14 days) without building again,
+# as LibreHU does: a build run with publish unticked, or one whose release was refused. Run it on lineage-17.1.
+# With the lineage-ota artifact of that run, the signed zip goes in the release and in the lineage-17.1 channel.
 on:
   workflow_dispatch:
     inputs:
       run_id:
-        description: ID of a "LineageOS 16.0 build" run of lineage-16.0 whose build job succeeded (…/actions/runs/<run_id>)
+        description: ID of a "LineageOS 17.1 build" run of lineage-17.1 whose build job succeeded (…/actions/runs/<run_id>)
         required: true
         type: string
 permissions:
   contents: read
 jobs:
   publish:
-    if: github.ref == 'refs/heads/lineage-16.0'
+    if: github.ref == 'refs/heads/lineage-17.1'
     permissions:
       contents: write
       actions: read
@@ -32,9 +32,9 @@ jobs:
         run: |
           [[ "$RUN" =~ ^[0-9]+$ ]] || { echo "::error::run_id: digits only"; exit 1; }
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" > run.json
-          jq -e '.path == ".github/workflows/lineage-build.yml" and .head_branch == "lineage-16.0"' run.json \
+          jq -e '.path == ".github/workflows/lineage-build.yml" and .head_branch == "lineage-17.1"' run.json \
             && gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/jobs" --jq '.jobs[] | select(.name == "build") | .conclusion' | grep -qx success \
-            || { echo "::error::run $RUN is not a successful lineage-16.0 build"; exit 1; }
+            || { echo "::error::run $RUN is not a successful lineage-17.1 build"; exit 1; }
           echo "sha=$(jq -r .head_sha run.json)" >> "$GITHUB_OUTPUT"
           ota=false
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/artifacts" --jq '.artifacts[].name' | grep -qx lineage-ota && ota=true
@@ -43,13 +43,13 @@ jobs:
         with:
           persist-credentials: false
           path: src
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: lineage-images
           path: flash
           run-id: ${{ inputs.run_id }}
           github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         if: steps.run.outputs.ota == 'true'
         with:
           name: lineage-ota
@@ -60,7 +60,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ steps.run.outputs.sha }}
-        run: src/tools/ci/publish_release.sh 16.0 flash "$SHA" ${{ steps.run.outputs.ota == 'true' && 'ota' || '' }}
+        run: src/tools/ci/publish_release.sh 17.1 flash "$SHA" ${{ steps.run.outputs.ota == 'true' && 'ota' || '' }}
       - uses: actions/checkout@v6
         if: steps.run.outputs.ota == 'true'
         with:
