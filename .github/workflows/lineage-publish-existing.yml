@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       run_id:
-        description: ID of a successful "LineageOS 16.0 build" run of lineage-16.0 (…/actions/runs/<run_id>)
+        description: ID of a "LineageOS 16.0 build" run of lineage-16.0 whose build job succeeded (…/actions/runs/<run_id>)
         required: true
         type: string
 permissions:
@@ -32,7 +32,8 @@ jobs:
         run: |
           [[ "$RUN" =~ ^[0-9]+$ ]] || { echo "::error::run_id: digits only"; exit 1; }
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" > run.json
-          jq -e '.path == ".github/workflows/lineage-build.yml" and .head_branch == "lineage-16.0" and .conclusion == "success"' run.json \
+          jq -e '.path == ".github/workflows/lineage-build.yml" and .head_branch == "lineage-16.0"' run.json \
+            && gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/jobs" --jq '.jobs[] | select(.name == "build") | .conclusion' | grep -qx success \
             || { echo "::error::run $RUN is not a successful lineage-16.0 build"; exit 1; }
           echo "sha=$(jq -r .head_sha run.json)" >> "$GITHUB_OUTPUT"
           ota=false

@@ -56,11 +56,13 @@ NOTES="LineageOS $VERSION for the Lenovo Tab M10 TB-X605F, tree ${SHA::7}. Exper
 # GitHub refuses the workflow token a new tag on a commit whose .github/workflows differ from the tip of its branch
 # (HTTP 403 "Resource not accessible by integration", seen by LibreHU). The tag then goes on the tip when only files
 # that are not in the ROM changed since the build commit: same ROM sources. Otherwise it stops, explained.
+# A tag that the owner already pushed on the build commit is used as it is.
 # Not in the ROM: .github/, tools/ci/, the OTA feed tools and their test, documentation (docs/, *.md).
 BRANCH=lineage-$VERSION
 TARGET=$SHA
 CHANGED=$(gh api "repos/$R/compare/$SHA...$BRANCH" --jq 'if .status == "identical" then "" elif .status == "ahead" then ([.files[].filename] | join("\n")) else "DIVERGED" end' || echo FAILED)
-if [ -n "$CHANGED" ] && grep -q '^\.github/workflows/' <<<"$CHANGED" && ! gh release view "$TAG" --repo "$R" >/dev/null 2>&1; then
+TAGGED=$(gh api "repos/$R/commits/$TAG" --jq .sha 2>/dev/null || true)
+if [ "$TAGGED" != "$SHA" ] && [ -n "$CHANGED" ] && grep -q '^\.github/workflows/' <<<"$CHANGED" && ! gh release view "$TAG" --repo "$R" >/dev/null 2>&1; then
 	if ! grep -v -q -E '^(\.github/|tools/ci/|tools/ota_feed\.py$|tools/test_ota_feed\.py$|docs/)|\.md$' <<<"$CHANGED"; then
 		TARGET=$(gh api "repos/$R/commits/$BRANCH" --jq .sha)
 		NOTES="$NOTES Tag on ${TARGET::7}, tip of $BRANCH: same ROM sources as ${SHA::7}."
