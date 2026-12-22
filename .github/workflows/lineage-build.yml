@@ -65,6 +65,17 @@ jobs:
           bash tools/fetch-kernel-4.19.sh
           sed -i 's/^X605F_KERNEL_4_19 ?= false$/X605F_KERNEL_4_19 := true/' BoardConfig.mk
           grep -qx 'X605F_KERNEL_4_19 := true' BoardConfig.mk
+      # Before the hours of build, not after
+      - name: Check the signing keys
+        if: env.OTA == 'true'
+        env:
+          SIGNING_KEYS: ${{ secrets.X605F_SIGNING_KEYS }}
+        run: |
+          test -n "$SIGNING_KEYS" || { echo "::error::The X605F_SIGNING_KEYS secret is missing"; exit 1; }
+          keys=$(mktemp -d)
+          trap 'rm -rf "$keys"' EXIT
+          printf '%s' "$SIGNING_KEYS" | base64 -di | tar -xz -C "$keys"
+          python3 tools/ci/signing.py keys "$keys/x605f" releasekey platform shared media networkstack
       - name: Job clock
         run: echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
 
@@ -157,8 +168,6 @@ jobs:
       - name: Build LineageOS 16.0
         working-directory: /mnt/android
         shell: bash
-        env:
-          SIGNING_KEYS: ${{ github.event_name == 'workflow_dispatch' && inputs.ota && secrets.X605F_SIGNING_KEYS || '' }}
         run: |
           # ccache: 6 GB compressed (repository cache limit 10 GB), saved even when the build fails (below):
           # every build so far started cold ("Cache not found", run 50851070145), 0 to 63 % took 1 h 05.
@@ -167,7 +176,8 @@ jobs:
           ccache -z >/dev/null
           export USE_CCACHE=1
           export HOSTCFLAGS=-fcommon
-          export KBUILD_BUILD_USER=android
+          # Name and author of the 3.18 kernel, as in the 4.19 one
+          export KBUILD_BUILD_USER=dokt KBUILD_BUILD_HOST=github LOCALVERSION=-X605F-Dok-T
           exec > >(tee "$RUNNER_TEMP/build.log") 2>&1
           source build/envsetup.sh
           lunch lineage_X605F-userdebug
@@ -178,9 +188,11 @@ jobs:
             export WITH_DEXPREOPT_BOOT_IMG_AND_SYSTEM_SERVER_ONLY=true
           fi
           if [ "$OTA" = true ]; then
-            test -n "$SIGNING_KEYS" || { echo "::error::The X605F_SIGNING_KEYS secret is missing"; exit 1; }
             targets=(target-files-package otatools)
           fi
+          # Lowest free space of the build, in the log every 5 minutes
+          (while sleep 300 >/dev/null 2>&1; do echo "disk: $(df -h --output=avail / | tail -1) free"; done) & disk=$!
+          trap 'kill $disk 2>/dev/null || true' EXIT
           left=$((JOB_START + 335 * 60 - $(date +%s)))
           test "$left" -gt 0
           timeout -k 3m -s INT "$left" setarch "$(uname -m)" -R build/soong/soong_ui.bash --make-mode -j"$(nproc)" "${targets[@]}"
@@ -201,50 +213,57 @@ jobs:
           cd "$RUNNER_TEMP/flash"
           sha256sum -- * > SHA256SUMS
           if [ "$OTA" = true ]; then
-            # LineageOS signing guide: sign_target_files_apks -o -d, then ota_from_target_files -k releasekey --block --backup=true.
-            cd /mnt/android
-            keys=$(mktemp -d)
-            trap 'rm -rf "$keys"' EXIT
-            printf '%s' "$SIGNING_KEYS" | base64 -di | tar -xz -C "$keys"
-            test -s "$keys/x605f/releasekey.pk8" && test -s "$keys/x605f/platform.pk8"
             set -- "$OUT_DIR"/target/product/X605F/obj/PACKAGING/target_files_intermediates/*-target_files-*.zip
             test "$#" -eq 1 && test -s "$1"
             python3 "$GITHUB_WORKSPACE/tools/ci/check_vendor.py" "$1"
             # Signing filled the disk (run 51161127865). The build is finished: only the target-files zip and the
             # host tools are needed from here.
-            df -h /
+            df -h / "$OUT_DIR"
             mv "$1" "$RUNNER_TEMP/unsigned-target_files.zip"
             rm -rf "$OUT_DIR/target"
-            set -- "$RUNNER_TEMP/unsigned-target_files.zip"
-            df -h /
-            host="$OUT_DIR/host/linux-x86"
-            ./build/tools/releasetools/sign_target_files_apks -p "$host" -o -d "$keys/x605f" "$1" "$RUNNER_TEMP/signed-target_files.zip"
-            rm -f "$1"
-            unzip -p "$RUNNER_TEMP/signed-target_files.zip" SYSTEM/build.prop > "$RUNNER_TEMP/build.prop"
-            version=$(sed -n 's/^ro.lineage.version=//p' "$RUNNER_TEMP/build.prop")
-            test -n "$version"
-            mkdir -p "$RUNNER_TEMP/ota"
-            name="lineage-$version.zip"
-            ./build/tools/releasetools/ota_from_target_files -p "$host" -k "$keys/x605f/releasekey" --block --backup=true \
-              "$RUNNER_TEMP/signed-target_files.zip" "$RUNNER_TEMP/ota/$name"
-            rm -rf "$keys"
-            df -h /
-            (cd "$RUNNER_TEMP/ota" && sha256sum "$name" > SHA256SUMS)
+            df -h / "$OUT_DIR"
           fi
-      - uses: actions/upload-artifact@v4
+      # A step of its own: the thousands of build commands before it never see the keys.
+      # LineageOS signing guide: sign_target_files_apks -o -d, then ota_from_target_files -k releasekey --block --backup=true.
+      - name: Sign the ROM
+        if: env.OTA == 'true'
+        working-directory: /mnt/android
+        shell: bash
+        env:
+          SIGNING_KEYS: ${{ secrets.X605F_SIGNING_KEYS }}
+        run: |
+          keys=$(mktemp -d)
+          trap 'rm -rf "$keys"' EXIT
+          printf '%s' "$SIGNING_KEYS" | base64 -di | tar -xz -C "$keys"
+          unset SIGNING_KEYS
+          host="$OUT_DIR/host/linux-x86"
+          signed="$RUNNER_TEMP/signed-target_files.zip"
+          ./build/tools/releasetools/sign_target_files_apks -p "$host" -o -d "$keys/x605f" "$RUNNER_TEMP/unsigned-target_files.zip" "$signed"
+          rm -f "$RUNNER_TEMP/unsigned-target_files.zip"
+          unzip -p "$signed" SYSTEM/build.prop > "$RUNNER_TEMP/build.prop"
+          version=$(sed -n 's/^ro.lineage.version=//p' "$RUNNER_TEMP/build.prop")
+          test -n "$version"
+          mkdir -p "$RUNNER_TEMP/ota"
+          name="lineage-$version.zip"
+          ./build/tools/releasetools/ota_from_target_files -p "$host" -k "$keys/x605f/releasekey" --block --backup=true \
+            "$signed" "$RUNNER_TEMP/ota/$name"
+          python3 "$GITHUB_WORKSPACE/tools/ci/signing.py" rom "$keys/x605f" "$signed" "$RUNNER_TEMP/ota/$name"
+          df -h /
+          (cd "$RUNNER_TEMP/ota" && sha256sum "$name" > SHA256SUMS)
+      - uses: actions/upload-artifact@v6
         if: env.OTA == 'true'
         with:
           name: lineage-ota
           path: ${{ runner.temp }}/ota/
           retention-days: 14
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: lineage-images-log
           path: ${{ runner.temp }}/build.log
           retention-days: 14
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: lineage-images
           path: ${{ runner.temp }}/flash/
@@ -279,11 +298,11 @@ jobs:
         with:
           persist-credentials: false
           path: src
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: lineage-images
           path: flash
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         if: env.OTA == 'true'
         with:
           name: lineage-ota

@@ -43,13 +43,13 @@ jobs:
         with:
           persist-credentials: false
           path: src
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: lineage-images
           path: flash
           run-id: ${{ inputs.run_id }}
           github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         if: steps.run.outputs.ota == 'true'
         with:
           name: lineage-ota
