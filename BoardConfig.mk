@@ -83,7 +83,7 @@ BOARD_KERNEL_TAGS_OFFSET := 0x0000100
 # kernel - compile
 NEED_KERNEL_MODULE_SYSTEM := true
 TARGET_KERNEL_ARCH := arm64
-TARGET_KERNEL_CONFIG := m10_msmcortex_defconfig
+TARGET_KERNEL_CONFIG := m10_msmcortex-perf_defconfig
 TARGET_KERNEL_CROSS_COMPILE_PREFIX := aarch64-linux-android-
 # TODO - can we use LOS generic kernel ? TARGET_KERNEL_SOURCE := kernel/lenovo/msm8953
 TARGET_KERNEL_SOURCE := kernel/lenovo/X605F
@@ -120,8 +120,9 @@ TARGET_RECOVERY_FSTAB := $(LOCAL_PATH)/recovery/root/etc/recovery.fstab
 
 # SELinux
 include device/qcom/sepolicy/sepolicy.mk
-BOARD_SEPOLICY_DIRS += $(LOCAL_PATH)/sepolicy
-#BOARD_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy
+# Full path on purpose: $(LOCAL_PATH) is expanded later, inside system/sepolicy, and never pointed here.
+# The older files directly in sepolicy/ were therefore never compiled, and do not compile as they are.
+BOARD_SEPOLICY_DIRS += device/lenovo/X605F/sepolicy/x605f
 
 # Vendor
 TARGET_COPY_OUT_VENDOR := vendor

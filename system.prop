@@ -67,7 +67,7 @@ mm.enable.smoothstreaming=true
 mmp.enable.3g2=true
 media.aac_51_output_enabled=true
 av.debug.disable.pers.cache=1
-media.settings.xml=/vendor/etc/media_profiles_vendor.xml
+media.settings.xml=/system/etc/media_profiles_x605f.xml
 
 #minimum duration for offload playback in secs
 audio.offload.min.duration.secs=30
@@ -100,7 +100,7 @@ persist.vendor.data.mode=concurrent
 persist.timed.enable=true
 
 #system prop for Bluetooth SOC type
-ro.bluetooth.library_name=libbluetooth_qti.so
+# No ro.bluetooth.library_name: libbluetooth_qti.so is not in LineageOS, the default is libbluetooth.so
 persist.vendor.btstack.enable.splita2dp=false
 
 # System property for cabl

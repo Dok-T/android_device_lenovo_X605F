@@ -48,6 +48,11 @@ PRODUCT_PACKAGES += \
     android.hardware.soundtrigger@2.0-impl \
     android.hardware.soundtrigger@2.1-impl
 
+# Needed by the stock vendor audio and camera HALs, which are 32 bit
+PRODUCT_PACKAGES += \
+    libaudioroute \
+    android.frameworks.displayservice@1.0
+
 # TODO
 #    audiod \
 #    audio.primary.msm8953 \
@@ -172,6 +177,11 @@ PRODUCT_PACKAGES += \
 # Media - codecs - device-specific
 PRODUCT_COPY_FILES += $(foreach media_config, $(wildcard $(LOCAL_PATH)/configs/media/*), \
     $(media_config):$(addprefix $(TARGET_COPY_OUT_VENDOR)/etc/, $(notdir $(media_config))) )
+
+# Media - profiles: the stock vendor file uses the "vga" quality, unknown to AOSP, and libmedia aborts on it.
+# Ship our copy in system so that it also applies on top of the stock vendor image.
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/media/media_profiles_vendor.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/media_profiles_x605f.xml
 
 # Media - codecs - standard google codecs we need
 PRODUCT_COPY_FILES += \

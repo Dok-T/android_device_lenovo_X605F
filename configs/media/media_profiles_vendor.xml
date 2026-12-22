@@ -221,18 +221,6 @@
      NOTE: this can be put back in when upgrading to LOS 17.1, because of commit b5bfa0e2dfc53c22eb7b16d64395aca0f4065d76
            to MediaProfiles.cpp
 
-    <EncoderProfile quality="vga" fileFormat="mp4" duration="30">
-      <Video codec="h264"
-             bitRate="2000000"
-             width="640"
-             height="480"
-             frameRate="30" />
-
-      <Audio codec="aac"
-             bitRate="156000"
-             sampleRate="48000"
-             channels="2" />
-    </EncoderProfile>
 -->
 
     <EncoderProfile quality="timelapselow" fileFormat="mp4" duration="30">
@@ -310,19 +298,6 @@
      NOTE: this can be put back in when upgrading to LOS 17.1, because of commit b5bfa0e2dfc53c22eb7b16d64395aca0f4065d76
            to MediaProfiles.cpp
 
-    <EncoderProfile quality="timelapsevga" fileFormat="mp4" duration="30">
-      <Video codec="h264"
-             bitRate="2000000"
-             width="640"
-             height="480"
-             frameRate="30" />
-
-      <!- audio setting is ignored ->
-      <Audio codec="amrnb"
-             bitRate="12200"
-             sampleRate="8000"
-             channels="1" />
-    </EncoderProfile>
 -->
 
     <EncoderProfile quality="timelapse480p" fileFormat="mp4" duration="30">
@@ -485,18 +460,6 @@
      NOTE: this can be put back in when upgrading to LOS 17.1, because of commit b5bfa0e2dfc53c22eb7b16d64395aca0f4065d76
            to MediaProfiles.cpp
 
-     <EncoderProfile quality="vga" fileFormat="mp4" duration="30">
-      <Video codec="h264"
-             bitRate="2000000"
-             width="640"
-             height="480"
-             frameRate="30" />
-
-      <Audio codec="aac"
-             bitRate="156000"
-             sampleRate="48000"
-             channels="2" />
-    </EncoderProfile>
 -->
 
     <EncoderProfile quality="timelapselow" fileFormat="mp4" duration="30">
@@ -574,19 +537,6 @@
      NOTE: this can be put back in when upgrading to LOS 17.1, because of commit b5bfa0e2dfc53c22eb7b16d64395aca0f4065d76
            to MediaProfiles.cpp
 
-    <EncoderProfile quality="timelapsevga" fileFormat="mp4" duration="30">
-      <Video codec="h264"
-             bitRate="2000000"
-             width="640"
-             height="480"
-             frameRate="30" />
-
-      <!- audio setting is ignored ->
-      <Audio codec="amrnb"
-             bitRate="12200"
-             sampleRate="8000"
-             channels="1" />
-    </EncoderProfile>
 -->
 
     <EncoderProfile quality="timelapse480p" fileFormat="mp4" duration="30">
@@ -707,10 +657,6 @@
      removed because MediaProfiles::sAudioEncoderNameMap does not include "lpcm" (MediaProfiles.cpp)
      NOTE: this is probably needed to support DolbyDigital, but lcpm not currently supported in LOS or CAF.
 
-    <AudioEncoderCap name="lpcm" enabled="true"
-        minBitRate="768000" maxBitRate="4608000"
-        minSampleRate="48000" maxSampleRate="48000"
-        minChannels="1" maxChannels="6" />
 -->
 
     <!--
