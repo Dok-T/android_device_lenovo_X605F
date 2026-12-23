@@ -218,6 +218,9 @@ vendor.camera.hal1.packagelist=com.skype.raider,com.google.android.talk
 #low power mode for camera
 vendor.camera.lowpower.record.enable=1
 
+#no chroma down-sampling: it turns photos green (the HAL default is on)
+persist.camera.CDS=off
+
 #properties for limiting preview size in camera
 persist.vendor.camera.display.umax=1920x1080
 persist.vendor.camera.display.lmax=1280x720
