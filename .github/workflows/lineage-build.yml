@@ -1,4 +1,6 @@
 name: LineageOS 17.1 build (X605F)
+# GitHub shows the workflow name of the default branch (16.0): the title of the run says what is built
+run-name: LineageOS 17.1 (X605F), ${{ github.event_name != 'workflow_dispatch' && 'checks' || inputs.kernel_4_19 && 'kernel 4.19' || 'kernel 3.18' }}
 on:
   push:
     branches: [lineage-17.1]
@@ -198,6 +200,8 @@ jobs:
           trap 'kill $disk 2>/dev/null || true' EXIT
           left=$((JOB_START + 335 * 60 - $(date +%s)))
           test "$left" -gt 0
+          # Go on after an error: one run then shows all the errors, not only the first one
+          export NINJA_ARGS="-k 20"
           timeout -k 3m -s INT "$left" setarch "$(uname -m)" -R build/soong/soong_ui.bash --make-mode -j"$(nproc)" "${targets[@]}"
           cd "$OUT_DIR/target/product/X605F"
           mkdir -p "$RUNNER_TEMP/flash"
