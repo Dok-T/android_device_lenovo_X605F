@@ -11,6 +11,7 @@ here=$(dirname "$(realpath "$0")")
 ROOT=${SPLIT_ROOT:-/mnt/split}
 LOG=${SPLIT_LOG:-$HOME/split-log}
 PIECES=8 # upload steps in .github/actions/split-part
+CG=${SPLIT_CGROUP:-/sys/fs/cgroup}
 mkdir -p "$LOG"
 
 room() { df -h "$ROOT" / | sort -u; free -m; }
@@ -39,6 +40,58 @@ volume() {
 
 avail() { df --output=avail -B1M "$1" | tail -1 | tr -d ' '; }
 
+# Compressed memory first. The analysis of Android 14 alone needs about 30 GB: 15 minutes with zram, 2 hours with a disk,
+# https://dev.to/merinorus/building-android-roms-on-limited-ram-zram-vs-zswap-comparison-42jd
+swap() {
+	local i dev='' size=${SPLIT_SWAP:-20G} file=${SPLIT_SWAPFILE:-/swap.split}
+	sudo swapoff -a
+	drop /swapfile /mnt/swapfile
+	if ! sudo modprobe zram 2>/dev/null && [ ! -e /sys/class/zram-control ]; then
+		sudo apt-get install -y -qq "linux-modules-extra-$(uname -r)" > /dev/null || true
+		sudo modprobe zram || true
+	fi
+	for i in zstd lz4 lzo-rle; do
+		dev=$(sudo zramctl --find --size "${SPLIT_ZRAM:-40G}" --algorithm $i) && [ -b "$dev" ] && break
+		dev=''
+	done
+	if [ -n "$dev" ]; then
+		zramctl "$dev"
+		sudo mkswap "$dev" > /dev/null
+		sudo swapon -p 100 "$dev"
+	else
+		echo "::warning::no zram, compressed cache in front of a larger swap file"
+		size=${SPLIT_SWAP:-40G}
+		for i in compressor=zstd max_pool_percent=60 enabled=Y; do
+			echo "${i#*=}" | sudo tee "/sys/module/zswap/parameters/${i%%=*}" > /dev/null || true
+		done
+	fi
+	sudo fallocate -l "$size" "$file"
+	sudo chmod 600 "$file"
+	sudo mkswap "$file" > /dev/null
+	sudo swapon -p 1 "$file"
+	sudo sysctl -q -w vm.swappiness=100 vm.page-cluster=0
+	swapon --show
+}
+
+put() { echo "$2" | sudo tee "$1" > /dev/null || echo "::warning::$1 not set"; }
+
+# Without memory, processor or disk time left, the runner loses GitHub and the job ends without a log. The build goes in a
+# group of its own that comes last, and 1 GB stays for the rest of the machine.
+fence() {
+	local path
+	[ -f "$CG/cgroup.controllers" ] || { echo "no control groups"; return 0; }
+	put "$CG/cgroup.subtree_control" "+memory +cpu +io"
+	path=$(sed -n 's/^0:://p' /proc/self/cgroup)
+	while [ -n "${path%/}" ]; do
+		put "$CG$path/memory.min" 1G
+		path=${path%/*}
+	done
+	sudo mkdir -p "$CG/android-build"
+	put "$CG/android-build/cpu.weight" 10
+	put "$CG/android-build/io.weight" 10
+	grep -H . "$CG/android-build/"{cpu.weight,io.weight} 2>/dev/null || true
+}
+
 disk() {
 	hosted || { echo "::error::this step only runs on a GitHub runner"; return 1; }
 	df -h
@@ -49,12 +102,7 @@ disk() {
 		/usr/local/aws-sam-cli /usr/share/kotlinc /opt/pipx /usr/local/n /usr/share/sbt /usr/lib/google-cloud-sdk \
 		/usr/local/julia* /usr/share/gradle-* /usr/share/apache-maven-* /usr/lib/firefox \
 		/var/lib/docker /var/lib/containerd /home/runner/.rustup /home/runner/.cargo
-	sudo swapoff -a
-	drop /swapfile /mnt/swapfile
-	sudo fallocate -l 20G /swap.split
-	sudo chmod 600 /swap.split
-	sudo mkswap /swap.split > /dev/null
-	sudo swapon /swap.split
+	{ swap; fence; } 2>&1 | tee "$LOG/setup.txt"
 	local devices=()
 	# Some runners have a second disk there
 	if mountpoint -q /mnt && [ "$(avail /mnt)" -gt 10240 ]; then
@@ -68,7 +116,7 @@ disk() {
 	# nsjail, the sandbox of the Android build
 	sudo sysctl -q -w kernel.apparmor_restrict_unprivileged_userns=0 || true
 	sudo sysctl -q -w vm.overcommit_memory=1
-	room
+	room | tee -a "$LOG/setup.txt"
 }
 
 restore() {
@@ -78,20 +126,33 @@ restore() {
 	room
 }
 
+# soong_build keeps the dependencies of the whole tree in memory. Its garbage is collected at +50 %, not +100 %. Go reads
+# that from the environment, which soong_ui empties. Same old date as the other sources.
+less_garbage() {
+	local file=$1/build/soong/ui/build/soong.go date
+	date=$(stat -c %Y "$file")
+	# shellcheck disable=SC2016
+	sed -i 's/^\tinvocationEnv := make(map\[string\]string)$/&\n\tinvocationEnv["GOGC"] = "50"/' "$file"
+	grep -q '"GOGC"' "$file" || echo "::warning::GOGC not set, soong.go has changed"
+	touch -d "@$date" "$file" "${file%/*}"
+}
+
 sources() {
 	[ -s "$ROOT/date" ] || date +%s > "$ROOT/date"
 	python3 "$here/fetch_sources.py" "$SPLIT_BRANCH" "$ROOT/src" "$ROOT/lock.json"
+	less_garbage "$ROOT/src"
 	cp "$ROOT/lock.json" "$LOG/"
 	room
 }
 
 progress() { grep -aoE '^\[ *[0-9]+% [0-9]+/[0-9]+' "$LOG/build.log" 2>/dev/null | tail -1 | tr -d '[' || true; }
 
-# One line a minute: free memory, used swap, free disk (MB), progress of the build
+# One line a minute: free memory, used swap, free disk (MB), % of the last minute when everything waited for memory, largest
+# process, progress of the build
 watch_build() {
 	local i=0 line
 	while true; do
-		line="$(date +%H:%M) $(awk '/^MemAvailable/ {a=$2} /^SwapTotal/ {t=$2} /^SwapFree/ {f=$2} END {print int(a/1024), int((t-f)/1024)}' /proc/meminfo) $(avail "$ROOT") $(progress)"
+		line="$(date +%H:%M) $(awk '/^MemAvailable/ {a=$2} /^SwapTotal/ {t=$2} /^SwapFree/ {f=$2} END {print int(a/1024), int((t-f)/1024)}' /proc/meminfo) $(avail "$ROOT") $(sed -n 's/^full.*avg60=\([0-9]*\).*/\1/p' /proc/pressure/memory 2>/dev/null)% $(ps -eo rss=,comm= --sort=-rss | awk 'NR == 1 {print $2 ":" int($1 / 1024)}' || true) $(progress)"
 		echo "$line" >> "$LOG/stats.txt"
 		[ $((i % 10)) != 0 ] || echo "$line"
 		i=$((i + 1))
@@ -101,6 +162,7 @@ watch_build() {
 }
 
 run_build() {
+	[ ! -d "$CG/android-build" ] || put "$CG/android-build/cgroup.procs" "$BASHPID"
 	cd "$ROOT/src" || return 1
 	if [ -n "${SPLIT_COMMAND:-}" ]; then
 		timeout -k 10m -s INT "$1" "$SPLIT_COMMAND" "-j$2" >> "$LOG/build.log" 2>&1

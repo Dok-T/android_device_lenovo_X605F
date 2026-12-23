@@ -22,7 +22,7 @@ inputs:
 outputs:
   result:
     description: done, next (more to build) or failed
-    value: ${{ steps.build.outputs.result }}
+    value: ${{ steps.build.outputs.result || steps.analysis.outputs.result }}
 runs:
   using: composite
   steps:
@@ -41,6 +41,12 @@ runs:
     - name: Disk and swap
       shell: bash
       run: tools/ci/split/part.sh disk
+    # Logs in several steps: a job whose runner is lost leaves nothing else
+    - uses: actions/upload-artifact@v7
+      with:
+        name: log-part${{ inputs.part }}-setup
+        path: ${{ runner.temp }}/split-log
+        retention-days: 14
     - name: State of the last part
       if: inputs.from != ''
       uses: actions/download-artifact@v8
@@ -61,8 +67,24 @@ runs:
       env:
         SPLIT_BRANCH: ${{ inputs.branch }}
       run: tools/ci/split/part.sh sources
+    - name: Analysis
+      id: analysis
+      shell: bash
+      env:
+        SPLIT_PART: ${{ inputs.part }} (analysis)
+        SPLIT_MINUTES: ${{ inputs.minutes }}
+        SPLIT_LUNCH: ${{ inputs.lunch }}
+        SPLIT_GOALS: nothing
+      run: tools/ci/split/part.sh build
+    - uses: actions/upload-artifact@v7
+      if: always()
+      with:
+        name: log-part${{ inputs.part }}-analysis
+        path: ${{ runner.temp }}/split-log
+        retention-days: 14
     - name: Build
       id: build
+      if: steps.analysis.outputs.result == 'done'
       shell: bash
       env:
         SPLIT_PART: ${{ inputs.part }}
@@ -79,7 +101,7 @@ runs:
         retention-days: 14
     - name: Pack the state
       id: save
-      if: steps.build.outputs.result == 'next' || steps.build.outputs.result == 'failed'
+      if: contains(fromJSON('["next", "failed"]'), steps.build.outputs.result || steps.analysis.outputs.result)
       shell: bash
       env:
         SPLIT_PART: ${{ inputs.part }}
@@ -141,7 +163,7 @@ runs:
         if-no-files-found: error
         retention-days: 2
     - name: Stop on a build error
-      if: steps.build.outputs.result == 'failed'
+      if: (steps.build.outputs.result || steps.analysis.outputs.result) == 'failed'
       shell: bash
       run: |
         echo "::error::build error, see the Build step. The state is kept 2 days: start again from $GITHUB_RUN_ID/$PART"
