@@ -211,6 +211,11 @@ PRODUCT_PACKAGES += \
     libandroid_net \
     netutils-wrapper-1.0
 
+# Bluetooth: aptX and aptX HD encoders, loaded by the Bluetooth stack
+PRODUCT_PACKAGES += \
+    libaptX_encoder \
+    libaptXHD_encoder
+
 # Thermal: the service comes from the vendor files, the library knows the zones of both kernels
 PRODUCT_PACKAGES += \
     thermal.qcom
