@@ -3,3 +3,5 @@ type lenovocust_file, file_type;
 
 # Kernel settings of the tablet settings app: display colours and touch gesture
 type sysfs_x605f, fs_type, sysfs_type;
+# Memory settings of the tablet settings app
+type proc_x605f, fs_type, proc_type;

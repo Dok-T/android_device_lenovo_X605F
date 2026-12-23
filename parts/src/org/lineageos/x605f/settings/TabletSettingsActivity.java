@@ -6,10 +6,14 @@
 package org.lineageos.x605f.settings;
 
 import android.app.Activity;
+import android.app.Fragment;
 import android.os.Bundle;
+import android.preference.Preference;
+import android.preference.PreferenceFragment;
 import android.view.MenuItem;
 
-public class TabletSettingsActivity extends Activity {
+public class TabletSettingsActivity extends Activity
+        implements PreferenceFragment.OnPreferenceStartFragmentCallback {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -25,9 +29,19 @@ public class TabletSettingsActivity extends Activity {
     }
 
     @Override
+    public boolean onPreferenceStartFragment(PreferenceFragment caller, Preference preference) {
+        getFragmentManager().beginTransaction()
+                .replace(android.R.id.content,
+                        Fragment.instantiate(this, preference.getFragment(), preference.getExtras()))
+                .addToBackStack(null)
+                .commit();
+        return true;
+    }
+
+    @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == android.R.id.home) {
-            finish();
+            onBackPressed();
             return true;
         }
         return super.onOptionsItemSelected(item);

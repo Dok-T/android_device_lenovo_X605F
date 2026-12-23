@@ -7,6 +7,7 @@ cc_binary {
     vendor: true,
     srcs: [
         "Leds.cpp",
+        "Lights.cpp",
         "service.cpp",
     ],
     shared_libs: [

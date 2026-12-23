@@ -75,4 +75,21 @@ brunch lineage_X605F-eng
 
 ## Tablet settings
 
-`parts/` adds a "Tablet settings" page to the Android settings: LED (mode, colour, brightness), display colours, double tap to wake, processor speed and touch boost. The app stores each choice in a `persist.x605f.*` property; `parts/init.x605f.settings.rc` writes it to the kernel, now and at each boot. Settings that the running kernel lacks are hidden: display colours and touch boost need the 4.19 kernel. Not tested on the tablet.
+`parts/` adds a "Tablet settings" page to the Android settings. Settings that the running kernel lacks are hidden.
+
+page | settings
+----:|:-------
+Profiles | standard, two battery savers, performance, games, own profiles, a quick settings tile, a profile while charging or on low battery
+Monitor | live processor, graphics and memory graphs, temperatures
+LED | modes and effects, two colours, brightness, colour and effect for each app, charging colours
+Display | colour balance, saturation, contrast, brightness and hue (4.19 kernel)
+Touch | double tap to wake, vibration strength
+Processor | lowest and highest speed, governor and its delays, active cores, touch and app boost
+Graphics | lowest and highest speed, governor, sleep delay
+Memory, storage and network | swap, caches, write-back, disk scheduler and read-ahead, TCP
+Battery | capacity, cycles, current, voltage, temperature, charge limit, charge current
+
+- The app stores each choice in a `persist.x605f.*` property. `parts/init.x605f.settings.rc` writes it to the kernel, at the end of the boot and at each change.
+- After three failed starts in a row, the settings are not applied until the user asks for it.
+- `hardware/light/` is the light service: it mixes the red, green and blue LEDs, plays the effects and reads `persist.x605f.led.*`.
+- Tested on a PC only (Robolectric tests of the app, unit tests of the light service). Not tested on the tablet.
