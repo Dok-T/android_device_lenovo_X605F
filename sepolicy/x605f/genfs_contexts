@@ -21,3 +21,45 @@ genfscon sysfs /devices/platform/soc/200f000.qcom,spmi/spmi-0/spmi0-00/200f000.q
 # Scheduler of the internal storage
 genfscon sysfs /devices/soc/7824900.sdhci/mmc_host/mmc0/mmc0:0001/block/mmcblk0/queue/scheduler u:object_r:sysfs_io_sched_tuneable:s0
 genfscon sysfs /devices/platform/soc/7824900.sdhci/mmc_host/mmc0/mmc0:0001/block/mmcblk0/queue/scheduler u:object_r:sysfs_io_sched_tuneable:s0
+
+# State of the coprocessors: their numbers depend on the probe order. The Qualcomm rules have the other pairs.
+genfscon sysfs /devices/soc/soc:qcom,kgsl-hyp/subsys1/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/soc/soc:qcom,kgsl-hyp/subsys2/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/soc/soc:qcom,kgsl-hyp/subsys3/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/soc/soc:qcom,kgsl-hyp/subsys4/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/soc/1de0000.qcom,venus/subsys0/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/soc/1de0000.qcom,venus/subsys2/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/soc/1de0000.qcom,venus/subsys3/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/soc/1de0000.qcom,venus/subsys4/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/soc/c200000.qcom,lpass/subsys0/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/soc/c200000.qcom,lpass/subsys1/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/soc/c200000.qcom,lpass/subsys3/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/soc/c200000.qcom,lpass/subsys4/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/soc/a21b000.qcom,pronto/subsys0/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/soc/a21b000.qcom,pronto/subsys1/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/soc/a21b000.qcom,pronto/subsys2/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/soc/a21b000.qcom,pronto/subsys4/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/soc/4080000.qcom,mss/subsys0/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/soc/4080000.qcom,mss/subsys1/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/soc/4080000.qcom,mss/subsys2/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/soc/4080000.qcom,mss/subsys3/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/platform/soc/soc:qcom,kgsl-hyp/subsys1/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/platform/soc/soc:qcom,kgsl-hyp/subsys2/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/platform/soc/soc:qcom,kgsl-hyp/subsys3/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/platform/soc/soc:qcom,kgsl-hyp/subsys4/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/platform/soc/1de0000.qcom,venus/subsys0/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/platform/soc/1de0000.qcom,venus/subsys2/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/platform/soc/1de0000.qcom,venus/subsys3/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/platform/soc/1de0000.qcom,venus/subsys4/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/platform/soc/c200000.qcom,lpass/subsys0/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/platform/soc/c200000.qcom,lpass/subsys1/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/platform/soc/c200000.qcom,lpass/subsys3/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/platform/soc/c200000.qcom,lpass/subsys4/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/platform/soc/a21b000.qcom,pronto/subsys0/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/platform/soc/a21b000.qcom,pronto/subsys1/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/platform/soc/a21b000.qcom,pronto/subsys2/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/platform/soc/a21b000.qcom,pronto/subsys4/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/platform/soc/4080000.qcom,mss/subsys0/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/platform/soc/4080000.qcom,mss/subsys1/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/platform/soc/4080000.qcom,mss/subsys2/name u:object_r:sysfs_ssr:s0
+genfscon sysfs /devices/platform/soc/4080000.qcom,mss/subsys3/name u:object_r:sysfs_ssr:s0
