@@ -73,7 +73,7 @@ BOARD_KERNEL_CMDLINE += earlycon=msm_hsl_uart,0x78af000
 BOARD_KERNEL_CMDLINE += firmware_class.path=/vendor/firmware_mnt/image 
 BOARD_KERNEL_CMDLINE += loop.max_part=7 
 #BOARD_KERNEL_CMDLINE += androidboot.usbconfigfs=false 
-X605F_KERNEL_4_19 ?= false
+X605F_KERNEL_4_19 ?= true
 # The 4.19 kernel has no android_usb gadget: without configfs there is neither ADB nor MTP. See X605F_KERNEL_4_19.
 ifeq ($(X605F_KERNEL_4_19),true)
 BOARD_KERNEL_CMDLINE += androidboot.usbconfigfs=true

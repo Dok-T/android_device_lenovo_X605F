@@ -12,6 +12,10 @@ The TB-X605L has never been tested. Owners report mobile data and SMS, but no vo
 
 Actions → LineageOS 16.0 build → Run workflow, or push a commit containing `[build]`. Other pushes run the preflight only. The workflow adapts the [LibreHU Android 9 build](https://github.com/LibreHU/android_device_alps_ac8257_demo/blob/46130f29578b784d72475d99d450618fd27f3743/.github/workflows/lineage-build.yml) for X605F. It uses an enforcing kernel command line, ccache and Git LFS. Build outputs are boot.img, system.img.zst, a manifest and checksums, retained for 14 days. These images use the public test keys. No LibreHU keys are used.
 
+### Kernel
+
+The ROM has the [4.19 kernel](https://github.com/Dok-T/android_kernel_lenovo_X605F/tree/4.19) that the kernel repository publishes in `latest-4.19`, and the KernelSU Next manager. With `kernel_4_19` unticked, or `X605F_KERNEL_4_19 := false`, it has the 3.18 kernel built from source: no Wi-Fi, because that source has no Pronto driver. The 3.18 source is needed in both cases, for the kernel headers.
+
 ### Releases
 
 As LibreHU publishes its ROM builds, each successful manual build of `lineage-16.0` becomes a public prerelease `lineage-16.0-<YYYYMMDD-HHMM>-<commit>` (build date from `ro.build.date.utc`), unless `publish` is unticked. It holds the signed zip for TWRP (boot, system and vendor), build.prop, manifest.xml and SHA256SUMS, or boot.img and system.img.zst in place of the zip when `ota` is unticked; both contain Lenovo and Qualcomm proprietary files. `lineage-publish-existing.yml` publishes a build of the last 14 days from its artifacts; `lineage-delete-release.yml` deletes one build release. Not tested on the tablet.

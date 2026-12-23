@@ -15,8 +15,8 @@ on:
         default: true
       kernel_4_19:
         type: boolean
-        description: Experimental. boot.img with the 4.19 kernel of the kernel repository (latest-4.19), not with ota
-        default: false
+        description: boot.img with the 4.19 kernel of the kernel repository (latest-4.19). Unticked, the 3.18 kernel, without Wi-Fi
+        default: true
 permissions:
   contents: read
 jobs:
@@ -80,7 +80,7 @@ jobs:
       SKIP_ABI_CHECKS: "true"
       LC_ALL: C
       OTA: ${{ github.event_name == 'workflow_dispatch' && inputs.ota }}
-      KERNEL_4_19: ${{ github.event_name == 'workflow_dispatch' && inputs.kernel_4_19 }}
+      KERNEL_4_19: ${{ github.event_name != 'workflow_dispatch' || inputs.kernel_4_19 }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -88,13 +88,10 @@ jobs:
       - run: bash tools/restore-prebuilts.sh
       - run: bash tools/fetch-viper.sh
       - name: Kernel 4.19 of the kernel repository
-        if: env.KERNEL_4_19 == 'true'
         run: |
-          if [ "$OTA" = true ]; then echo "::error::the 4.19 kernel is experimental: no OTA"; exit 1; fi
-          bash tools/fetch-kernel-4.19.sh
-          bash tools/fetch-ksu-next.sh
-          sed -i 's/^X605F_KERNEL_4_19 ?= false$/X605F_KERNEL_4_19 := true/' BoardConfig.mk
-          grep -qx 'X605F_KERNEL_4_19 := true' BoardConfig.mk
+          if [ "$KERNEL_4_19" = true ]; then bash tools/fetch-kernel-4.19.sh; bash tools/fetch-ksu-next.sh; fi
+          sed -i "s/^X605F_KERNEL_4_19 ?= true$/X605F_KERNEL_4_19 := $KERNEL_4_19/" BoardConfig.mk
+          grep -qx "X605F_KERNEL_4_19 := $KERNEL_4_19" BoardConfig.mk
       # Before the hours of build, not after
       - name: Check the signing keys
         if: env.OTA == 'true'
@@ -239,7 +236,7 @@ jobs:
           if [ "$KERNEL_4_19" = true ]; then
             # The kernel in boot.img is the prebuilt one, not the 3.18 built for its headers
             k=$GITHUB_WORKSPACE/prebuilt/kernel-4.19
-            python3 -c 'import struct, sys; b = open("boot.img", "rb").read(); n, p = struct.unpack_from("<I", b, 8)[0], struct.unpack_from("<I", b, 36)[0]; sys.exit(b[p:p + n] != open(sys.argv[1], "rb").read())' "$k/Image.gz-dtb"
+            python3 "$GITHUB_WORKSPACE/tools/ci/check_kernel.py" boot.img "$k/Image.gz-dtb"
             cp "$k/release.txt" "$RUNNER_TEMP/flash/kernel-4.19.txt"
           fi
           cd "$RUNNER_TEMP/flash"
@@ -288,6 +285,10 @@ jobs:
           ./build/tools/releasetools/ota_from_target_files -p "$host" -k "$keys/x605f/releasekey" --block --backup=true \
             "$signed" "$RUNNER_TEMP/ota/$name"
           python3 "$GITHUB_WORKSPACE/tools/ci/signing.py" rom "$keys/x605f" "$signed" "$RUNNER_TEMP/ota/$name"
+          # The signing tools make boot.img again
+          if [ "$KERNEL_4_19" = true ]; then
+            python3 "$GITHUB_WORKSPACE/tools/ci/check_kernel.py" "$RUNNER_TEMP/ota/$name" "$GITHUB_WORKSPACE/prebuilt/kernel-4.19/Image.gz-dtb"
+          fi
           df -h /
           (cd "$RUNNER_TEMP/ota" && sha256sum "$name" > SHA256SUMS)
       - uses: actions/upload-artifact@v6
