@@ -7,6 +7,7 @@
 
 #include <stdint.h>
 
+#include <array>
 #include <chrono>
 #include <condition_variable>
 #include <mutex>
@@ -42,7 +43,7 @@ struct Choice {
     uint32_t color = 0xffffff;
     uint32_t color2 = 0;
     int periodMs = 2000;
-    /** Percent. The red LED only follows it with a kernel that can dim it. */
+    /** Percent. Without a kernel that dims it, the red LED does not follow it. */
     int brightness = 100;
     /** Which light wins when the tablet charges and has a notification: charging, notification or both. */
     std::string priority;
@@ -53,8 +54,11 @@ struct Choice {
     Light preview;
 };
 
+/** Red, green and blue: the kernel can dim this LED to any brightness. */
+using Dims = std::array<bool, 3>;
+
 /** What the LED does. */
-Pattern makePattern(const Choice& choice, const Light& battery, const Light& notification, bool redDims);
+Pattern makePattern(const Choice& choice, const Light& battery, const Light& notification, const Dims& dims);
 
 /** RRGGBB, or the default value. */
 uint32_t parseColor(const std::string& text, uint32_t defaultColor);
@@ -81,8 +85,7 @@ class Leds {
 
     const std::string mLedFolder;
     const std::string mPowerFolder;
-    /** The kernel can dim the red LED. */
-    const bool mRedDims;
+    const Dims mDims;
 
     std::mutex mLock;
     std::condition_variable mChanged;

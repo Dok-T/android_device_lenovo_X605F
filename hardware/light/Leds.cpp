@@ -30,9 +30,14 @@ constexpr int kRainbow = 3;
 // Time of a steady light when the charging and the notification lights take turns
 constexpr int kTurnMs = 2000;
 
-// The green and blue LEDs have four currents. The red one belongs to the charger, which can only switch it on or off.
-// Our kernel dims it by switching it quickly, other kernels do not.
+// Without our kernel, the green and blue LEDs only have four currents, and the red one, which belongs to the charger, is
+// only on or off.
 constexpr int kLevels = 4;
+constexpr int kRed = 0;
+
+// Steps of a breath when all its LEDs dim, and without
+constexpr int kSmoothSteps = 32;
+constexpr int kSteps = 2 * kLevels;
 
 const char* const kNames[3] = {"red", "green", "blue"};
 
@@ -43,17 +48,34 @@ Pattern blink(uint32_t color, uint32_t color2, int onMs, int offMs) {
     return {{color, std::max(onMs, kMinStepMs)}, {color2, std::max(offMs, kMinStepMs)}};
 }
 
-Pattern breathe(uint32_t color, int periodMs, bool redDims) {
+uint32_t channel(uint32_t color, int led) {
+    return (color >> (16 - 8 * led)) & 0xff;
+}
+
+Pattern breathe(uint32_t color, int periodMs, const Dims& dims) {
+    bool smooth = true;
+    for (size_t led = 0; led < dims.size(); led++) smooth &= dims[led] || channel(color, led) == 0;
+    // An even number, so that the light goes up and down in the same way
+    const int steps = smooth ? std::max(std::min(periodMs / kMinStepMs, kSmoothSteps), kSteps) / 2 * 2 : kSteps;
+    const int top = steps / 2;
     Pattern pattern;
-    for (int level : {1, 2, 3, 4, 3, 2, 1, 0}) {
+    for (int i = 1; i <= steps; i++) {
+        const int level = i <= top ? i : steps - i;
         uint32_t dimmed = 0;
-        for (int shift = 0; shift <= 16; shift += 8) {
-            // A red LED without levels only shines during the brighter half
-            const bool red = shift == 16 && !redDims;
-            const uint32_t channel = (color >> shift) & 0xff;
-            dimmed |= (red ? (level >= 2 ? channel : 0) : channel * level / kLevels) << shift;
+        for (size_t led = 0; led < dims.size(); led++) {
+            uint32_t value = channel(color, led);
+            if (smooth) {
+                // The eye sees the low levels better: a square looks even
+                value = value * level * level / (top * top);
+            } else if (led == kRed && !dims[led]) {
+                // A red LED without levels only shines during the brighter half
+                if (level < top / 2) value = 0;
+            } else {
+                value = value * level / top;
+            }
+            dimmed = dimmed << 8 | value;
         }
-        pattern.push_back({dimmed, std::max(periodMs / 8, kMinStepMs)});
+        pattern.push_back({dimmed, std::max(periodMs / steps, kMinStepMs)});
     }
     return pattern;
 }
@@ -71,14 +93,14 @@ int limitPeriod(int periodMs) {
     return std::min(std::max(periodMs, 400), 20000);
 }
 
-Pattern fromLight(const Light& light, bool redDims) {
+Pattern fromLight(const Light& light, const Dims& dims) {
     const uint32_t color = light.color & kRgb;
     if (light.offMs & kSpecialEffect && light.onMs > 0) {
         const uint32_t color2 = light.offMs & kRgb;
         const int period = limitPeriod(light.onMs);
         switch ((light.offMs >> kEffectShift) & kEffectMask) {
             case kBreathe:
-                return breathe(color, period, redDims);
+                return breathe(color, period, dims);
             case kAlternate:
                 return blink(color, color2, period / 2, period / 2);
             case kRainbow:
@@ -91,14 +113,14 @@ Pattern fromLight(const Light& light, bool redDims) {
 
 }  // namespace
 
-Pattern makePattern(const Choice& choice, const Light& battery, const Light& notification, bool redDims) {
-    if (choice.hasPreview) return fromLight(choice.preview, redDims);
+Pattern makePattern(const Choice& choice, const Light& battery, const Light& notification, const Dims& dims) {
+    if (choice.hasPreview) return fromLight(choice.preview, dims);
     const int period = limitPeriod(choice.periodMs);
     if (choice.mode == "off") return {{0, 0}};
     if (choice.mode == "on") return {{choice.color, 0}};
     if (choice.mode == "blink") return blink(choice.color, 0, period / 2, period / 2);
     if (choice.mode == "alternate") return blink(choice.color, choice.color2, period / 2, period / 2);
-    if (choice.mode == "breathe") return breathe(choice.color, period, redDims);
+    if (choice.mode == "breathe") return breathe(choice.color, period, dims);
     if (choice.mode == "rainbow") return rainbow(period);
 
     const bool charging = battery.color & kRgb;
@@ -106,15 +128,15 @@ Pattern makePattern(const Choice& choice, const Light& battery, const Light& not
     if (charging && notified && choice.priority == "both") {
         Pattern pattern;
         for (const Light& light : {battery, notification}) {
-            for (Step step : fromLight(light, redDims)) {
+            for (Step step : fromLight(light, dims)) {
                 if (step.ms == 0) step.ms = kTurnMs;
                 pattern.push_back(step);
             }
         }
         return pattern;
     }
-    if (charging && notified) return fromLight(choice.priority == "notification" ? notification : battery, redDims);
-    return fromLight(charging ? battery : notification, redDims);
+    if (charging && notified) return fromLight(choice.priority == "notification" ? notification : battery, dims);
+    return fromLight(charging ? battery : notification, dims);
 }
 
 uint32_t parseColor(const std::string& text, uint32_t defaultColor) {
@@ -144,10 +166,16 @@ int writeFile(const std::string& path, const std::string& value) {
     return error;
 }
 
+static Dims findDims(const std::string& ledFolder) {
+    Dims dims;
+    for (size_t i = 0; i < dims.size(); i++) {
+        dims[i] = access((ledFolder + "/" + kNames[i] + "/dim_levels").c_str(), F_OK) == 0;
+    }
+    return dims;
+}
+
 Leds::Leds(const std::string& ledFolder, const std::string& powerFolder)
-    : mLedFolder(ledFolder),
-      mPowerFolder(powerFolder),
-      mRedDims(access((ledFolder + "/red/dim_levels").c_str(), F_OK) == 0) {
+    : mLedFolder(ledFolder), mPowerFolder(powerFolder), mDims(findDims(ledFolder)) {
     mPattern = {{0, 0}};
     mNewPattern = true;
     mThread = std::thread(&Leds::run, this);
@@ -186,7 +214,7 @@ void Leds::setChoice(const Choice& choice) {
 }
 
 void Leds::updateLocked() {
-    Pattern pattern = makePattern(mChoice, mBattery, mNotification, mRedDims);
+    Pattern pattern = makePattern(mChoice, mBattery, mNotification, mDims);
     // Android repeats its requests: do not restart the same effect
     if (pattern == mPattern) return;
     mPattern = pattern;
@@ -229,21 +257,22 @@ void Leds::run() {
 }
 
 void Leds::show(uint32_t color, int brightness) {
-    const int red = (color >> 16) & 0xff;
-    const int others[2] = {static_cast<int>((color >> 8) & 0xff), static_cast<int>(color & 0xff)};
+    const int brightest = std::max(channel(color, 1), channel(color, 2));
     int levels[3];
-    if (mRedDims) {
-        levels[0] = red == 0 ? 0 : std::max(red * brightness / 100, 1);
-    } else {
-        // A little red in a bright green is not worth a LED that is fully on
-        levels[0] = red > 0 && red * kLevels >= std::max(others[0], others[1]) ? 255 : 0;
-    }
-    for (int i = 0; i < 2; i++) {
-        const int level = (others[i] * brightness * kLevels + 255 * 50) / (255 * 100);
-        // The kernel rounds down
-        levels[i + 1] = others[i] == 0 ? 0 : std::min(255, 64 * std::min(kLevels, std::max(level, 1)));
-    }
     for (int i = 0; i < 3; i++) {
+        const int value = channel(color, i);
+        if (value == 0) {
+            levels[i] = 0;
+        } else if (mDims[i]) {
+            levels[i] = std::max(value * brightness / 100, 1);
+        } else if (i == kRed) {
+            // A little red in a bright green is not worth a LED that is fully on
+            levels[i] = value * kLevels >= brightest ? 255 : 0;
+        } else {
+            const int level = (value * brightness * kLevels + 255 * 50) / (255 * 100);
+            // The kernel rounds down
+            levels[i] = std::min(255, 64 * std::min(kLevels, std::max(level, 1)));
+        }
         if (levels[i] == mLevels[i]) continue;
         const int error =
                 writeFile(mLedFolder + "/" + kNames[i] + "/brightness", std::to_string(levels[i]));
