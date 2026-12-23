@@ -1,5 +1,5 @@
-# X605FSettings sets the properties, init writes the kernel files. Each action runs at the end of the boot, then
-# at each change. An empty property leaves the kernel value alone. The 3.18 kernel has neither kcal nor cpu_boost.
+# X605FSettings sets the properties, init writes the kernel files, at the end of the boot and then at each change. An
+# empty property leaves the kernel value alone. The 3.18 kernel has neither kcal nor cpu_boost.
 # The light service (hardware/light) reads persist.x605f.led.* by itself, the touch service (hardware/touch)
 # persist.x605f.gesture.
 
@@ -9,30 +9,153 @@ on boot
     # hardware/touch
     chown system system /sys/bus/i2c/devices/3-0038/fts_gesture_mode
 
-on property:sys.boot_completed=1 && property:persist.x605f.kcal=*
-    write /sys/devices/platform/kcal_ctrl.0/kcal ${persist.x605f.kcal}
+# The app sets sys.x605f.boot, except after three failed boots: a bad setting must not lock the user out. The Qualcomm
+# script init.qcom.post_boot.sh also writes some of these files, so wait for its end.
+on property:sys.x605f.boot=1 && property:vendor.post_boot.parsed=1
+    setprop sys.x605f.apply 1
 
-on property:sys.boot_completed=1 && property:persist.x605f.kcal_sat=*
-    write /sys/devices/platform/kcal_ctrl.0/kcal_sat ${persist.x605f.kcal_sat}
+# Processor. The governor comes first: the schedutil folder only exists with that governor.
+on property:sys.x605f.apply=1 && property:persist.x605f.cpu_governor=*
+    write /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor ${persist.x605f.cpu_governor}
+    write /sys/devices/system/cpu/cpu4/cpufreq/scaling_governor ${persist.x605f.cpu_governor}
 
-on property:sys.boot_completed=1 && property:persist.x605f.kcal_cont=*
-    write /sys/devices/platform/kcal_ctrl.0/kcal_cont ${persist.x605f.kcal_cont}
-
-on property:sys.boot_completed=1 && property:persist.x605f.cpu_max=*
+on property:sys.x605f.apply=1 && property:persist.x605f.cpu_max=*
     write /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq ${persist.x605f.cpu_max}
     write /sys/devices/system/cpu/cpu4/cpufreq/scaling_max_freq ${persist.x605f.cpu_max}
 
-on property:sys.boot_completed=1 && property:persist.x605f.touch_boost=*
+on property:sys.x605f.apply=1 && property:persist.x605f.cpu_min=*
+    write /sys/devices/system/cpu/cpu0/cpufreq/scaling_min_freq ${persist.x605f.cpu_min}
+    write /sys/devices/system/cpu/cpu4/cpufreq/scaling_min_freq ${persist.x605f.cpu_min}
+
+on property:sys.x605f.apply=1 && property:persist.x605f.cpu_cores=2
+    write /sys/devices/system/cpu/cpu1/online 1
+    write /sys/devices/system/cpu/cpu2/online 0
+    write /sys/devices/system/cpu/cpu3/online 0
+    write /sys/devices/system/cpu/cpu4/online 0
+    write /sys/devices/system/cpu/cpu5/online 0
+    write /sys/devices/system/cpu/cpu6/online 0
+    write /sys/devices/system/cpu/cpu7/online 0
+
+on property:sys.x605f.apply=1 && property:persist.x605f.cpu_cores=4
+    write /sys/devices/system/cpu/cpu1/online 1
+    write /sys/devices/system/cpu/cpu2/online 1
+    write /sys/devices/system/cpu/cpu3/online 1
+    write /sys/devices/system/cpu/cpu4/online 0
+    write /sys/devices/system/cpu/cpu5/online 0
+    write /sys/devices/system/cpu/cpu6/online 0
+    write /sys/devices/system/cpu/cpu7/online 0
+
+on property:sys.x605f.apply=1 && property:persist.x605f.cpu_cores=6
+    write /sys/devices/system/cpu/cpu1/online 1
+    write /sys/devices/system/cpu/cpu2/online 1
+    write /sys/devices/system/cpu/cpu3/online 1
+    write /sys/devices/system/cpu/cpu4/online 1
+    write /sys/devices/system/cpu/cpu5/online 1
+    write /sys/devices/system/cpu/cpu6/online 0
+    write /sys/devices/system/cpu/cpu7/online 0
+
+on property:sys.x605f.apply=1 && property:persist.x605f.cpu_cores=8
+    write /sys/devices/system/cpu/cpu1/online 1
+    write /sys/devices/system/cpu/cpu2/online 1
+    write /sys/devices/system/cpu/cpu3/online 1
+    write /sys/devices/system/cpu/cpu4/online 1
+    write /sys/devices/system/cpu/cpu5/online 1
+    write /sys/devices/system/cpu/cpu6/online 1
+    write /sys/devices/system/cpu/cpu7/online 1
+
+on property:sys.x605f.apply=1 && property:persist.x605f.touch_boost=*
     write /sys/devices/system/cpu/cpu_boost/input_boost_freq ${persist.x605f.touch_boost}
 
-on property:sys.boot_completed=1 && property:persist.x605f.vibration=*
-    write /sys/class/leds/vibrator/vmax_mv ${persist.x605f.vibration}
+on property:sys.x605f.apply=1 && property:persist.x605f.touch_boost_ms=*
+    write /sys/devices/system/cpu/cpu_boost/input_boost_ms ${persist.x605f.touch_boost_ms}
 
-on property:sys.boot_completed=1 && property:persist.x605f.gpu_max=*
+on property:sys.x605f.apply=1 && property:persist.x605f.app_boost=*
+    write /dev/stune/top-app/schedtune.boost ${persist.x605f.app_boost}
+
+on property:sys.x605f.apply=1 && property:persist.x605f.prefer_idle=*
+    write /dev/stune/top-app/schedtune.prefer_idle ${persist.x605f.prefer_idle}
+
+on property:sys.x605f.apply=1 && property:persist.x605f.rate_up=*
+    write /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us ${persist.x605f.rate_up}
+
+on property:sys.x605f.apply=1 && property:persist.x605f.rate_down=*
+    write /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us ${persist.x605f.rate_down}
+
+on property:sys.x605f.apply=1 && property:persist.x605f.hispeed_load=*
+    write /sys/devices/system/cpu/cpufreq/schedutil/hispeed_load ${persist.x605f.hispeed_load}
+
+on property:sys.x605f.apply=1 && property:persist.x605f.hispeed_freq=*
+    write /sys/devices/system/cpu/cpufreq/schedutil/hispeed_freq ${persist.x605f.hispeed_freq}
+
+# Graphics
+on property:sys.x605f.apply=1 && property:persist.x605f.gpu_max=*
     write /sys/class/kgsl/kgsl-3d0/max_gpuclk ${persist.x605f.gpu_max}
 
-on property:sys.boot_completed=1 && property:persist.x605f.io_scheduler=*
+on property:sys.x605f.apply=1 && property:persist.x605f.gpu_min=*
+    write /sys/class/kgsl/kgsl-3d0/min_clock_mhz ${persist.x605f.gpu_min}
+
+on property:sys.x605f.apply=1 && property:persist.x605f.gpu_governor=*
+    write /sys/class/kgsl/kgsl-3d0/devfreq/governor ${persist.x605f.gpu_governor}
+
+on property:sys.x605f.apply=1 && property:persist.x605f.gpu_idle=*
+    write /sys/class/kgsl/kgsl-3d0/idle_timer ${persist.x605f.gpu_idle}
+
+on property:sys.x605f.apply=1 && property:persist.x605f.gpu_awake=*
+    write /sys/class/kgsl/kgsl-3d0/force_no_nap ${persist.x605f.gpu_awake}
+
+# Memory, storage and network
+on property:sys.x605f.apply=1 && property:persist.x605f.swappiness=*
+    write /proc/sys/vm/swappiness ${persist.x605f.swappiness}
+
+on property:sys.x605f.apply=1 && property:persist.x605f.cache_pressure=*
+    write /proc/sys/vm/vfs_cache_pressure ${persist.x605f.cache_pressure}
+
+on property:sys.x605f.apply=1 && property:persist.x605f.page_cluster=*
+    write /proc/sys/vm/page-cluster ${persist.x605f.page_cluster}
+
+on property:sys.x605f.apply=1 && property:persist.x605f.watermark=*
+    write /proc/sys/vm/watermark_scale_factor ${persist.x605f.watermark}
+
+on property:sys.x605f.apply=1 && property:persist.x605f.dirty=*
+    write /proc/sys/vm/dirty_ratio ${persist.x605f.dirty}
+
+on property:sys.x605f.apply=1 && property:persist.x605f.dirty_background=*
+    write /proc/sys/vm/dirty_background_ratio ${persist.x605f.dirty_background}
+
+on property:sys.x605f.apply=1 && property:persist.x605f.io_scheduler=*
     write /sys/block/mmcblk0/queue/scheduler ${persist.x605f.io_scheduler}
 
-on property:sys.boot_completed=1 && property:persist.x605f.tcp=*
+on property:sys.x605f.apply=1 && property:persist.x605f.read_ahead=*
+    write /sys/block/mmcblk0/queue/read_ahead_kb ${persist.x605f.read_ahead}
+
+on property:sys.x605f.apply=1 && property:persist.x605f.nr_requests=*
+    write /sys/block/mmcblk0/queue/nr_requests ${persist.x605f.nr_requests}
+
+on property:sys.x605f.apply=1 && property:persist.x605f.tcp=*
     write /proc/sys/net/ipv4/tcp_congestion_control ${persist.x605f.tcp}
+
+# Display, vibrator and charger
+on property:sys.x605f.apply=1 && property:persist.x605f.kcal=*
+    write /sys/devices/platform/kcal_ctrl.0/kcal ${persist.x605f.kcal}
+
+on property:sys.x605f.apply=1 && property:persist.x605f.kcal_sat=*
+    write /sys/devices/platform/kcal_ctrl.0/kcal_sat ${persist.x605f.kcal_sat}
+
+on property:sys.x605f.apply=1 && property:persist.x605f.kcal_cont=*
+    write /sys/devices/platform/kcal_ctrl.0/kcal_cont ${persist.x605f.kcal_cont}
+
+on property:sys.x605f.apply=1 && property:persist.x605f.kcal_val=*
+    write /sys/devices/platform/kcal_ctrl.0/kcal_val ${persist.x605f.kcal_val}
+
+on property:sys.x605f.apply=1 && property:persist.x605f.kcal_hue=*
+    write /sys/devices/platform/kcal_ctrl.0/kcal_hue ${persist.x605f.kcal_hue}
+
+on property:sys.x605f.apply=1 && property:persist.x605f.vibration=*
+    write /sys/class/leds/vibrator/vmax_mv ${persist.x605f.vibration}
+
+on property:sys.x605f.apply=1 && property:persist.x605f.charge_current=*
+    write /sys/class/power_supply/battery/constant_charge_current_max ${persist.x605f.charge_current}
+
+# Charge limit of the app
+on property:sys.x605f.charging=*
+    write /sys/class/power_supply/battery/battery_charging_enabled ${sys.x605f.charging}

@@ -1,0 +1,2 @@
+# Memory settings, were labelled proc
+allow hal_iop_default proc_x605f:file rw_file_perms;

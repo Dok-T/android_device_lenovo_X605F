@@ -6,55 +6,49 @@
 package org.lineageos.x605f.settings;
 
 import android.content.Context;
+import android.content.DialogInterface;
+import android.content.res.ColorStateList;
 import android.graphics.drawable.GradientDrawable;
 import android.preference.DialogPreference;
 import android.util.AttributeSet;
-import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.AbsListView;
-import android.widget.BaseAdapter;
-import android.widget.FrameLayout;
-import android.widget.GridView;
+import android.widget.LinearLayout;
+import android.widget.SeekBar;
+import android.widget.TextView;
 
 import java.text.NumberFormat;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
- * Choice between all the colours that the LED can show: the red LED is on or off, the green and the blue LED have
- * four levels.
+ * Mixes a colour that the LED can show, with one slider for each LED: the red one is on or off, the green and the blue
+ * one have four levels. The LED shows the mix while the dialog is open.
  */
 public class ColorPreference extends DialogPreference {
 
-    private static final int[] ON_OFF = {0, 0xff};
-    private static final int[] LEVELS = {0, 0x3f, 0x7f, 0xbf, 0xff};
+    private static final int LEVEL_MAX = 0xff;
+    private static final int[] NAMES = {R.string.red, R.string.green, R.string.blue};
+    private static final int[] SLIDERS = {R.id.red, R.id.green, R.id.blue};
+    private static final int[] VALUES = {R.id.red_value, R.id.green_value, R.id.blue_value};
+    private static final int[] ROWS = {R.id.red_row, R.id.green_row, R.id.blue_row};
+    /** Steps of each LED above zero. */
+    private static final int[] STEPS = {1, 4, 4};
+    private static final int[] PALETTE = {0xff0000, 0xff3f00, 0xff7f00, 0xffff00, 0x00ff00, 0x00ff7f, 0x00ffff, 0x007fff,
+            0x0000ff, 0xff00ff, 0xff007f, 0xffffff};
 
-    private final List<Integer> mColors = new ArrayList<>();
-    private int mColumns = 1;
+    private final boolean[] mPresent = {true, true, true};
+    private final int[] mLevels = new int[3];
     private int mColor;
+    private View mView;
 
     public ColorPreference(Context context, AttributeSet attrs) {
         super(context, attrs);
-        setPositiveButtonText(null);
+        setDialogLayoutResource(R.layout.color_dialog);
+        setPositiveButtonText(android.R.string.ok);
         setNegativeButtonText(android.R.string.cancel);
-    }
-
-    /** One row for each blue level, one column for each mix of red and green. */
-    void setLeds(boolean red, boolean green, boolean blue) {
-        final int[] none = {0};
-        final int[] reds = red ? ON_OFF : none;
-        final int[] greens = green ? LEVELS : none;
-        final int[] blues = blue ? LEVELS : none;
-        mColors.clear();
-        for (int b : blues) {
-            for (int r : reds) {
-                for (int g : greens) {
-                    mColors.add(r << 16 | g << 8 | b);
-                }
-            }
+        final String[] leds = {"red", "green", "blue"};
+        for (int i = 0; i < leds.length; i++) {
+            mPresent[i] = KernelFile.exists("/sys/class/leds/" + leds[i]);
         }
-        mColumns = reds.length * greens.length;
     }
 
     int getColor() {
@@ -62,27 +56,121 @@ public class ColorPreference extends DialogPreference {
     }
 
     void setColor(int color) {
-        mColor = color;
-        setIcon(createCircle(color, false));
-        setSummary(getName(color));
+        mColor = color & Light.RGB;
+        setIcon(createCircle(mColor));
+        setSummary(getName(getContext(), mColor));
     }
 
     @Override
-    protected View onCreateDialogView() {
-        final int padding = getSize(16);
-        final GridView grid = new GridView(getContext());
-        grid.setNumColumns(mColumns);
-        grid.setPadding(padding, padding, padding, 0);
-        grid.setVerticalSpacing(getSize(8));
-        grid.setAdapter(new ColorAdapter());
-        grid.setOnItemClickListener((parent, view, position, id) -> {
-            final int color = mColors.get(position);
-            if (callChangeListener(color)) {
-                setColor(color);
+    protected void onBindDialogView(View view) {
+        super.onBindDialogView(view);
+        mView = view;
+        for (int i = 0; i < SLIDERS.length; i++) {
+            final int led = i;
+            view.findViewById(ROWS[i]).setVisibility(mPresent[i] ? View.VISIBLE : View.GONE);
+            final SeekBar slider = view.findViewById(SLIDERS[i]);
+            slider.setMax(STEPS[i]);
+            slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                @Override
+                public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
+                    if (fromUser) {
+                        mLevels[led] = progress;
+                        showMix();
+                    }
+                }
+
+                @Override
+                public void onStartTrackingTouch(SeekBar bar) {
+                }
+
+                @Override
+                public void onStopTrackingTouch(SeekBar bar) {
+                }
+            });
+        }
+        addPalette(view.findViewById(R.id.palette));
+        select(mColor);
+    }
+
+    private void addPalette(LinearLayout palette) {
+        for (int color : PALETTE) {
+            boolean possible = true;
+            for (int i = 0; i < mPresent.length; i++) {
+                possible &= mPresent[i] || getChannel(color, i) == 0;
             }
-            getDialog().dismiss();
-        });
-        return grid;
+            if (!possible) {
+                continue;
+            }
+            final View circle = new View(getContext());
+            circle.setBackground(createCircle(color));
+            circle.setContentDescription(getName(getContext(), color));
+            circle.setOnClickListener(clicked -> select(color));
+            // Large enough for a finger
+            final LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(getSize(36), getSize(36));
+            size.setMargins(getSize(6), getSize(6), getSize(6), getSize(6));
+            palette.addView(circle, size);
+        }
+    }
+
+    private void select(int color) {
+        for (int i = 0; i < mLevels.length; i++) {
+            mLevels[i] = mPresent[i] ? toLevel(color, i) : 0;
+            this.<SeekBar>findInDialog(SLIDERS[i]).setProgress(mLevels[i]);
+        }
+        showMix();
+    }
+
+    private <T extends View> T findInDialog(int id) {
+        return mView.findViewById(id);
+    }
+
+    private int getMix() {
+        int color = 0;
+        for (int i = 0; i < mLevels.length; i++) {
+            color |= mLevels[i] * LEVEL_MAX / STEPS[i] << 16 - 8 * i;
+        }
+        return color;
+    }
+
+    private void showMix() {
+        final int color = getMix();
+        findInDialog(R.id.circle).setBackground(createCircle(color));
+        this.<TextView>findInDialog(R.id.name).setText(getName(getContext(), color));
+        for (int i = 0; i < mLevels.length; i++) {
+            this.<TextView>findInDialog(VALUES[i]).setText(
+                    NumberFormat.getPercentInstance().format((float) mLevels[i] / STEPS[i]));
+            this.<SeekBar>findInDialog(SLIDERS[i]).setProgressTintList(ColorStateList.valueOf(
+                    toScreenColor(LEVEL_MAX << 16 - 8 * i)));
+        }
+        final Light light = new Light();
+        light.color = color;
+        light.effect = Light.Effect.STEADY;
+        light.startPreview();
+    }
+
+    @Override
+    protected void onDialogClosed(boolean positiveResult) {
+        super.onDialogClosed(positiveResult);
+        mView = null;
+        final int color = getMix();
+        if (positiveResult && callChangeListener(color)) {
+            setColor(color);
+        }
+    }
+
+    @Override
+    public void onDismiss(DialogInterface dialog) {
+        // First, because the screen can start its own preview of the new colour
+        Light.stopPreview();
+        super.onDismiss(dialog);
+    }
+
+    private static int getChannel(int color, int led) {
+        return color >> 16 - 8 * led & LEVEL_MAX;
+    }
+
+    private static int toLevel(int color, int led) {
+        return Math.round((float) getChannel(color, led) * STEPS[led] / LEVEL_MAX);
     }
 
     private int getSize(int dp) {
@@ -91,87 +179,38 @@ public class ColorPreference extends DialogPreference {
 
     /** The screen shows a weak LED too dark: only keep the proportions, and part of the level. */
     private static int toScreenColor(int color) {
-        final int red = color >> 16 & 0xff;
-        final int green = color >> 8 & 0xff;
-        final int blue = color & 0xff;
-        final int max = Math.max(red, Math.max(green, blue));
+        final int max = Math.max(getChannel(color, 0), Math.max(getChannel(color, 1), getChannel(color, 2)));
         if (max == 0) {
             return 0xff000000;
         }
-        final int level = 0x60 + max * (0xff - 0x60) / 0xff;
-        return 0xff000000 | red * level / max << 16 | green * level / max << 8 | blue * level / max;
+        final int level = 0x60 + max * (LEVEL_MAX - 0x60) / LEVEL_MAX;
+        int result = 0xff;
+        for (int i = 0; i < NAMES.length; i++) {
+            result = result << 8 | getChannel(color, i) * level / max;
+        }
+        return result;
     }
 
-    private GradientDrawable createCircle(int color, boolean selected) {
+    private GradientDrawable createCircle(int color) {
         final GradientDrawable circle = new GradientDrawable();
         circle.setShape(GradientDrawable.OVAL);
         circle.setColor(toScreenColor(color));
-        circle.setStroke(getSize(selected ? 4 : 1), selected ? 0xff000000 : 0xff808080);
+        circle.setStroke(getSize(1), 0xff808080);
         circle.setSize(getSize(32), getSize(32));
         return circle;
     }
 
     /** For example "Red 100%, Green 50%". */
-    private String getName(int color) {
-        final int[] names = {R.string.red, R.string.green, R.string.blue};
+    static String getName(Context context, int color) {
         final NumberFormat percent = NumberFormat.getPercentInstance();
         final StringBuilder name = new StringBuilder();
-        for (int i = 0; i < names.length; i++) {
-            final int value = color >> 16 - 8 * i & 0xff;
-            if (value == 0) {
-                continue;
+        for (int i = 0; i < NAMES.length; i++) {
+            final int level = toLevel(color, i);
+            if (level > 0) {
+                name.append(name.length() == 0 ? "" : ", ").append(context.getString(NAMES[i])).append(' ')
+                        .append(percent.format((float) level / STEPS[i]));
             }
-            if (name.length() > 0) {
-                name.append(", ");
-            }
-            // Four steps
-            name.append(getContext().getString(names[i])).append(' ')
-                    .append(percent.format(Math.round(value * 4 / 255f) / 4f));
         }
-        return name.length() == 0 ? getContext().getString(R.string.led_mode_off) : name.toString();
-    }
-
-    private class ColorAdapter extends BaseAdapter {
-
-        @Override
-        public int getCount() {
-            return mColors.size();
-        }
-
-        @Override
-        public Object getItem(int position) {
-            return mColors.get(position);
-        }
-
-        @Override
-        public long getItemId(int position) {
-            return position;
-        }
-
-        @Override
-        public boolean areAllItemsEnabled() {
-            return false;
-        }
-
-        @Override
-        public boolean isEnabled(int position) {
-            // Black is the "off" mode
-            return mColors.get(position) != 0;
-        }
-
-        @Override
-        public View getView(int position, View convertView, ViewGroup parent) {
-            final int color = mColors.get(position);
-            final FrameLayout cell = new FrameLayout(getContext());
-            cell.setLayoutParams(new AbsListView.LayoutParams(
-                    AbsListView.LayoutParams.MATCH_PARENT, getSize(48)));
-            if (color != 0) {
-                final View circle = new View(getContext());
-                circle.setBackground(createCircle(color, color == mColor));
-                cell.addView(circle, new FrameLayout.LayoutParams(getSize(36), getSize(36), Gravity.CENTER));
-                cell.setContentDescription(getName(color));
-            }
-            return cell;
-        }
+        return name.length() == 0 ? context.getString(R.string.off) : name.toString();
     }
 }
