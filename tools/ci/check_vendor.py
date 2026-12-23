@@ -19,7 +19,7 @@ FILES = (
     "bin/hw/android.hardware.light@2.0-service",
     "rfs/msm/adsp/readonly/firmware",
 )
-LIBRARIES = ("hw/audio.primary.msm8953.so", "hw/lights.msm8953.so", "libjson.so", "librmnetctl.so")
+LIBRARIES = ("hw/audio.primary.msm8953.so", "hw/lights.msm8953.so", "hw/thermal.msm8953.so", "libjson.so", "librmnetctl.so")
 POLICY = "etc/audio/audio_policy_configuration.xml", "etc/audio_policy_configuration.xml"
 
 
