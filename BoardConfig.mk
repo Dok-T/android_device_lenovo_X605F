@@ -243,13 +243,11 @@ BOARD_HOSTAPD_DRIVER := NL80211
 BOARD_HOSTAPD_PRIVATE_LIB := lib_driver_cmd_$(BOARD_WLAN_DEVICE)
 
 # wifi - libwifi_hal
-# X605F_KERNEL_4_19 := true when the ROM moves to the 4.19 kernel (kernel repo, branch 4.19): its Pronto
-# driver is built in (CONFIG_PRONTO_WLAN=y), so libwifi-hal must not insmod a wlan.ko. Without
-# WIFI_DRIVER_MODULE_PATH, wifi_load_driver() only sets wlan.driver.status. The 3.18 kernel keeps wlan.ko.
-ifneq ($(X605F_KERNEL_4_19),true)
-WIFI_DRIVER_MODULE_PATH          := "/system/lib/modules/wlan.ko"
+# The HAL gives this file to the kernel. Lenovo's 3.18 loads it if it comes from the same build (MODULE_SIG_FORCE).
+# The 4.19 kernel has the driver built in (CONFIG_PRONTO_WLAN=y) and starts it instead of loading the file: see
+# load_module() in the kernel repo. So this path stays the same whatever X605F_KERNEL_4_19 is.
+WIFI_DRIVER_MODULE_PATH          := "/vendor/lib/modules/pronto/pronto_wlan.ko"
 WIFI_DRIVER_MODULE_NAME          := "wlan"
-endif
 
 # The 4.19 kernel comes built from its own CI (tools/fetch-kernel-4.19.sh). TARGET_KERNEL_SOURCE stays the 3.18
 # source: soong takes from it the kernel headers that the msm8996 HALs need. Android.mk gives the image to make.
