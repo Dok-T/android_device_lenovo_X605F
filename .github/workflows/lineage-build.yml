@@ -31,6 +31,7 @@ jobs:
         run: |
           bash -n tools/restore-prebuilts.sh
           bash -n tools/fetch-kernel-4.19.sh
+          bash -n tools/apply-patches.sh
           sh -n ksu-next/install.sh
           bash tools/restore-prebuilts.sh
           test -s configs/wifi/WCNSS_qcom_wlan_nv.bin
@@ -165,6 +166,7 @@ jobs:
           get_tree device/lenovo/X605F/hardware/iwpriv/src LineageOS/android_external_wireless-tools 91d69aa6978517b0bf615656b3bd7178585230d6
           mv device/lenovo/X605F/hardware/iwpriv/src/Android.mk "$RUNNER_TEMP/iwpriv.mk"
           (cd external/chromium-webview/prebuilt/arm64 && git lfs install --local && git lfs pull && unzip -tq webview.apk >/dev/null)
+          bash device/lenovo/X605F/tools/apply-patches.sh .
           repo manifest -r -o "$RUNNER_TEMP/manifest.xml"
           rm -rf .repo/project-objects .repo/projects
           df -h / /mnt
