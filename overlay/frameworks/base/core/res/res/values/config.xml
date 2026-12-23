@@ -479,9 +479,11 @@
     <!-- Component name of the combo network location provider. -->
     <string name="config_comboNetworkLocationProvider" translatable="false">com.qualcomm.location</string>
 
-    <!-- Tablet: no calls and no SMS. x605l/overlay turns SMS on for the 4G TB-X605L. -->
+    <!-- Tablet: no calls. SMS stays on, also for the Wi-Fi TB-X605F. With both off and no mobile network, part of Android
+         counts 0 phones and part of it 1: com.android.phone crashes at each start (CarrierConfigLoader), and RescueParty
+         restarts the tablet in the recovery. The settings app hides messaging on the TB-X605F. -->
     <bool name="config_voice_capable">false</bool>
-    <bool name="config_sms_capable">false</bool>
+    <bool name="config_sms_capable">true</bool>
 
     <!-- Wi-Fi Direct device type: computer, tablet. The default is a dual-mode smartphone. -->
     <string translatable="false" name="config_wifi_p2p_device_type">1-0050F204-9</string>
