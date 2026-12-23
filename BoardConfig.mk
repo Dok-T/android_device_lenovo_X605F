@@ -42,6 +42,10 @@ TARGET_2ND_CPU_VARIANT := cortex-a53
 # binder
 TARGET_USES_64_BIT_BINDER := true
 
+# Boot animation: the LineageOS one, turned for a tablet held in landscape (bootanimation/Android.mk).
+# "=" on purpose: TARGET_OUT_INTERMEDIATES comes later.
+TARGET_BOOTANIMATION = $(TARGET_OUT_INTERMEDIATES)/X605F_BOOTANIMATION/bootanimation.zip
+
 # Bootloader
 TARGET_BOOTLOADER_BOARD_NAME := msm8953
 TARGET_NO_BOOTLOADER := true

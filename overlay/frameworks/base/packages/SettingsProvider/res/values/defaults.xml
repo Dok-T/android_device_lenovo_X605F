@@ -21,6 +21,9 @@
     <!-- No ambient light sensor on the TB-X605F -->
     <bool name="def_screen_brightness_automatic_mode">false</bool>
 
+    <!-- First start in landscape: automatic rotation is off by default, and 1 is ROTATION_90 -->
+    <integer name="def_user_rotation">1</integer>
+
     <!-- Default screen brightness, from 0 to 255. 82 is 32%. -->
     <integer name="def_screen_brightness">82</integer>
 

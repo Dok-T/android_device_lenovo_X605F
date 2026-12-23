@@ -42,6 +42,9 @@ debug.enable.sglscale=1
 debug.gralloc.enable_fb_ubwc=1
 debug.sf.recomputecrop=0
 
+# Lock screen: follow the rotation of the tablet instead of staying in portrait
+lockscreen.rot_override=true
+
 # wanghui26 add to set the screen's default orientation to horizontal.
 persist.panel.hworientation=1
 
