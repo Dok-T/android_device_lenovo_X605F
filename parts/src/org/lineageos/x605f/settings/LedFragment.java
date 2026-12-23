@@ -96,7 +96,9 @@ public class LedFragment extends PageFragment {
                     "1".equals(SystemProperties.get(AWAKE, "0")),
                     checked -> Tweak.setProperty(AWAKE, checked ? "1" : "0"));
         }
-        addInfo(screen, null, getString(R.string.led_note));
+        if (!ColorPreference.isRedDimmable()) {
+            addInfo(screen, null, getString(R.string.led_note));
+        }
     }
 
     private void addBrightness(PreferenceScreen screen) {

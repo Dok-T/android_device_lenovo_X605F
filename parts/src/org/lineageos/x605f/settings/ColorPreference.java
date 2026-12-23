@@ -20,8 +20,8 @@ import android.widget.TextView;
 import java.text.NumberFormat;
 
 /**
- * Mixes a colour that the LED can show, with one slider for each LED: the red one is on or off, the green and the blue
- * one have four levels. The LED shows the mix while the dialog is open.
+ * Mixes a colour that the LED can show, with one slider for each LED. The green and the blue one have four levels, the
+ * red one has more, or is only on or off with an older kernel. The LED shows the mix while the dialog is open.
  */
 public class ColorPreference extends DialogPreference {
 
@@ -31,7 +31,7 @@ public class ColorPreference extends DialogPreference {
     private static final int[] VALUES = {R.id.red_value, R.id.green_value, R.id.blue_value};
     private static final int[] ROWS = {R.id.red_row, R.id.green_row, R.id.blue_row};
     /** Steps of each LED above zero. */
-    private static final int[] STEPS = {1, 4, 4};
+    private static final int[] STEPS = {isRedDimmable() ? 20 : 1, 4, 4};
     private static final int[] PALETTE = {0xff0000, 0xff3f00, 0xff7f00, 0xffff00, 0x00ff00, 0x00ff7f, 0x00ffff, 0x007fff,
             0x0000ff, 0xff00ff, 0xff007f, 0xffffff};
 
@@ -49,6 +49,10 @@ public class ColorPreference extends DialogPreference {
         for (int i = 0; i < leds.length; i++) {
             mPresent[i] = KernelFile.exists("/sys/class/leds/" + leds[i]);
         }
+    }
+
+    static boolean isRedDimmable() {
+        return KernelFile.exists("/sys/class/leds/red/dim_levels");
     }
 
     int getColor() {
@@ -89,6 +93,7 @@ public class ColorPreference extends DialogPreference {
             });
         }
         addPalette(view.findViewById(R.id.palette));
+        view.findViewById(R.id.note).setVisibility(isRedDimmable() ? View.GONE : View.VISIBLE);
         select(mColor);
     }
 
