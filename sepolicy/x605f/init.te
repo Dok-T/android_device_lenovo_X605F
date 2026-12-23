@@ -8,7 +8,6 @@ allow init {
     sysfs_devices_system_cpu
     sysfs_kgsl
     sysfs_battery_supply
-    sysfs_io_sched_tuneable
     proc_x605f
     proc_dirty
     proc_dirty_ratio

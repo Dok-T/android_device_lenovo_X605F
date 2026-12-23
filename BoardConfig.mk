@@ -127,6 +127,7 @@ include device/qcom/sepolicy/sepolicy.mk
 # Full path on purpose: $(LOCAL_PATH) is expanded later, inside system/sepolicy, and never pointed here.
 # The older files directly in sepolicy/ were therefore never compiled, and do not compile as they are.
 BOARD_SEPOLICY_DIRS += device/lenovo/X605F/sepolicy/x605f
+BOARD_PLAT_PRIVATE_SEPOLICY_DIR += device/lenovo/X605F/sepolicy/private
 
 # Vendor
 TARGET_COPY_OUT_VENDOR := vendor
