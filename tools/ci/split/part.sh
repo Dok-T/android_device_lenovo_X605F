@@ -1,0 +1,171 @@
+#!/usr/bin/env bash
+# One part of an Android build that is longer than a GitHub job (6 hours).
+#
+#   part.sh packages | disk | restore | sources | build | save
+#
+# A part gives the out folder to the next one, with the dates of its files. The sources are fetched again at the same
+# commits, with an old date (fetch_sources.py), so ninja goes on where the last part stopped.
+# Everything is in SPLIT_ROOT, a compressed btrfs volume. The path is the same in every part: ninja compares commands.
+set -euo pipefail
+here=$(dirname "$(realpath "$0")")
+ROOT=${SPLIT_ROOT:-/mnt/split}
+LOG=${SPLIT_LOG:-$HOME/split-log}
+PIECES=8 # upload steps in .github/actions/split-part
+mkdir -p "$LOG"
+
+room() { df -h "$ROOT" / | sort -u; free -m; }
+
+# The runners of GitHub are thrown away after the job. Nothing is deleted on any other computer.
+hosted() { [ "${GITHUB_ACTIONS:-}" = true ] && [ "${RUNNER_ENVIRONMENT:-}" = github-hosted ]; }
+
+drop() {
+	hosted || { echo "not a GitHub runner, kept: $*"; return 0; }
+	printf '%s\n' "$@" | sudo xargs -P 8 -n 1 rm -rf --one-file-system
+}
+
+packages() {
+	sudo apt-get update -qq
+	sudo apt-get install -y -qq bc bison btrfs-progs build-essential curl flex fontconfig g++-multilib gcc-multilib git \
+		git-lfs gnupg gperf lib32readline-dev lib32z1-dev libelf-dev libssl-dev libxml2-utils lz4 lzop rsync unzip \
+		xsltproc zip zlib1g-dev zstd > /dev/null
+	# Some projects, such as the web view, keep their large files there
+	git lfs install --skip-repo
+}
+
+volume() {
+	sudo fallocate -l "$2M" "$1"
+	sudo losetup --show -f --direct-io=on "$1" 2>/dev/null || sudo losetup --show -f "$1"
+}
+
+avail() { df --output=avail -B1M "$1" | tail -1 | tr -d ' '; }
+
+disk() {
+	hosted || { echo "::error::this step only runs on a GitHub runner"; return 1; }
+	df -h
+	sudo systemctl stop docker containerd 2>/dev/null || true
+	drop /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/local/share/boost /usr/share/swift \
+		/usr/local/.ghcup /usr/local/share/powershell /usr/local/share/chromium /usr/local/lib/node_modules /opt/microsoft \
+		/opt/google /usr/lib/jvm /opt/az /usr/local/share/vcpkg /usr/share/miniconda /usr/local/aws-cli \
+		/usr/local/aws-sam-cli /usr/share/kotlinc /opt/pipx /usr/local/n /usr/share/sbt /usr/lib/google-cloud-sdk \
+		/usr/local/julia* /usr/share/gradle-* /usr/share/apache-maven-* /usr/lib/firefox \
+		/var/lib/docker /var/lib/containerd /home/runner/.rustup /home/runner/.cargo
+	sudo swapoff -a
+	drop /swapfile /mnt/swapfile
+	sudo fallocate -l 20G /swap.split
+	sudo chmod 600 /swap.split
+	sudo mkswap /swap.split > /dev/null
+	sudo swapon /swap.split
+	local devices=()
+	# Some runners have a second disk there
+	if mountpoint -q /mnt && [ "$(avail /mnt)" -gt 10240 ]; then
+		devices+=("$(volume /mnt/volume.split $(($(avail /mnt) - 1024)))")
+	fi
+	devices+=("$(volume /volume.split $(($(avail /) - 5120)))")
+	sudo mkfs.btrfs -q -f -m single -d single "${devices[@]}"
+	sudo mkdir -p "$ROOT"
+	sudo mount -o noatime,compress-force=zstd:1,commit=120 "${devices[0]}" "$ROOT"
+	sudo chown "$(id -u):$(id -g)" "$ROOT"
+	# nsjail, the sandbox of the Android build
+	sudo sysctl -q -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+	sudo sysctl -q -w vm.overcommit_memory=1
+	room
+}
+
+restore() {
+	ls -l "$ROOT/pack"
+	find "$ROOT/pack" -type f -name '*.state.*' | sort | xargs cat | zstd -dcq -T0 | tar -xpf - -C "$ROOT"
+	drop "$ROOT/pack"
+	room
+}
+
+sources() {
+	[ -s "$ROOT/date" ] || date +%s > "$ROOT/date"
+	python3 "$here/fetch_sources.py" "$SPLIT_BRANCH" "$ROOT/src" "$ROOT/lock.json"
+	cp "$ROOT/lock.json" "$LOG/"
+	room
+}
+
+progress() { grep -aoE '^\[ *[0-9]+% [0-9]+/[0-9]+' "$LOG/build.log" 2>/dev/null | tail -1 | tr -d '[' || true; }
+
+# One line a minute: free memory, used swap, free disk (MB), progress of the build
+watch_build() {
+	local i=0 line
+	while true; do
+		line="$(date +%H:%M) $(awk '/^MemAvailable/ {a=$2} /^SwapTotal/ {t=$2} /^SwapFree/ {f=$2} END {print int(a/1024), int((t-f)/1024)}' /proc/meminfo) $(avail "$ROOT") $(progress)"
+		echo "$line" >> "$LOG/stats.txt"
+		[ $((i % 10)) != 0 ] || echo "$line"
+		i=$((i + 1))
+		# Not on the output of the step, which would stay open after the build
+		sleep 60 > /dev/null 2>&1
+	done
+}
+
+run_build() {
+	cd "$ROOT/src" || return 1
+	if [ -n "${SPLIT_COMMAND:-}" ]; then
+		timeout -k 10m -s INT "$1" "$SPLIT_COMMAND" "-j$2" >> "$LOG/build.log" 2>&1
+		return
+	fi
+	export OUT_DIR=$ROOT/out LC_ALL=C BUILD_USERNAME=dokt BUILD_HOSTNAME=github
+	BUILD_DATETIME=$(cat "$ROOT/date")
+	export BUILD_DATETIME
+	# Smaller objects, and dex2oat only for the boot image and system_server
+	export CLANG_DEFAULT_DEBUG_LEVEL=debug_level_0 WITH_DEXPREOPT_BOOT_IMG_AND_SYSTEM_SERVER_ONLY=true
+	set +eu
+	source build/envsetup.sh > /dev/null
+	lunch "$SPLIT_LUNCH" >> "$LOG/build.log" 2>&1 || return 1
+	# shellcheck disable=SC2086
+	timeout -k 10m -s INT "$1" build/soong/soong_ui.bash --make-mode "-j$2" $SPLIT_GOALS >> "$LOG/build.log" 2>&1
+}
+
+build() {
+	local rc=0 left watcher jobs result
+	mkdir -p "$ROOT/out"
+	# Without memory left, the kernel must stop a compiler, not the runner
+	{ echo 800 > /proc/self/oom_score_adj; } 2>/dev/null || true
+	touch "$LOG/stats.txt"
+	watch_build &
+	watcher=$!
+	# Compilers that ran out of memory can pass with two at a time
+	for jobs in "$(nproc)" 2; do
+		left=$((SPLIT_START + ${SPLIT_MINUTES:-300} * 60 - $(date +%s)))
+		[ "$left" -gt 0 ] || { rc=124; break; }
+		rc=0
+		(run_build "$left" "$jobs") || rc=$?
+		case $rc in 0 | 124 | 137) break ;; esac
+		echo "build stopped with code $rc (-j$jobs) at $(progress)"
+	done
+	kill "$watcher" 2>/dev/null || true
+	case $rc in
+		0) result='done' ;;
+		124 | 137) result=next ;;
+		*) result=failed ;;
+	esac
+	echo "result=$result" >> "${GITHUB_OUTPUT:-/dev/stdout}"
+	{
+		echo "Part ${SPLIT_PART:-?}: $result, code $rc, $(progress), $((($(date +%s) - SPLIT_START) / 60)) min since the start of the job"
+		awk '{if (!n++ || $2 < m) m = $2; if ($3 > s) s = $3; if (!d || $4 < d) d = $4} END {if (n) print "Lowest free memory " m " MB, most swap " s + 0 " MB, lowest free disk " d " MB"}' "$LOG/stats.txt"
+	} | tee -a "$LOG/summary.txt" "${GITHUB_STEP_SUMMARY:-/dev/null}"
+	room
+	case $result in
+		'done') find "$ROOT/out" -maxdepth 4 -name '*.img' -exec ls -l {} + ;;
+		failed) grep -aE -A 30 '^FAILED:|error: |^ninja: |fatal error|Killed' "$LOG/build.log" | tail -80 || true ;;
+	esac
+}
+
+save() {
+	drop "$ROOT/src"
+	mkdir -p "$ROOT/pack"
+	# posix format: dates in nanoseconds, which ninja compares with its log
+	tar --format=posix -C "$ROOT" -cf - out lock.json date | zstd -q -T0 -3 | split -b "${SPLIT_PIECE:-5G}" -d -a 1 - "$ROOT/pack/part${SPLIT_PART:-0}.state."
+	ls -l "$ROOT/pack"
+	local n
+	n=$(find "$ROOT/pack" -type f | wc -l)
+	echo "pieces=$n" >> "${GITHUB_OUTPUT:-/dev/stdout}"
+	[ "$n" -le $PIECES ] || { echo "::error::$n pieces, the workflow uploads $PIECES"; return 1; }
+}
+
+case ${1:-} in
+	packages | disk | restore | sources | build | save) "$1" ;;
+	*) sed -n '2,8p' "$0" >&2; exit 2 ;;
+esac

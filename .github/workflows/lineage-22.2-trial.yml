@@ -1,0 +1,188 @@
+name: LineageOS 22.2 trial
+run-name: LineageOS 22.2 trial (Android 15, generic arm64), ${{ inputs.goals }}
+# Can GitHub's free runners compile Android 15? Up to 8 jobs of 6 hours, each one goes on where the last one stopped.
+# Nothing here can go on the TB-X605F: it is a generic system image, without Lenovo or Qualcomm files. No release, no
+# signing key, no image kept. The state between two parts is an artifact of 2 days.
+on:
+  workflow_dispatch:
+    inputs:
+      goals:
+        type: string
+        description: What to build
+        default: systemimage
+      minutes:
+        type: string
+        description: Minutes after the start of a job when its build stops
+        default: "300"
+      from:
+        type: string
+        description: Go on from the state of another run, <run id>/<part>. Empty, start from nothing
+        default: ""
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: lineage-22.2-trial
+  cancel-in-progress: false
+env:
+  BRANCH: lineage-22.2
+  LUNCH: lineage_gsi_arm64-bp1a-userdebug
+jobs:
+  part1:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    outputs:
+      result: ${{ steps.part.outputs.result }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: part
+        uses: ./.github/actions/split-part
+        with:
+          part: 1
+          from: ${{ inputs.from }}
+          minutes: ${{ inputs.minutes }}
+          branch: ${{ env.BRANCH }}
+          lunch: ${{ env.LUNCH }}
+          goals: ${{ inputs.goals }}
+  part2:
+    needs: part1
+    if: needs.part1.outputs.result == 'next'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    outputs:
+      result: ${{ steps.part.outputs.result }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: part
+        uses: ./.github/actions/split-part
+        with:
+          part: 2
+          from: ${{ github.run_id }}/1
+          minutes: ${{ inputs.minutes }}
+          branch: ${{ env.BRANCH }}
+          lunch: ${{ env.LUNCH }}
+          goals: ${{ inputs.goals }}
+  part3:
+    needs: part2
+    if: needs.part2.outputs.result == 'next'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    outputs:
+      result: ${{ steps.part.outputs.result }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: part
+        uses: ./.github/actions/split-part
+        with:
+          part: 3
+          from: ${{ github.run_id }}/2
+          minutes: ${{ inputs.minutes }}
+          branch: ${{ env.BRANCH }}
+          lunch: ${{ env.LUNCH }}
+          goals: ${{ inputs.goals }}
+  part4:
+    needs: part3
+    if: needs.part3.outputs.result == 'next'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    outputs:
+      result: ${{ steps.part.outputs.result }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: part
+        uses: ./.github/actions/split-part
+        with:
+          part: 4
+          from: ${{ github.run_id }}/3
+          minutes: ${{ inputs.minutes }}
+          branch: ${{ env.BRANCH }}
+          lunch: ${{ env.LUNCH }}
+          goals: ${{ inputs.goals }}
+  part5:
+    needs: part4
+    if: needs.part4.outputs.result == 'next'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    outputs:
+      result: ${{ steps.part.outputs.result }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: part
+        uses: ./.github/actions/split-part
+        with:
+          part: 5
+          from: ${{ github.run_id }}/4
+          minutes: ${{ inputs.minutes }}
+          branch: ${{ env.BRANCH }}
+          lunch: ${{ env.LUNCH }}
+          goals: ${{ inputs.goals }}
+  part6:
+    needs: part5
+    if: needs.part5.outputs.result == 'next'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    outputs:
+      result: ${{ steps.part.outputs.result }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: part
+        uses: ./.github/actions/split-part
+        with:
+          part: 6
+          from: ${{ github.run_id }}/5
+          minutes: ${{ inputs.minutes }}
+          branch: ${{ env.BRANCH }}
+          lunch: ${{ env.LUNCH }}
+          goals: ${{ inputs.goals }}
+  part7:
+    needs: part6
+    if: needs.part6.outputs.result == 'next'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    outputs:
+      result: ${{ steps.part.outputs.result }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: part
+        uses: ./.github/actions/split-part
+        with:
+          part: 7
+          from: ${{ github.run_id }}/6
+          minutes: ${{ inputs.minutes }}
+          branch: ${{ env.BRANCH }}
+          lunch: ${{ env.LUNCH }}
+          goals: ${{ inputs.goals }}
+  part8:
+    needs: part7
+    if: needs.part7.outputs.result == 'next'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    outputs:
+      result: ${{ steps.part.outputs.result }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: part
+        uses: ./.github/actions/split-part
+        with:
+          part: 8
+          from: ${{ github.run_id }}/7
+          minutes: ${{ inputs.minutes }}
+          branch: ${{ env.BRANCH }}
+          lunch: ${{ env.LUNCH }}
+          goals: ${{ inputs.goals }}

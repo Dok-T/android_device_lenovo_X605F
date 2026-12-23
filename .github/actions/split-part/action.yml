@@ -1,0 +1,150 @@
+name: Part of a split Android build
+description: Take the state of the last part, build until the time limit, give the state to the next part (tools/ci/split/part.sh)
+inputs:
+  part:
+    description: Number of this part
+    required: true
+  from:
+    description: State to go on with, <run id>/<part>. Empty, start from nothing
+    default: ""
+  minutes:
+    description: Minutes after the start of the job when the build stops
+    required: true
+  branch:
+    required: true
+    description: Branch of the LineageOS manifest
+  lunch:
+    required: true
+    description: Product, release and variant
+  goals:
+    required: true
+    description: What to build
+outputs:
+  result:
+    description: done, next (more to build) or failed
+    value: ${{ steps.build.outputs.result }}
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        FROM: ${{ inputs.from }}
+      run: |
+        { echo "SPLIT_START=$(date +%s)"; echo "SPLIT_ROOT=/mnt/split"; echo "SPLIT_LOG=$RUNNER_TEMP/split-log"; } >> "$GITHUB_ENV"
+        if [ -n "$FROM" ]; then
+          [[ $FROM =~ ^[0-9]+/[0-9]+$ ]] || { echo "::error::not <run id>/<part>: $FROM"; exit 1; }
+          { echo "SPLIT_FROM_RUN=${FROM%/*}"; echo "SPLIT_FROM_PART=${FROM#*/}"; } >> "$GITHUB_ENV"
+        fi
+    - name: Packages
+      shell: bash
+      run: tools/ci/split/part.sh packages
+    - name: Disk and swap
+      shell: bash
+      run: tools/ci/split/part.sh disk
+    - name: State of the last part
+      if: inputs.from != ''
+      uses: actions/download-artifact@v8
+      with:
+        pattern: part${{ env.SPLIT_FROM_PART }}.state.*
+        path: /mnt/split/pack
+        merge-multiple: true
+        skip-decompress: true
+        run-id: ${{ env.SPLIT_FROM_RUN }}
+        # Only the state of another run needs the API
+        github-token: ${{ env.SPLIT_FROM_RUN != github.run_id && github.token || '' }}
+    - name: Unpack the state
+      if: inputs.from != ''
+      shell: bash
+      run: tools/ci/split/part.sh restore
+    - name: Sources
+      shell: bash
+      env:
+        SPLIT_BRANCH: ${{ inputs.branch }}
+      run: tools/ci/split/part.sh sources
+    - name: Build
+      id: build
+      shell: bash
+      env:
+        SPLIT_PART: ${{ inputs.part }}
+        SPLIT_MINUTES: ${{ inputs.minutes }}
+        SPLIT_LUNCH: ${{ inputs.lunch }}
+        SPLIT_GOALS: ${{ inputs.goals }}
+      run: tools/ci/split/part.sh build
+    - name: Log
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: log-part${{ inputs.part }}
+        path: ${{ runner.temp }}/split-log
+        retention-days: 14
+    - name: Pack the state
+      id: save
+      if: steps.build.outputs.result == 'next' || steps.build.outputs.result == 'failed'
+      shell: bash
+      env:
+        SPLIT_PART: ${{ inputs.part }}
+      run: tools/ci/split/part.sh save
+    - if: steps.save.outputs.pieces > 0
+      uses: actions/upload-artifact@v7
+      with:
+        path: /mnt/split/pack/part${{ inputs.part }}.state.0
+        archive: false
+        if-no-files-found: error
+        retention-days: 2
+    - if: steps.save.outputs.pieces > 1
+      uses: actions/upload-artifact@v7
+      with:
+        path: /mnt/split/pack/part${{ inputs.part }}.state.1
+        archive: false
+        if-no-files-found: error
+        retention-days: 2
+    - if: steps.save.outputs.pieces > 2
+      uses: actions/upload-artifact@v7
+      with:
+        path: /mnt/split/pack/part${{ inputs.part }}.state.2
+        archive: false
+        if-no-files-found: error
+        retention-days: 2
+    - if: steps.save.outputs.pieces > 3
+      uses: actions/upload-artifact@v7
+      with:
+        path: /mnt/split/pack/part${{ inputs.part }}.state.3
+        archive: false
+        if-no-files-found: error
+        retention-days: 2
+    - if: steps.save.outputs.pieces > 4
+      uses: actions/upload-artifact@v7
+      with:
+        path: /mnt/split/pack/part${{ inputs.part }}.state.4
+        archive: false
+        if-no-files-found: error
+        retention-days: 2
+    - if: steps.save.outputs.pieces > 5
+      uses: actions/upload-artifact@v7
+      with:
+        path: /mnt/split/pack/part${{ inputs.part }}.state.5
+        archive: false
+        if-no-files-found: error
+        retention-days: 2
+    - if: steps.save.outputs.pieces > 6
+      uses: actions/upload-artifact@v7
+      with:
+        path: /mnt/split/pack/part${{ inputs.part }}.state.6
+        archive: false
+        if-no-files-found: error
+        retention-days: 2
+    - if: steps.save.outputs.pieces > 7
+      uses: actions/upload-artifact@v7
+      with:
+        path: /mnt/split/pack/part${{ inputs.part }}.state.7
+        archive: false
+        if-no-files-found: error
+        retention-days: 2
+    - name: Stop on a build error
+      if: steps.build.outputs.result == 'failed'
+      shell: bash
+      run: |
+        echo "::error::build error, see the Build step. The state is kept 2 days: start again from $GITHUB_RUN_ID/$PART"
+        exit 1
+      env:
+        PART: ${{ inputs.part }}
