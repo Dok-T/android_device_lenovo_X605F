@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Framework values of the 4G TB-X605L. Static overlay: Android ignores it when the SKU of init_x605f.cpp is not "lte". -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.lineageos.x605l.overlay.framework">
+    <application android:hasCode="false" />
+    <overlay
+        android:targetPackage="android"
+        android:isStatic="true"
+        android:priority="10"
+        android:requiredSystemPropertyName="ro.boot.product.hardware.sku"
+        android:requiredSystemPropertyValue="lte" />
+</manifest>

@@ -24,6 +24,8 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base.mk)
 
 # Inherit some common LineageOS stuff.
 $(call inherit-product, vendor/lineage/config/common_full_tablet_wifionly.mk)
+# The same ROM runs on the 4G TB-X605L: APN list, SIM toolkit and cell broadcasts
+$(call inherit-product, vendor/lineage/config/data_only.mk)
 
 # Inherit device configuration
 $(call inherit-product, device/lenovo/X605F/device.mk)
@@ -35,7 +37,7 @@ PRODUCT_BRAND := Lenovo
 PRODUCT_MODEL := Lenovo TB-X605F
 PRODUCT_MANUFACTURER := LENOVO
 
-TARGET_OTA_ASSERT_DEVICE := X605,X605F,TB-X605F,.X605F
+TARGET_OTA_ASSERT_DEVICE := X605,X605F,TB-X605F,.X605F,X605L,TB-X605L,.X605L
 
 PRODUCT_GMS_CLIENTID_BASE := android-lenovo
 

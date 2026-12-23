@@ -1,0 +1,8 @@
+# With the 4.19 kernel, the QMI sockets to the modem are of the class qipcrtr_socket. The Qualcomm policy only gives
+# these domains the class of the 3.18 kernel, "socket". Seen on the tablet: avc: denied { create } comm="CAM_startstats"
+# scontext=u:r:mm-qcamerad:s0 tclass=qipcrtr_socket. The others are the data services of the 4G TB-X605L.
+allow {
+    dpmd
+    mm-qcamerad
+    qti
+} self:qipcrtr_socket create_socket_perms_no_ioctl;

@@ -38,6 +38,7 @@ public class BootReceiver extends BroadcastReceiver {
         final String action = String.valueOf(intent.getAction());
         switch (action) {
             case Intent.ACTION_LOCKED_BOOT_COMPLETED:
+                PhoneApps.disableWithoutTelephony(context);
                 Tweak.checkChargeCurrent(context);
                 if (isPaused()) {
                     notifyPaused(context);

@@ -8,6 +8,12 @@ The 4.19 kernel of the [kernel repository](https://github.com/Dok-T/android_kern
 
 WPA3: LineageOS 17.1 builds wpa_supplicant with `CONFIG_SAE`, the manifest declares supplicant 1.2, which Android 10 needs to ask for WPA3, and the 4.19 Wi-Fi driver advertises SAE. The support of the Wi-Fi firmware is not proven. 5 GHz is enabled. Nothing of this branch has run on the tablet.
 
+### Models
+
+One ROM for the Wi-Fi TB-X605F and the 4G TB-X605L. At boot, `init/init_x605f.cpp` reads `ro.boot.baseband`, which LK sets from the chip: `apq` for the SDA450 of the TB-X605F, `msm` for the SDM450 of the TB-X605L. On the TB-X605L it sets `ro.boot.product.hardware.sku` to `lte`, and Android then reads the files that [`x605l/`](x605l) installs: radio interfaces, telephony feature and SMS. On the TB-X605F it sets `ro.radio.noril`, and the tablet settings app disables the SMS, SIM toolkit and cell broadcast apps. The kernel image needs the device trees of both models, which `tools/ci/check_boot_dtb.py` checks.
+
+The TB-X605L has never been tested. Owners report mobile data and SMS, but no voice calls, with [Ubuntu Touch](https://devices.ubuntu-touch.io/device/x605). Never write `modem`, `modemst1`, `modemst2`, `fsg` or `persist` on this model: they hold the IMEI and the radio calibration.
+
 ### Build
 
 Actions → LineageOS 17.1 build → Run workflow, or push a commit containing `[build]`. Other pushes run the preflight only. The workflow adapts the [LibreHU Android 9 build](https://github.com/LibreHU/android_device_alps_ac8257_demo/blob/46130f29578b784d72475d99d450618fd27f3743/.github/workflows/lineage-build.yml) for X605F. It uses an enforcing kernel command line, ccache and Git LFS. Build outputs are boot.img, system.img.zst, a manifest and checksums, retained for 14 days. These images use the public test keys. No LibreHU keys are used.
