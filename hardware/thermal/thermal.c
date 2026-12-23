@@ -8,7 +8,7 @@
  * other names, and all its values are in millidegrees.
  */
 
-#define LOG_TAG "thermal.msm8953"
+#define LOG_TAG "thermal.qcom"
 
 #include <dirent.h>
 #include <errno.h>

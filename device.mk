@@ -213,7 +213,7 @@ PRODUCT_PACKAGES += \
 
 # Thermal: the service comes from the vendor files, the library knows the zones of both kernels
 PRODUCT_PACKAGES += \
-    thermal.msm8953
+    thermal.qcom
 
 # Permissions
 PRODUCT_COPY_FILES += \

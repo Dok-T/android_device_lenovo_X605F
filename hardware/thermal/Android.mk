@@ -1,11 +1,12 @@
 #
-# Thermal HAL for the zone names of the 3.18 and 4.19 kernels
+# Thermal HAL for the zone names of the 3.18 and 4.19 kernels. The name follows ro.hardware, which Android
+# tries before thermal.msm8953, the module of hardware/qcom-caf/thermal.
 #
 LOCAL_PATH := $(call my-dir)
 
 include $(CLEAR_VARS)
 
-LOCAL_MODULE := thermal.msm8953
+LOCAL_MODULE := thermal.qcom
 LOCAL_MODULE_RELATIVE_PATH := hw
 LOCAL_MODULE_TAGS := optional
 LOCAL_VENDOR_MODULE := true
