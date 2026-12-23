@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Every privileged permission that the application asks for. If one is missing, Android does not start. -->
+<permissions>
+    <privapp-permissions package="com.llsl.viper4android">
+        <permission name="android.permission.MODIFY_AUDIO_ROUTING"/>
+    </privapp-permissions>
+</permissions>

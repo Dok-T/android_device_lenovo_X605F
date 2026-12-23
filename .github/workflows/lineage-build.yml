@@ -33,6 +33,7 @@ jobs:
           bash -n tools/restore-prebuilts.sh
           bash -n tools/fetch-kernel-4.19.sh
           bash -n tools/apply-patches.sh
+          bash -n tools/fetch-viper.sh
           sh -n ksu-next/install.sh
           bash tools/restore-prebuilts.sh
           test -s configs/wifi/WCNSS_qcom_wlan_nv.bin
@@ -48,6 +49,20 @@ jobs:
           "$tools/aapt2" dump badging ksu-next/KernelSU_Next.apk > badging.txt
           grep '^package:' badging.txt
           grep -q "^package: name='$(sed -n 's/^package=//p' ksu-next/install.sh)' .* versionName='$(sed -n 's/^version=//p' ksu-next/install.sh)'" badging.txt
+      # A privileged permission that is not listed stops the start of Android, a wrong signature removes the application
+      - name: Verify ViPER4Android
+        run: |
+          bash tools/fetch-viper.sh
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 | sort -V | tail -1)
+          "$tools/apksigner" verify --min-sdk-version 28 --print-certs viper/ViPER4Android.apk | tee certs.txt
+          grep -q 'SHA-256 digest: 0edfb18ea10326bded7d15d84b919b0c75a610554b394aa955f345dfdc14c35f$' certs.txt
+          "$tools/aapt2" dump badging viper/ViPER4Android.apk > badging.txt
+          grep '^package:' badging.txt
+          grep -q "^package: name='com.llsl.viper4android' .* versionName='2.1.2'" badging.txt
+          "$tools/aapt2" dump permissions viper/ViPER4Android.apk > permissions.txt
+          curl -fsSL --retry 4 --retry-all-errors -o framework.xml \
+            https://raw.githubusercontent.com/LineageOS/android_frameworks_base/lineage-17.1/core/res/AndroidManifest.xml
+          python3 tools/ci/check_viper.py permissions.txt framework.xml
   build:
     needs: verify
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build]')
@@ -72,6 +87,7 @@ jobs:
         with:
           persist-credentials: false
       - run: bash tools/restore-prebuilts.sh
+      - run: bash tools/fetch-viper.sh
       - name: Kernel 4.19 of the kernel repository
         run: |
           if [ "$KERNEL_4_19" = true ]; then bash tools/fetch-kernel-4.19.sh; bash tools/fetch-ksu-next.sh; fi
@@ -236,6 +252,7 @@ jobs:
             set -- "$OUT_DIR"/target/product/X605F/obj/PACKAGING/target_files_intermediates/*-target_files-*.zip
             test "$#" -eq 1 && test -s "$1"
             python3 "$GITHUB_WORKSPACE/tools/ci/check_vendor.py" "$1"
+            python3 "$GITHUB_WORKSPACE/tools/ci/check_viper.py" "$1"
             # Signing filled the disk (run 51161127865). The build is finished: only the target-files zip and the
             # host tools are needed from here.
             df -h / "$OUT_DIR"
