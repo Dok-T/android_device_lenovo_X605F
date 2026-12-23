@@ -1822,9 +1822,7 @@ vendor/etc/qdcm_calib_data_boe_ft8201_1080p_video.xml
 vendor/etc/qdcm_calib_data_inx_ft8201_1080p_video.xml
 
 # Dolby
-vendor/bin/hw/vendor.dolby.hardware.dms@1.0-service
 vendor/etc/dolby/dax-default.xml
-vendor/etc/init/vendor.dolby.hardware.dms@1.0-service.rc
 vendor/etc/media_codecs_dolby_audio.xml
 vendor/lib/libstagefrightdolby.so
 vendor/lib/vendor.dolby.hardware.dms@1.0.so
@@ -1870,8 +1868,6 @@ vendor/lib64/hw/vendor.qti.hardware.factory@1.0-impl.so
 vendor/lib64/vendor.qti.hardware.factory@1.0.so
 
 # Fido
-vendor/bin/vendor.fido.fidoca@1.0-service
-vendor/etc/init/vendor.fido.fidoca@1.0-service.rc
 vendor/firmware_mnt/image/fidotap.b00
 vendor/firmware_mnt/image/fidotap.b01
 vendor/firmware_mnt/image/fidotap.b02
@@ -2093,9 +2089,7 @@ vendor/lib64/libsdm-diag.so
 vendor/lib64/libtinyxml2_1.so
 
 # IFAA
-vendor/bin/hw/vendor.qti.hardware.ifaa@1.0-service
 vendor/bin/ifaa_test
-vendor/etc/init/vendor.qti.hardware.ifaa@1.0-service.rc
 vendor/firmware_mnt/image/ifaata.b00
 vendor/firmware_mnt/image/ifaata.b01
 vendor/firmware_mnt/image/ifaata.b02
@@ -2808,7 +2802,6 @@ vendor/bin/ftmdaemon
 vendor/bin/hal_proxy_daemon
 vendor/bin/hbtp_daemon
 vendor/bin/hw/rild
-vendor/bin/hw/vendor.lenovo.hardware.naruto@1.0-service
 vendor/bin/KmInstallKeybox
 vendor/bin/lowi_test
 vendor/bin/mlid
@@ -2940,7 +2933,6 @@ vendor/etc/ftm_test_config_mtp
 vendor/etc/ftm_test_config_wcd9335
 vendor/etc/gpfspath_oem_config.xml
 vendor/etc/init/manifest_sku.rc
-vendor/etc/init/vendor.lenovo.hardware.naruto@1.0-service.rc
 vendor/firmware_mnt/image/adsp.b00
 vendor/firmware_mnt/image/adsp.b01
 vendor/firmware_mnt/image/adsp.b02
