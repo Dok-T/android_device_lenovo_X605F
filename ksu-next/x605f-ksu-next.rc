@@ -1,0 +1,10 @@
+# As the shell user, like "adb install"
+service x605f_ksu_next /system/bin/sh /system/etc/ksu-next/install.sh
+    user shell
+    group shell
+    seclabel u:r:shell:s0
+    disabled
+    oneshot
+
+on property:sys.boot_completed=1
+    start x605f_ksu_next

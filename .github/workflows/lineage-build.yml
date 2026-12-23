@@ -32,10 +32,21 @@ jobs:
         run: |
           bash -n tools/restore-prebuilts.sh
           bash -n tools/fetch-kernel-4.19.sh
+          sh -n ksu-next/install.sh
           bash tools/restore-prebuilts.sh
           test -s configs/wifi/WCNSS_qcom_wlan_nv.bin
           grep -q 'PRODUCT_DEVICE := X605F' lineage_X605F.mk
           python3 tools/test_ota_feed.py
+      # The certificate that the 4.19 kernel expects (KSU_NEXT_MANAGER_HASH in drivers/kernelsu/Kbuild)
+      - name: Verify the KernelSU Next manager
+        run: |
+          bash tools/fetch-ksu-next.sh
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 | sort -V | tail -1)
+          "$tools/apksigner" verify --print-certs ksu-next/KernelSU_Next.apk | tee certs.txt
+          grep -q 'SHA-256 digest: 79e590113c4c4c0c222978e413a5faa801666957b1212a328e46c00c69821bf7$' certs.txt
+          "$tools/aapt2" dump badging ksu-next/KernelSU_Next.apk > badging.txt
+          grep '^package:' badging.txt
+          grep -q "^package: name='$(sed -n 's/^package=//p' ksu-next/install.sh)' .* versionName='$(sed -n 's/^version=//p' ksu-next/install.sh)'" badging.txt
   build:
     needs: verify
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build]')
@@ -62,7 +73,7 @@ jobs:
       - run: bash tools/restore-prebuilts.sh
       - name: Kernel 4.19 of the kernel repository
         run: |
-          if [ "$KERNEL_4_19" = true ]; then bash tools/fetch-kernel-4.19.sh; fi
+          if [ "$KERNEL_4_19" = true ]; then bash tools/fetch-kernel-4.19.sh; bash tools/fetch-ksu-next.sh; fi
           sed -i "s/^X605F_KERNEL_4_19 ?= true$/X605F_KERNEL_4_19 := $KERNEL_4_19/" BoardConfig.mk
           grep -qx "X605F_KERNEL_4_19 := $KERNEL_4_19" BoardConfig.mk
       # Before the hours of build, not after
