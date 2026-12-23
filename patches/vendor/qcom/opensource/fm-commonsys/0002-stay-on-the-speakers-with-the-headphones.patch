@@ -1,0 +1,84 @@
+FM radio: stay on the speakers with the headphones plugged in
+
+The headphones are the antenna, so Android sends every other sound to them.
+The audio driver plays all the sounds of the codec on one output: the next
+one, for example the touch sound of the speaker button itself, took the radio
+back to the headphones. Send the media sounds to the speakers too while the
+radio plays there, and use the volume of the new output.
+
+diff --git a/fmapp2/src/com/caf/fmradio/FMRadioService.java b/fmapp2/src/com/caf/fmradio/FMRadioService.java
+index 40546cd..a6c2437 100644
+--- a/fmapp2/src/com/caf/fmradio/FMRadioService.java
++++ b/fmapp2/src/com/caf/fmradio/FMRadioService.java
+@@ -153,6 +153,8 @@ public class FMRadioService extends Service
+    private boolean mFmRecordingOn = false;
+    private static boolean mRtPlusSupport = false;
+    private boolean mSpeakerPhoneOn = false;
++   // Forced output of the media sounds before the radio moved them to the speakers
++   private int mForcedMediaUse = AudioSystem.FORCE_NONE;
+    private int mCallStatus = 0;
+    private BroadcastReceiver mScreenOnOffReceiver = null;
+    final Handler mHandler = new Handler();
+@@ -1339,6 +1341,7 @@ public class FMRadioService extends Service
+        } else {
+            mAudioDevice = AudioDeviceInfo.TYPE_WIRED_HEADPHONES;
+        }
++       forceMediaToSpeaker(mSpeakerPhoneOn);
+        if (mUseAudioSession)
+           startApplicationLoopBack(mAudioDevice);
+        else
+@@ -1357,6 +1360,7 @@ public class FMRadioService extends Service
+           configureAudioDataPath(false);
+        else
+           configureFMDeviceLoopback(false);
++       forceMediaToSpeaker(false);
+        mPlaybackInProgress = false;
+        try {
+            if ((mServiceInUse) && (mCallbacks != null))
+@@ -1373,6 +1377,7 @@ public class FMRadioService extends Service
+           configureAudioDataPath(false);
+        else
+           configureFMDeviceLoopback(false);
++       forceMediaToSpeaker(false);
+    }
+ 
+    private boolean getRecordServiceStatus() {
+@@ -2914,6 +2919,21 @@ public class FMRadioService extends Service
+       return mSpeakerPhoneOn;
+    }
+ 
++   /**
++    * The audio driver plays every sound of the codec on one output. With the headphones
++    * plugged in, a touch sound takes the radio back from the speakers: send the media
++    * sounds to the speakers too, as long as the radio plays there.
++    */
++   private void forceMediaToSpeaker(boolean speaker) {
++       int use = AudioSystem.getForceUse(AudioSystem.FOR_MEDIA);
++       if (speaker == (use == AudioSystem.FORCE_SPEAKER))
++           return;
++       if (speaker)
++           mForcedMediaUse = use;
++       AudioSystem.setForceUse(AudioSystem.FOR_MEDIA,
++                               speaker ? AudioSystem.FORCE_SPEAKER : mForcedMediaUse);
++   }
++
+    public void enableSpeaker(boolean speakerOn) {
+        Log.d(LOGTAG, "speakerOn: " + speakerOn);
+        int mAudioDeviceType;
+@@ -2922,6 +2942,7 @@ public class FMRadioService extends Service
+            return;
+ 
+        mSpeakerPhoneOn = speakerOn;
++       forceMediaToSpeaker(speakerOn && mPlaybackInProgress);
+        if (mReceiver.isCherokeeChip() && (mPref.getBoolean("SLIMBUS_SEQ", true))) {
+            enableSlimbus(DISABLE_SLIMBUS_DATA_PORT);
+        }
+@@ -2941,6 +2962,8 @@ public class FMRadioService extends Service
+           String keyValPairs = new String("fm_routing="+mAudioDeviceType);
+           Log.d(LOGTAG, "keyValPairs = "+keyValPairs);
+           audioManager.setParameters(keyValPairs);
++          // The speakers and the headphones have their own volume
++          setCurrentFMVolume();
+        }
+        if (mReceiver.isCherokeeChip() && (mPref.getBoolean("SLIMBUS_SEQ", true))) {
+           enableSlimbus(ENABLE_SLIMBUS_DATA_PORT);
