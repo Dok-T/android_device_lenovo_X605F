@@ -63,6 +63,19 @@ void property_override_dual(const char system_prop[], const char vendor_prop[], 
 	property_override(vendor_prop,value);
 }
 
+// One ROM for the Wi-Fi TB-X605F and the 4G TB-X605L. LK writes androidboot.baseband from the chip: "msm" for the
+// SDM450 of the TB-X605L, "apq" for the SDA450 of the TB-X605F, which has no mobile network.
+static void set_variant()
+{
+    if (GetProperty(PROP_BOOT_BASEBAND, "") == "msm") {
+        // The package manager and hwservicemanager then read the files that x605l/ installs for this SKU
+        property_override("ro.boot.product.hardware.sku", "lte");
+    } else {
+        // Before ConnectivityService starts: init.class_main.sh also says it, but later
+        property_override("ro.radio.noril", "yes");
+    }
+}
+
 static void set_fingerprint()
 {
     const char* fingerprint = "Lenovo/LenovoTB-X605F/X605F:9/PKQ1.190319.001/S210126_191029_ROW:user/release-keys";
@@ -80,7 +93,12 @@ static void set_fingerprint()
         property_override_dual("ro.product.name","ro.vendor.product.name","LenovoTB-X605F");
 
     } else if (baseband == "msm") {
-        // PLACEHOLDER - X605L
+        // No Lenovo fingerprint of the TB-X605L is known: the one of the TB-X605F, from the build, stays
+        property_override("ro.build.product","X605L");
+        property_override("ro.product.device","X605L");
+        property_override("ro.product.model","Lenovo TB-X605L");
+        property_override("ro.product.ota.model","Lenovo TB-X605L_ROW");
+        property_override_dual("ro.product.name","ro.vendor.product.name","LenovoTB-X605L");
     }
 }
 
@@ -217,6 +235,8 @@ static void set_psn_and_gsn()
 
 void vendor_load_properties(void)
 {
+    set_variant();
+
     setprop_from_persist("/mnt/vendor/persist/nv/bt",   "ro.vendor.bt.boot.macaddr");
     setprop_from_persist("/mnt/vendor/persist/nv/wifi", "ro.vendor.wcnss.nv");
     setprop_from_persist("/mnt/vendor/persist/nv/psn",  "gsm.pcbaserialno");

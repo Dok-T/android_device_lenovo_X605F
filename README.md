@@ -2,6 +2,12 @@
 
 Experimental Wi-Fi tablet target. No boot, hardware or OTA validation yet. Do not flash a Xiaomi kernel or a TB-X605FC image. The source tree follows [Yahoo-Mike's LineageOS 16.0 work](https://github.com/Yahoo-Mike/android_device_lenovo_X605F/tree/9e23ad352689905fffd448006658bbdf7d745527) with its original copyright and licensing. The inherited fingerprint is different from the September 2019 test unit.
 
+### Models
+
+One ROM for the Wi-Fi TB-X605F and the 4G TB-X605L. At boot, `init/init_x605f.cpp` reads `ro.boot.baseband`, which LK sets from the chip: `apq` for the SDA450 of the TB-X605F, `msm` for the SDM450 of the TB-X605L. On the TB-X605L it sets `ro.boot.product.hardware.sku` to `lte`, and Android then reads the files that [`x605l/`](x605l) installs: radio interfaces, telephony feature and SMS. On the TB-X605F it sets `ro.radio.noril`, and the tablet settings app disables the SMS, SIM toolkit and cell broadcast apps. The kernel image needs the device trees of both models, which `tools/ci/check_boot_dtb.py` checks.
+
+The TB-X605L has never been tested. Owners report mobile data and SMS, but no voice calls, with [Ubuntu Touch](https://devices.ubuntu-touch.io/device/x605). Never write `modem`, `modemst1`, `modemst2`, `fsg` or `persist` on this model: they hold the IMEI and the radio calibration.
+
 ### Build
 
 Actions → LineageOS 16.0 build → Run workflow, or push a commit containing `[build]`. Other pushes run the preflight only. The workflow adapts the [LibreHU Android 9 build](https://github.com/LibreHU/android_device_alps_ac8257_demo/blob/46130f29578b784d72475d99d450618fd27f3743/.github/workflows/lineage-build.yml) for X605F. It uses an enforcing kernel command line, ccache and Git LFS. Build outputs are boot.img, system.img.zst, a manifest and checksums, retained for 14 days. These images use the public test keys. No LibreHU keys are used.

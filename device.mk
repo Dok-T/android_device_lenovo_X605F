@@ -37,6 +37,9 @@ PRODUCT_CHARACTERISTICS := tablet
 PRODUCT_PACKAGES += \
     fs_config_files
 
+# 4G model (TB-X605L)
+$(call inherit-product, $(LOCAL_PATH)/x605l/x605l.mk)
+
 # Audio
 PRODUCT_PACKAGES += \
     audio.a2dp.default \

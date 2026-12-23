@@ -17,6 +17,8 @@ done
 grep -qx 'branch=4.19' "$tmp/release.txt" || { echo "latest-4.19: not the 4.19 branch" >&2; exit 1; }
 if [ -n "${1:-}" ]; then grep -qx "commit=$1" "$tmp/release.txt" || { echo "latest-4.19 is not $1" >&2; exit 1; }; fi
 for o in KSU PRONTO_WLAN USB_CONFIGFS NETFILTER_XT_MATCH_QTAGUID; do grep -qx "CONFIG_$o=y" "$tmp/kernel.config"; done
+# Both models, the TB-X605F (Wi-Fi) and the TB-X605L (4G): said here, not after the hours of build
+python3 tools/ci/check_boot_dtb.py "$tmp/Image.gz-dtb"
 mkdir -p "$out"
 install -m 644 "$tmp/Image.gz-dtb" "$tmp/release.txt" "$out/"
 cat "$out/release.txt"
