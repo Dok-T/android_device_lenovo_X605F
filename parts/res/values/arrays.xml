@@ -1,29 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Read by hardware/light -->
     <string-array name="led_mode_entries">
         <item>@string/led_mode_system</item>
         <item>@string/led_mode_off</item>
         <item>@string/led_mode_on</item>
+        <item>@string/led_mode_blink</item>
+        <item>@string/led_mode_alternate</item>
+        <item>@string/led_mode_breathe</item>
+        <item>@string/led_mode_rainbow</item>
     </string-array>
     <string-array name="led_mode_values" translatable="false">
         <item>system</item>
         <item>off</item>
         <item>on</item>
+        <item>blink</item>
+        <item>alternate</item>
+        <item>breathe</item>
+        <item>rainbow</item>
     </string-array>
 
-    <string-array name="led_brightness_entries" translatable="false">
-        <item>10\u00a0%</item>
-        <item>25\u00a0%</item>
-        <item>50\u00a0%</item>
-        <item>75\u00a0%</item>
+    <!-- Duration of an effect in milliseconds -->
+    <string-array name="led_period_entries">
+        <item>@string/speed_slow</item>
+        <item>@string/standard</item>
+        <item>@string/speed_fast</item>
+    </string-array>
+    <string-array name="led_period_values" translatable="false">
+        <item>4000</item>
+        <item>2000</item>
+        <item>800</item>
+    </string-array>
+
+    <!-- Voltage of the motor in mV. Lenovo uses 2800: do not go higher. -->
+    <string-array name="vibration_entries" translatable="false">
+        <item>70\u00a0%</item>
+        <item>80\u00a0%</item>
+        <item>90\u00a0%</item>
         <item>100\u00a0%</item>
     </string-array>
-    <string-array name="led_brightness_values" translatable="false">
-        <item>26</item>
-        <item>64</item>
-        <item>128</item>
-        <item>191</item>
-        <item>255</item>
+    <string-array name="vibration_values" translatable="false">
+        <item>1960</item>
+        <item>2240</item>
+        <item>2520</item>
+        <item>2800</item>
     </string-array>
 
     <!-- kcal: red, green and blue, 256 is neutral -->

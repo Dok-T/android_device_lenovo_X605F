@@ -11,8 +11,6 @@
     <string name="red">Rood</string>
     <string name="green">Groen</string>
     <string name="blue">Blauw</string>
-    <string name="led_color_all">Alle</string>
-    <string name="led_brightness">Helderheid</string>
     <string name="display_category">Scherm</string>
     <string name="tone">Kleurtoon</string>
     <string name="tone_warm">Warm</string>
@@ -34,4 +32,23 @@
     <string name="cpu_max_saver">Maximale batterijbesparing</string>
     <string name="touch_boost">Aanraakversnelling</string>
     <string name="touch_boost_summary">Verhoogt de processorsnelheid even bij elke aanraking</string>
+    <string name="led_mode_blink">Knipperen</string>
+    <string name="led_mode_alternate">Twee kleuren om en om</string>
+    <string name="led_mode_breathe">Ademen</string>
+    <string name="led_mode_rainbow">Regenboog</string>
+    <string name="led_color2">Tweede kleur</string>
+    <string name="speed">Snelheid</string>
+    <string name="speed_slow">Langzaam</string>
+    <string name="speed_fast">Snel</string>
+    <string name="vibration">Trilsterkte</string>
+    <string name="battery_category">Batterij</string>
+    <string name="battery_cycles">Laadcycli</string>
+    <string name="battery_capacity">Capaciteit</string>
+    <string name="battery_voltage">Spanning</string>
+    <string name="battery_current">Stroom</string>
+    <string name="battery_temperature">Temperatuur</string>
+    <string name="gpu">Grafische snelheid</string>
+    <string name="io_scheduler">Opslagplanner</string>
+    <string name="tcp">Netwerkcongestiebeheer</string>
+    <string name="apps_category">Apps</string>
 </resources>

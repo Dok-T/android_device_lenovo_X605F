@@ -11,8 +11,6 @@
     <string name="red">Red</string>
     <string name="green">Green</string>
     <string name="blue">Blue</string>
-    <string name="led_color_all">All</string>
-    <string name="led_brightness">Brightness</string>
     <string name="display_category">Display</string>
     <string name="tone">Colour tone</string>
     <string name="tone_warm">Warm</string>
@@ -34,4 +32,25 @@
     <string name="cpu_max_saver">Maximum battery saver</string>
     <string name="touch_boost">Touch boost</string>
     <string name="touch_boost_summary">Raises the processor speed for a moment at each touch</string>
+    <string name="led_mode_blink">Blinking</string>
+    <string name="led_mode_alternate">Two colours in turn</string>
+    <string name="led_mode_breathe">Breathing</string>
+    <string name="led_mode_rainbow">Rainbow</string>
+    <string name="led_color2">Second colour</string>
+    <string name="speed">Speed</string>
+    <string name="speed_slow">Slow</string>
+    <string name="speed_fast">Fast</string>
+    <string name="vibration">Vibration strength</string>
+    <string name="battery_category">Battery</string>
+    <string name="battery_cycles">Charge cycles</string>
+    <string name="battery_capacity">Capacity</string>
+    <string name="battery_voltage">Voltage</string>
+    <string name="battery_current">Current</string>
+    <string name="battery_temperature">Temperature</string>
+    <string name="gpu">Graphics speed</string>
+    <string name="io_scheduler">Storage scheduler</string>
+    <string name="tcp">Network congestion control</string>
+    <string name="apps_category">Apps</string>
+    <string name="viper" translatable="false">ViPER4Android FX</string>
+    <string name="kernelsu" translatable="false">KernelSU Next</string>
 </resources>

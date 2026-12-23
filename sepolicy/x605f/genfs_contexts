@@ -14,3 +14,10 @@ genfscon sysfs /devices/platform/soc/200f000.qcom,spmi/spmi-0/spmi0-00/200f000.q
 genfscon sysfs /devices/platform/kcal_ctrl.0                                     u:object_r:sysfs_x605f:s0
 genfscon sysfs /devices/soc/78b7000.i2c/i2c-3/3-0038/fts_gesture_mode            u:object_r:sysfs_x605f:s0
 genfscon sysfs /devices/platform/soc/78b7000.i2c/i2c-3/3-0038/fts_gesture_mode   u:object_r:sysfs_x605f:s0
+
+# Blue LED
+genfscon sysfs /devices/platform/soc/200f000.qcom,spmi/spmi-0/spmi0-00/200f000.qcom,spmi:qcom,pm8953@0:qcom,leds@a100/leds u:object_r:sysfs_leds:s0
+
+# Scheduler of the internal storage
+genfscon sysfs /devices/soc/7824900.sdhci/mmc_host/mmc0/mmc0:0001/block/mmcblk0/queue/scheduler u:object_r:sysfs_io_sched_tuneable:s0
+genfscon sysfs /devices/platform/soc/7824900.sdhci/mmc_host/mmc0/mmc0:0001/block/mmcblk0/queue/scheduler u:object_r:sysfs_io_sched_tuneable:s0

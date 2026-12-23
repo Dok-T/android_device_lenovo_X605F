@@ -11,8 +11,6 @@
     <string name="red">紅色</string>
     <string name="green">綠色</string>
     <string name="blue">藍色</string>
-    <string name="led_color_all">全部</string>
-    <string name="led_brightness">亮度</string>
     <string name="display_category">螢幕</string>
     <string name="tone">色調</string>
     <string name="tone_warm">暖色</string>
@@ -34,4 +32,23 @@
     <string name="cpu_max_saver">超級省電</string>
     <string name="touch_boost">觸控加速</string>
     <string name="touch_boost_summary">每次觸碰時短暫提高處理器速度</string>
+    <string name="led_mode_blink">閃爍</string>
+    <string name="led_mode_alternate">兩種顏色交替</string>
+    <string name="led_mode_breathe">呼吸</string>
+    <string name="led_mode_rainbow">彩虹</string>
+    <string name="led_color2">第二種顏色</string>
+    <string name="speed">速度</string>
+    <string name="speed_slow">慢</string>
+    <string name="speed_fast">快</string>
+    <string name="vibration">震動強度</string>
+    <string name="battery_category">電池</string>
+    <string name="battery_cycles">充電次數</string>
+    <string name="battery_capacity">容量</string>
+    <string name="battery_voltage">電壓</string>
+    <string name="battery_current">電流</string>
+    <string name="battery_temperature">溫度</string>
+    <string name="gpu">圖形處理器速度</string>
+    <string name="io_scheduler">儲存空間排程器</string>
+    <string name="tcp">網路壅塞控制</string>
+    <string name="apps_category">應用程式</string>
 </resources>

@@ -16,10 +16,11 @@ FILES = (
     "firmware/wlan/prima/WCNSS_qcom_wlan_nv.bin",
     "lib/modules/pronto/pronto_wlan.ko",
     "bin/hw/android.hardware.bluetooth@1.0-service-qti",
-    "bin/hw/android.hardware.light@2.0-service",
+    "bin/hw/android.hardware.light@2.0-service.x605f",
+    "bin/hw/vendor.lineage.touch@1.0-service.x605f",
     "rfs/msm/adsp/readonly/firmware",
 )
-LIBRARIES = ("hw/audio.primary.msm8953.so", "hw/lights.msm8953.so", "hw/thermal.qcom.so", "libjson.so", "librmnetctl.so")
+LIBRARIES = ("hw/audio.primary.msm8953.so", "hw/thermal.qcom.so", "libjson.so", "librmnetctl.so")
 POLICY = "etc/audio/audio_policy_configuration.xml", "etc/audio_policy_configuration.xml"
 
 

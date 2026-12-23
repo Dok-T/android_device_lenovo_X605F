@@ -11,8 +11,6 @@
     <string name="red">Roșu</string>
     <string name="green">Verde</string>
     <string name="blue">Albastru</string>
-    <string name="led_color_all">Toate</string>
-    <string name="led_brightness">Luminozitate</string>
     <string name="display_category">Ecran</string>
     <string name="tone">Nuanță</string>
     <string name="tone_warm">Caldă</string>
@@ -34,4 +32,23 @@
     <string name="cpu_max_saver">Economisire maximă a bateriei</string>
     <string name="touch_boost">Accelerare la atingere</string>
     <string name="touch_boost_summary">Crește pentru o clipă viteza procesorului la fiecare atingere</string>
+    <string name="led_mode_blink">Intermitent</string>
+    <string name="led_mode_alternate">Două culori pe rând</string>
+    <string name="led_mode_breathe">Respirație</string>
+    <string name="led_mode_rainbow">Curcubeu</string>
+    <string name="led_color2">A doua culoare</string>
+    <string name="speed">Viteză</string>
+    <string name="speed_slow">Lentă</string>
+    <string name="speed_fast">Rapidă</string>
+    <string name="vibration">Intensitatea vibrațiilor</string>
+    <string name="battery_category">Baterie</string>
+    <string name="battery_cycles">Cicluri de încărcare</string>
+    <string name="battery_capacity">Capacitate</string>
+    <string name="battery_voltage">Tensiune</string>
+    <string name="battery_current">Curent</string>
+    <string name="battery_temperature">Temperatură</string>
+    <string name="gpu">Viteza grafică</string>
+    <string name="io_scheduler">Planificator de stocare</string>
+    <string name="tcp">Controlul congestiei rețelei</string>
+    <string name="apps_category">Aplicații</string>
 </resources>
