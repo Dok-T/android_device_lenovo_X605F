@@ -38,6 +38,8 @@ jobs:
           bash tools/restore-prebuilts.sh
           test -s configs/wifi/WCNSS_qcom_wlan_nv.bin
           grep -q 'PRODUCT_DEVICE := X605F' lineage_X605F.mk
+          # Off, com.android.phone crashes in a loop on the Wi-Fi model
+          grep -q '"config_sms_capable">true<' overlay/frameworks/base/core/res/res/values/config.xml
           python3 tools/test_ota_feed.py
       # The certificate that the 4.19 kernel expects (KSU_NEXT_MANAGER_HASH in drivers/kernelsu/Kbuild)
       - name: Verify the KernelSU Next manager
