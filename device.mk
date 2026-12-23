@@ -216,6 +216,10 @@ PRODUCT_PACKAGES += \
     libaptX_encoder \
     libaptXHD_encoder
 
+# KernelSU Next manager: no module, so nothing in the ROM, without the 4.19 kernel (ksu-next/Android.mk)
+PRODUCT_PACKAGES += \
+    x605f-ksu-next
+
 # Thermal: the service comes from the vendor files, the library knows the zones of both kernels
 PRODUCT_PACKAGES += \
     thermal.qcom
