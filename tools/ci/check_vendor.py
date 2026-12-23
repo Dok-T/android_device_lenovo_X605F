@@ -14,6 +14,7 @@ FILES = (
     "etc/sound_trigger_mixer_paths.xml",
     "etc/wifi/WCNSS_qcom_cfg.ini",
     "firmware/wlan/prima/WCNSS_qcom_wlan_nv.bin",
+    "lib/modules/pronto/pronto_wlan.ko",
     "bin/hw/android.hardware.bluetooth@1.0-service-qti",
     "bin/hw/android.hardware.light@2.0-service",
     "rfs/msm/adsp/readonly/firmware",
