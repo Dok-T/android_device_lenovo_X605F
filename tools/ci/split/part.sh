@@ -70,6 +70,8 @@ swap() {
 	sudo mkswap "$file" > /dev/null
 	sudo swapon -p 1 "$file"
 	sudo sysctl -q -w vm.swappiness=100 vm.page-cluster=0
+	# Swap earlier: zram itself needs free memory to store the pages. soong_build was killed at 13 GB with 57 GB of swap free.
+	sudo sysctl -q -w vm.watermark_scale_factor=300 vm.min_free_kbytes=262144 || true
 	swapon --show
 }
 
@@ -145,6 +147,22 @@ sources() {
 	room
 }
 
+# Who stopped a process: the kernel, or a service such as systemd-oomd
+killers() {
+	{
+		echo "== kernel"
+		sudo dmesg -T 2>/dev/null | grep -iE -A 25 'invoked oom-killer|out of memory|oom-kill|killed process|write-error|allocation failure|zram:' | tail -120
+		echo "== services"
+		sudo journalctl --no-pager -b -n 4000 2>/dev/null | grep -iE 'oom|killed' | tail -40
+		echo "== group of the build"
+		grep -H . "$CG/android-build/"memory.{events,max,high,peak,swap.max,swap.current} 2>/dev/null
+		echo "== swap"
+		swapon --show
+		zramctl
+		cat /proc/pressure/memory
+	} > "$LOG/killers.txt" 2>&1 || true
+}
+
 progress() { grep -aoE '^\[ *[0-9]+% [0-9]+/[0-9]+' "$LOG/build.log" 2>/dev/null | tail -1 | tr -d '[' || true; }
 
 # One line a minute: free memory, used swap, free disk (MB), % of the last minute when everything waited for memory, largest
@@ -196,6 +214,7 @@ build() {
 		(run_build "$left" "$jobs") || rc=$?
 		case $rc in 0 | 124 | 137) break ;; esac
 		echo "build stopped with code $rc (-j$jobs) at $(progress)"
+		killers
 	done
 	kill "$watcher" 2>/dev/null || true
 	case $rc in
