@@ -211,6 +211,10 @@ PRODUCT_PACKAGES += \
     libandroid_net \
     netutils-wrapper-1.0
 
+# Thermal: the service comes from the vendor files, the library knows the zones of both kernels
+PRODUCT_PACKAGES += \
+    thermal.msm8953
+
 # Permissions
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.bluetooth.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.bluetooth.xml \
