@@ -30,4 +30,8 @@
     <!-- Enable support for camera api v2 -->
     <bool name="support_camera_api_v2">true</bool>
 
+    <!-- Chroma down-sampling: the ISP shrinks the chroma plane, but the snapshot keeps it
+         small, so the colours fill one quarter of a green picture -->
+    <string name="pref_camera_cds_default" translatable="false">off</string>
+
 </resources>
