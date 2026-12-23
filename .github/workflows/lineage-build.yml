@@ -181,6 +181,7 @@ jobs:
           exec > >(tee "$RUNNER_TEMP/build.log") 2>&1
           source build/envsetup.sh
           lunch lineage_X605F-userdebug
+          command -v java
           targets=(systemimage bootimage)
           # Test builds: dex2oat only for the boot image and system_server, apps compile on the tablet at first
           # boot (63 to 99 %, Java, dex and dexpreopt, took 2 h 25). OTA / release builds keep full dexpreopt.
@@ -232,10 +233,17 @@ jobs:
         env:
           SIGNING_KEYS: ${{ secrets.X605F_SIGNING_KEYS }}
         run: |
+          # Not exported any more: envsetup and lunch do not see the keys
+          archive=$SIGNING_KEYS
+          unset SIGNING_KEYS
+          # The Java of the tree, which signapk needs, is only in the PATH after lunch (run 51196508620)
+          source build/envsetup.sh
+          lunch lineage_X605F-userdebug
+          command -v java
           keys=$(mktemp -d)
           trap 'rm -rf "$keys"' EXIT
-          printf '%s' "$SIGNING_KEYS" | base64 -di | tar -xz -C "$keys"
-          unset SIGNING_KEYS
+          printf '%s' "$archive" | base64 -di | tar -xz -C "$keys"
+          unset archive
           host="$OUT_DIR/host/linux-x86"
           signed="$RUNNER_TEMP/signed-target_files.zip"
           ./build/tools/releasetools/sign_target_files_apks -p "$host" -o -d "$keys/x605f" "$RUNNER_TEMP/unsigned-target_files.zip" "$signed"
