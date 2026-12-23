@@ -220,6 +220,10 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     x605f-ksu-next
 
+# USB: port status, without it Settings greys out file transfer
+PRODUCT_PACKAGES += \
+    android.hardware.usb@1.0-service.x605f
+
 # Thermal: the service comes from the vendor files, the library knows the zones of both kernels
 PRODUCT_PACKAGES += \
     thermal.qcom

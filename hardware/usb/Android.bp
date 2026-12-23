@@ -1,0 +1,16 @@
+// Port status for the USB menu of Android, see service.cpp
+cc_binary {
+    name: "android.hardware.usb@1.0-service.x605f",
+    defaults: ["hidl_defaults"],
+    init_rc: ["android.hardware.usb@1.0-service.x605f.rc"],
+    relative_install_path: "hw",
+    vendor: true,
+    srcs: ["service.cpp"],
+    shared_libs: [
+        "android.hardware.usb@1.0",
+        "libhidlbase",
+        "libhidltransport",
+        "liblog",
+        "libutils",
+    ],
+}
