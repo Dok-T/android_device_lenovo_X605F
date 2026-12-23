@@ -1,0 +1,19 @@
+// Backlight and RGB LED, see service.cpp
+cc_binary {
+    name: "android.hardware.light@2.0-service.x605f",
+    defaults: ["hidl_defaults"],
+    init_rc: ["android.hardware.light@2.0-service.x605f.rc"],
+    relative_install_path: "hw",
+    vendor: true,
+    srcs: [
+        "Leds.cpp",
+        "service.cpp",
+    ],
+    shared_libs: [
+        "android.hardware.light@2.0",
+        "libhidlbase",
+        "libhidltransport",
+        "liblog",
+        "libutils",
+    ],
+}

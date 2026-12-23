@@ -11,8 +11,6 @@
     <string name="red">빨간색</string>
     <string name="green">초록색</string>
     <string name="blue">파란색</string>
-    <string name="led_color_all">모두</string>
-    <string name="led_brightness">밝기</string>
     <string name="display_category">화면</string>
     <string name="tone">색조</string>
     <string name="tone_warm">따뜻하게</string>
@@ -34,4 +32,23 @@
     <string name="cpu_max_saver">최대 배터리 절약</string>
     <string name="touch_boost">터치 부스트</string>
     <string name="touch_boost_summary">터치할 때마다 프로세서 속도를 잠시 높여요</string>
+    <string name="led_mode_blink">깜박임</string>
+    <string name="led_mode_alternate">두 가지 색상 번갈아 표시</string>
+    <string name="led_mode_breathe">숨쉬기</string>
+    <string name="led_mode_rainbow">무지개</string>
+    <string name="led_color2">두 번째 색상</string>
+    <string name="speed">속도</string>
+    <string name="speed_slow">느리게</string>
+    <string name="speed_fast">빠르게</string>
+    <string name="vibration">진동 세기</string>
+    <string name="battery_category">배터리</string>
+    <string name="battery_cycles">충전 횟수</string>
+    <string name="battery_capacity">용량</string>
+    <string name="battery_voltage">전압</string>
+    <string name="battery_current">전류</string>
+    <string name="battery_temperature">온도</string>
+    <string name="gpu">그래픽 속도</string>
+    <string name="io_scheduler">저장소 스케줄러</string>
+    <string name="tcp">네트워크 혼잡 제어</string>
+    <string name="apps_category">앱</string>
 </resources>

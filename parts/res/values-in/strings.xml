@@ -11,8 +11,6 @@
     <string name="red">Merah</string>
     <string name="green">Hijau</string>
     <string name="blue">Biru</string>
-    <string name="led_color_all">Semua</string>
-    <string name="led_brightness">Kecerahan</string>
     <string name="display_category">Layar</string>
     <string name="tone">Rona warna</string>
     <string name="tone_warm">Hangat</string>
@@ -34,4 +32,23 @@
     <string name="cpu_max_saver">Hemat baterai maksimum</string>
     <string name="touch_boost">Percepatan sentuh</string>
     <string name="touch_boost_summary">Menaikkan kecepatan prosesor sesaat pada setiap sentuhan</string>
+    <string name="led_mode_blink">Berkedip</string>
+    <string name="led_mode_alternate">Dua warna bergantian</string>
+    <string name="led_mode_breathe">Bernapas</string>
+    <string name="led_mode_rainbow">Pelangi</string>
+    <string name="led_color2">Warna kedua</string>
+    <string name="speed">Kecepatan</string>
+    <string name="speed_slow">Lambat</string>
+    <string name="speed_fast">Cepat</string>
+    <string name="vibration">Kekuatan getaran</string>
+    <string name="battery_category">Baterai</string>
+    <string name="battery_cycles">Siklus pengisian daya</string>
+    <string name="battery_capacity">Kapasitas</string>
+    <string name="battery_voltage">Tegangan</string>
+    <string name="battery_current">Arus</string>
+    <string name="battery_temperature">Suhu</string>
+    <string name="gpu">Kecepatan grafis</string>
+    <string name="io_scheduler">Penjadwal penyimpanan</string>
+    <string name="tcp">Kontrol kemacetan jaringan</string>
+    <string name="apps_category">Aplikasi</string>
 </resources>

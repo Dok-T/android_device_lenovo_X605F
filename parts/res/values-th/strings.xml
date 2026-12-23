@@ -11,8 +11,6 @@
     <string name="red">แดง</string>
     <string name="green">เขียว</string>
     <string name="blue">น้ำเงิน</string>
-    <string name="led_color_all">ทั้งหมด</string>
-    <string name="led_brightness">ความสว่าง</string>
     <string name="display_category">หน้าจอ</string>
     <string name="tone">โทนสี</string>
     <string name="tone_warm">อุ่น</string>
@@ -34,4 +32,23 @@
     <string name="cpu_max_saver">ประหยัดแบตเตอรี่สูงสุด</string>
     <string name="touch_boost">เร่งความเร็วเมื่อสัมผัส</string>
     <string name="touch_boost_summary">เพิ่มความเร็วโปรเซสเซอร์ชั่วครู่ทุกครั้งที่สัมผัส</string>
+    <string name="led_mode_blink">กะพริบ</string>
+    <string name="led_mode_alternate">สองสีสลับกัน</string>
+    <string name="led_mode_breathe">หายใจ</string>
+    <string name="led_mode_rainbow">สายรุ้ง</string>
+    <string name="led_color2">สีที่สอง</string>
+    <string name="speed">ความเร็ว</string>
+    <string name="speed_slow">ช้า</string>
+    <string name="speed_fast">เร็ว</string>
+    <string name="vibration">ความแรงของการสั่น</string>
+    <string name="battery_category">แบตเตอรี่</string>
+    <string name="battery_cycles">รอบการชาร์จ</string>
+    <string name="battery_capacity">ความจุ</string>
+    <string name="battery_voltage">แรงดันไฟฟ้า</string>
+    <string name="battery_current">กระแสไฟฟ้า</string>
+    <string name="battery_temperature">อุณหภูมิ</string>
+    <string name="gpu">ความเร็วกราฟิก</string>
+    <string name="io_scheduler">ตัวจัดกำหนดการพื้นที่เก็บข้อมูล</string>
+    <string name="tcp">การควบคุมความคับคั่งของเครือข่าย</string>
+    <string name="apps_category">แอป</string>
 </resources>

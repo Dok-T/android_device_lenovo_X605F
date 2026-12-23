@@ -11,8 +11,6 @@
     <string name="red">Червоний</string>
     <string name="green">Зелений</string>
     <string name="blue">Синій</string>
-    <string name="led_color_all">Усі</string>
-    <string name="led_brightness">Яскравість</string>
     <string name="display_category">Екран</string>
     <string name="tone">Колірний тон</string>
     <string name="tone_warm">Теплий</string>
@@ -34,4 +32,23 @@
     <string name="cpu_max_saver">Максимальне заощадження заряду</string>
     <string name="touch_boost">Прискорення під час дотику</string>
     <string name="touch_boost_summary">Ненадовго підвищує швидкість процесора під час кожного дотику</string>
+    <string name="led_mode_blink">Блимання</string>
+    <string name="led_mode_alternate">Два кольори по черзі</string>
+    <string name="led_mode_breathe">Дихання</string>
+    <string name="led_mode_rainbow">Веселка</string>
+    <string name="led_color2">Другий колір</string>
+    <string name="speed">Швидкість</string>
+    <string name="speed_slow">Повільна</string>
+    <string name="speed_fast">Швидка</string>
+    <string name="vibration">Сила вібрації</string>
+    <string name="battery_category">Акумулятор</string>
+    <string name="battery_cycles">Цикли заряджання</string>
+    <string name="battery_capacity">Ємність</string>
+    <string name="battery_voltage">Напруга</string>
+    <string name="battery_current">Струм</string>
+    <string name="battery_temperature">Температура</string>
+    <string name="gpu">Швидкість графіки</string>
+    <string name="io_scheduler">Планувальник сховища</string>
+    <string name="tcp">Керування перевантаженням мережі</string>
+    <string name="apps_category">Додатки</string>
 </resources>

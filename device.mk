@@ -181,11 +181,9 @@ PRODUCT_COPY_FILES += \
 PRODUCT_COPY_FILES += $(foreach irq_config, $(wildcard $(LOCAL_PATH)/configs/irqbalance/*), \
     $(irq_config):$(addprefix $(TARGET_COPY_OUT_VENDOR)/etc/, $(notdir $(irq_config))) )
 
-# Light - hidl
+# Light: backlight and RGB LED
 PRODUCT_PACKAGES += \
-    android.hardware.light@2.0-impl \
-    android.hardware.light@2.0-service \
-    lights.msm8953
+    android.hardware.light@2.0-service.x605f
 
 # Media
 PRODUCT_PACKAGES += \
@@ -232,6 +230,10 @@ PRODUCT_PACKAGES += \
 # USB: port status, without it Settings greys out file transfer
 PRODUCT_PACKAGES += \
     android.hardware.usb@1.0-service.x605f
+
+# Touchscreen gestures of LineageOS
+PRODUCT_PACKAGES += \
+    vendor.lineage.touch@1.0-service.x605f
 
 # Thermal: the service comes from the vendor files, the library knows the zones of both kernels
 PRODUCT_PACKAGES += \
@@ -334,7 +336,7 @@ CREATE_SYMLINKS += \
     /vendor/firmware_mnt:/vendor/rfs/apq/gnss/readonly/firmware \
     /vendor/firmware:/vendor/rfs/apq/gnss/readonly/vendor/firmware
 
-# Tablet settings: LED, display colours, touch, performance
+# Tablet settings: LED, display colours, touch, performance, battery
 PRODUCT_PACKAGES += \
     X605FSettings
 

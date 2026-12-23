@@ -1,0 +1,16 @@
+// Touchscreen gestures, see service.cpp
+cc_binary {
+    name: "vendor.lineage.touch@1.0-service.x605f",
+    defaults: ["hidl_defaults"],
+    init_rc: ["vendor.lineage.touch@1.0-service.x605f.rc"],
+    relative_install_path: "hw",
+    vendor: true,
+    srcs: ["service.cpp"],
+    shared_libs: [
+        "libhidlbase",
+        "libhidltransport",
+        "liblog",
+        "libutils",
+        "vendor.lineage.touch@1.0",
+    ],
+}

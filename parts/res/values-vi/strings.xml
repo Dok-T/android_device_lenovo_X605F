@@ -11,8 +11,6 @@
     <string name="red">Đỏ</string>
     <string name="green">Xanh lục</string>
     <string name="blue">Xanh lam</string>
-    <string name="led_color_all">Tất cả</string>
-    <string name="led_brightness">Độ sáng</string>
     <string name="display_category">Màn hình</string>
     <string name="tone">Tông màu</string>
     <string name="tone_warm">Ấm</string>
@@ -34,4 +32,23 @@
     <string name="cpu_max_saver">Tiết kiệm pin tối đa</string>
     <string name="touch_boost">Tăng tốc khi chạm</string>
     <string name="touch_boost_summary">Tăng tốc độ bộ xử lý trong giây lát mỗi lần chạm</string>
+    <string name="led_mode_blink">Nhấp nháy</string>
+    <string name="led_mode_alternate">Hai màu luân phiên</string>
+    <string name="led_mode_breathe">Nhịp thở</string>
+    <string name="led_mode_rainbow">Cầu vồng</string>
+    <string name="led_color2">Màu thứ hai</string>
+    <string name="speed">Tốc độ</string>
+    <string name="speed_slow">Chậm</string>
+    <string name="speed_fast">Nhanh</string>
+    <string name="vibration">Cường độ rung</string>
+    <string name="battery_category">Pin</string>
+    <string name="battery_cycles">Chu kỳ sạc</string>
+    <string name="battery_capacity">Dung lượng</string>
+    <string name="battery_voltage">Điện áp</string>
+    <string name="battery_current">Dòng điện</string>
+    <string name="battery_temperature">Nhiệt độ</string>
+    <string name="gpu">Tốc độ đồ họa</string>
+    <string name="io_scheduler">Bộ lập lịch bộ nhớ</string>
+    <string name="tcp">Kiểm soát tắc nghẽn mạng</string>
+    <string name="apps_category">Ứng dụng</string>
 </resources>

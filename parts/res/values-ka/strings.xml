@@ -11,8 +11,6 @@
     <string name="red">წითელი</string>
     <string name="green">მწვანე</string>
     <string name="blue">ლურჯი</string>
-    <string name="led_color_all">ყველა</string>
-    <string name="led_brightness">სიკაშკაშე</string>
     <string name="display_category">ეკრანი</string>
     <string name="tone">ფერის ტონი</string>
     <string name="tone_warm">თბილი</string>
@@ -34,4 +32,23 @@
     <string name="cpu_max_saver">ბატარეის მაქსიმალური დაზოგვა</string>
     <string name="touch_boost">აჩქარება შეხებისას</string>
     <string name="touch_boost_summary">ყოველი შეხებისას მცირე ხნით ზრდის პროცესორის სიჩქარეს</string>
+    <string name="led_mode_blink">ციმციმი</string>
+    <string name="led_mode_alternate">ორი ფერი მონაცვლეობით</string>
+    <string name="led_mode_breathe">სუნთქვა</string>
+    <string name="led_mode_rainbow">ცისარტყელა</string>
+    <string name="led_color2">მეორე ფერი</string>
+    <string name="speed">სიჩქარე</string>
+    <string name="speed_slow">ნელი</string>
+    <string name="speed_fast">სწრაფი</string>
+    <string name="vibration">ვიბრაციის სიძლიერე</string>
+    <string name="battery_category">ბატარეა</string>
+    <string name="battery_cycles">დატენვის ციკლები</string>
+    <string name="battery_capacity">ტევადობა</string>
+    <string name="battery_voltage">ძაბვა</string>
+    <string name="battery_current">დენი</string>
+    <string name="battery_temperature">ტემპერატურა</string>
+    <string name="gpu">გრაფიკის სიჩქარე</string>
+    <string name="io_scheduler">მეხსიერების დამგეგმავი</string>
+    <string name="tcp">ქსელის გადატვირთვის კონტროლი</string>
+    <string name="apps_category">აპები</string>
 </resources>

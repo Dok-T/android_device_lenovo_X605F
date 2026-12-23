@@ -1,19 +1,13 @@
 # X605FSettings sets the properties, init writes the kernel files. Each action runs at the end of the boot, then
 # at each change. An empty property leaves the kernel value alone. The 3.18 kernel has neither kcal nor cpu_boost.
+# The light service (hardware/light) reads persist.x605f.led.* by itself, the touch service (hardware/touch)
+# persist.x605f.gesture.
 
-on property:sys.x605f.led.off=1
-    write /sys/class/leds/red/brightness 0
-    write /sys/class/leds/green/brightness 0
-    write /sys/class/leds/blue/brightness 0
-
-on property:sys.boot_completed=1 && property:persist.x605f.led.red=*
-    write /sys/class/leds/red/brightness ${persist.x605f.led.red}
-
-on property:sys.boot_completed=1 && property:persist.x605f.led.green=*
-    write /sys/class/leds/green/brightness ${persist.x605f.led.green}
-
-on property:sys.boot_completed=1 && property:persist.x605f.led.blue=*
-    write /sys/class/leds/blue/brightness ${persist.x605f.led.blue}
+on boot
+    # The app selects the counter that cycle_count shows
+    chown system system /sys/class/power_supply/bms/cycle_count_id
+    # hardware/touch
+    chown system system /sys/bus/i2c/devices/3-0038/fts_gesture_mode
 
 on property:sys.boot_completed=1 && property:persist.x605f.kcal=*
     write /sys/devices/platform/kcal_ctrl.0/kcal ${persist.x605f.kcal}
@@ -24,12 +18,21 @@ on property:sys.boot_completed=1 && property:persist.x605f.kcal_sat=*
 on property:sys.boot_completed=1 && property:persist.x605f.kcal_cont=*
     write /sys/devices/platform/kcal_ctrl.0/kcal_cont ${persist.x605f.kcal_cont}
 
-on property:sys.boot_completed=1 && property:persist.x605f.gesture=*
-    write /sys/bus/i2c/devices/3-0038/fts_gesture_mode ${persist.x605f.gesture}
-
 on property:sys.boot_completed=1 && property:persist.x605f.cpu_max=*
     write /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq ${persist.x605f.cpu_max}
     write /sys/devices/system/cpu/cpu4/cpufreq/scaling_max_freq ${persist.x605f.cpu_max}
 
 on property:sys.boot_completed=1 && property:persist.x605f.touch_boost=*
     write /sys/devices/system/cpu/cpu_boost/input_boost_freq ${persist.x605f.touch_boost}
+
+on property:sys.boot_completed=1 && property:persist.x605f.vibration=*
+    write /sys/class/leds/vibrator/vmax_mv ${persist.x605f.vibration}
+
+on property:sys.boot_completed=1 && property:persist.x605f.gpu_max=*
+    write /sys/class/kgsl/kgsl-3d0/max_gpuclk ${persist.x605f.gpu_max}
+
+on property:sys.boot_completed=1 && property:persist.x605f.io_scheduler=*
+    write /sys/block/mmcblk0/queue/scheduler ${persist.x605f.io_scheduler}
+
+on property:sys.boot_completed=1 && property:persist.x605f.tcp=*
+    write /proc/sys/net/ipv4/tcp_congestion_control ${persist.x605f.tcp}

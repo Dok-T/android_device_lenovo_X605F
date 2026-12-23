@@ -11,8 +11,6 @@
     <string name="red">Rojo</string>
     <string name="green">Verde</string>
     <string name="blue">Azul</string>
-    <string name="led_color_all">Todos</string>
-    <string name="led_brightness">Brillo</string>
     <string name="display_category">Pantalla</string>
     <string name="tone">Tono de color</string>
     <string name="tone_warm">Cálido</string>
@@ -34,4 +32,23 @@
     <string name="cpu_max_saver">Ahorro máximo de batería</string>
     <string name="touch_boost">Impulso táctil</string>
     <string name="touch_boost_summary">Aumenta un momento la velocidad del procesador con cada toque</string>
+    <string name="led_mode_blink">Parpadeo</string>
+    <string name="led_mode_alternate">Dos colores alternos</string>
+    <string name="led_mode_breathe">Respiración</string>
+    <string name="led_mode_rainbow">Arcoíris</string>
+    <string name="led_color2">Segundo color</string>
+    <string name="speed">Velocidad</string>
+    <string name="speed_slow">Lenta</string>
+    <string name="speed_fast">Rápida</string>
+    <string name="vibration">Intensidad de la vibración</string>
+    <string name="battery_category">Batería</string>
+    <string name="battery_cycles">Ciclos de carga</string>
+    <string name="battery_capacity">Capacidad</string>
+    <string name="battery_voltage">Voltaje</string>
+    <string name="battery_current">Corriente</string>
+    <string name="battery_temperature">Temperatura</string>
+    <string name="gpu">Velocidad gráfica</string>
+    <string name="io_scheduler">Planificador de almacenamiento</string>
+    <string name="tcp">Control de congestión de red</string>
+    <string name="apps_category">Aplicaciones</string>
 </resources>

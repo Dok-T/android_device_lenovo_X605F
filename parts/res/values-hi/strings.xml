@@ -11,8 +11,6 @@
     <string name="red">लाल</string>
     <string name="green">हरा</string>
     <string name="blue">नीला</string>
-    <string name="led_color_all">सभी</string>
-    <string name="led_brightness">चमक</string>
     <string name="display_category">स्क्रीन</string>
     <string name="tone">रंग की टोन</string>
     <string name="tone_warm">गर्म</string>
@@ -34,4 +32,23 @@
     <string name="cpu_max_saver">बैटरी की सबसे ज़्यादा बचत</string>
     <string name="touch_boost">टच बूस्ट</string>
     <string name="touch_boost_summary">हर टच पर प्रोसेसर की स्पीड थोड़ी देर के लिए बढ़ाता है</string>
+    <string name="led_mode_blink">टिमटिमाना</string>
+    <string name="led_mode_alternate">बारी-बारी से दो रंग</string>
+    <string name="led_mode_breathe">धीरे-धीरे जलना-बुझना</string>
+    <string name="led_mode_rainbow">इंद्रधनुष</string>
+    <string name="led_color2">दूसरा रंग</string>
+    <string name="speed">स्पीड</string>
+    <string name="speed_slow">धीमी</string>
+    <string name="speed_fast">तेज़</string>
+    <string name="vibration">वाइब्रेशन की तीव्रता</string>
+    <string name="battery_category">बैटरी</string>
+    <string name="battery_cycles">चार्ज साइकल</string>
+    <string name="battery_capacity">क्षमता</string>
+    <string name="battery_voltage">वोल्टेज</string>
+    <string name="battery_current">करंट</string>
+    <string name="battery_temperature">तापमान</string>
+    <string name="gpu">ग्राफ़िक्स की स्पीड</string>
+    <string name="io_scheduler">स्टोरेज शेड्यूलर</string>
+    <string name="tcp">नेटवर्क कंजेशन कंट्रोल</string>
+    <string name="apps_category">ऐप्लिकेशन</string>
 </resources>

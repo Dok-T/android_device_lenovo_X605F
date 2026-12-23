@@ -1,0 +1,3 @@
+# hardware/touch: gesture switch of the touchscreen
+get_prop(hal_lineage_touch_default, x605f_prop)
+allow hal_lineage_touch_default sysfs_x605f:file rw_file_perms;

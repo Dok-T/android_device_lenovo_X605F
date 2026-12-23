@@ -11,8 +11,6 @@
     <string name="red">Красный</string>
     <string name="green">Зелёный</string>
     <string name="blue">Синий</string>
-    <string name="led_color_all">Все</string>
-    <string name="led_brightness">Яркость</string>
     <string name="display_category">Экран</string>
     <string name="tone">Цветовой тон</string>
     <string name="tone_warm">Тёплый</string>
@@ -34,4 +32,23 @@
     <string name="cpu_max_saver">Максимальная экономия заряда</string>
     <string name="touch_boost">Ускорение при касании</string>
     <string name="touch_boost_summary">Ненадолго повышает скорость процессора при каждом касании</string>
+    <string name="led_mode_blink">Мигание</string>
+    <string name="led_mode_alternate">Два цвета по очереди</string>
+    <string name="led_mode_breathe">Дыхание</string>
+    <string name="led_mode_rainbow">Радуга</string>
+    <string name="led_color2">Второй цвет</string>
+    <string name="speed">Скорость</string>
+    <string name="speed_slow">Медленная</string>
+    <string name="speed_fast">Быстрая</string>
+    <string name="vibration">Сила вибрации</string>
+    <string name="battery_category">Батарея</string>
+    <string name="battery_cycles">Циклы зарядки</string>
+    <string name="battery_capacity">Ёмкость</string>
+    <string name="battery_voltage">Напряжение</string>
+    <string name="battery_current">Ток</string>
+    <string name="battery_temperature">Температура</string>
+    <string name="gpu">Скорость графики</string>
+    <string name="io_scheduler">Планировщик хранилища</string>
+    <string name="tcp">Управление перегрузкой сети</string>
+    <string name="apps_category">Приложения</string>
 </resources>

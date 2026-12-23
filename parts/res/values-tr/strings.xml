@@ -11,8 +11,6 @@
     <string name="red">Kırmızı</string>
     <string name="green">Yeşil</string>
     <string name="blue">Mavi</string>
-    <string name="led_color_all">Tümü</string>
-    <string name="led_brightness">Parlaklık</string>
     <string name="display_category">Ekran</string>
     <string name="tone">Renk tonu</string>
     <string name="tone_warm">Sıcak</string>
@@ -34,4 +32,23 @@
     <string name="cpu_max_saver">En yüksek pil tasarrufu</string>
     <string name="touch_boost">Dokunma hızlandırması</string>
     <string name="touch_boost_summary">Her dokunuşta işlemci hızını kısa süre artırır</string>
+    <string name="led_mode_blink">Yanıp sönme</string>
+    <string name="led_mode_alternate">Sırayla iki renk</string>
+    <string name="led_mode_breathe">Nefes alma</string>
+    <string name="led_mode_rainbow">Gökkuşağı</string>
+    <string name="led_color2">İkinci renk</string>
+    <string name="speed">Hız</string>
+    <string name="speed_slow">Yavaş</string>
+    <string name="speed_fast">Hızlı</string>
+    <string name="vibration">Titreşim gücü</string>
+    <string name="battery_category">Pil</string>
+    <string name="battery_cycles">Şarj döngüleri</string>
+    <string name="battery_capacity">Kapasite</string>
+    <string name="battery_voltage">Gerilim</string>
+    <string name="battery_current">Akım</string>
+    <string name="battery_temperature">Sıcaklık</string>
+    <string name="gpu">Grafik hızı</string>
+    <string name="io_scheduler">Depolama zamanlayıcısı</string>
+    <string name="tcp">Ağ tıkanıklık denetimi</string>
+    <string name="apps_category">Uygulamalar</string>
 </resources>

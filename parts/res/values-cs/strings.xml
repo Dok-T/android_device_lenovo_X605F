@@ -11,8 +11,6 @@
     <string name="red">Červená</string>
     <string name="green">Zelená</string>
     <string name="blue">Modrá</string>
-    <string name="led_color_all">Všechny</string>
-    <string name="led_brightness">Jas</string>
     <string name="display_category">Displej</string>
     <string name="tone">Barevný tón</string>
     <string name="tone_warm">Teplý</string>
@@ -34,4 +32,23 @@
     <string name="cpu_max_saver">Maximální úspora baterie</string>
     <string name="touch_boost">Zrychlení při dotyku</string>
     <string name="touch_boost_summary">Při každém dotyku krátce zvýší rychlost procesoru</string>
+    <string name="led_mode_blink">Blikání</string>
+    <string name="led_mode_alternate">Střídání dvou barev</string>
+    <string name="led_mode_breathe">Dýchání</string>
+    <string name="led_mode_rainbow">Duha</string>
+    <string name="led_color2">Druhá barva</string>
+    <string name="speed">Rychlost</string>
+    <string name="speed_slow">Pomalá</string>
+    <string name="speed_fast">Rychlá</string>
+    <string name="vibration">Síla vibrací</string>
+    <string name="battery_category">Baterie</string>
+    <string name="battery_cycles">Nabíjecí cykly</string>
+    <string name="battery_capacity">Kapacita</string>
+    <string name="battery_voltage">Napětí</string>
+    <string name="battery_current">Proud</string>
+    <string name="battery_temperature">Teplota</string>
+    <string name="gpu">Rychlost grafiky</string>
+    <string name="io_scheduler">Plánovač úložiště</string>
+    <string name="tcp">Řízení zahlcení sítě</string>
+    <string name="apps_category">Aplikace</string>
 </resources>

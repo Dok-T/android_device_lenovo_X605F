@@ -6,3 +6,8 @@ dontaudit system_app { installd netd }:binder call;
 # Tablet settings app
 set_prop(system_app, x605f_prop)
 r_dir_file(system_app, sysfs_x605f)
+r_dir_file(system_app, sysfs_kgsl)
+r_dir_file(system_app, sysfs_battery_supply)
+allow system_app { sysfs_io_sched_tuneable proc_net }:file r_file_perms;
+# Counter that cycle_count shows
+allow system_app sysfs_battery_supply:file w_file_perms;
