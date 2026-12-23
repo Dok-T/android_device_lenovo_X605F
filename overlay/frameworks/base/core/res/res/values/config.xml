@@ -467,4 +467,10 @@
     <!-- Component name of the combo network location provider. -->
     <string name="config_comboNetworkLocationProvider" translatable="false">com.qualcomm.location</string>
 
+    <!-- Wi-Fi tablet: no calls and no SMS. -->
+    <bool name="config_voice_capable">false</bool>
+    <bool name="config_sms_capable">false</bool>
+
+    <!-- Wi-Fi Direct device type: computer, tablet. The default is a dual-mode smartphone. -->
+    <string translatable="false" name="config_wifi_p2p_device_type">1-0050F204-9</string>
 </resources>

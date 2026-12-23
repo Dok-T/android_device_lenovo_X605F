@@ -181,6 +181,10 @@ BOARD_SUPPORTS_SOUND_TRIGGER := true
 #USE_XML_AUDIO_POLICY_CONF := 1
 #AUDIO_FEATURE_ENABLED_SND_MONITOR := true
 
+# Bluetooth: tell the other devices that this is a tablet. Full path on purpose, see the SELinux part below.
+# configs/bluetooth is for the Qualcomm stack, which is not used.
+BOARD_BLUETOOTH_BDROID_BUILDCFG_INCLUDE_DIR := device/lenovo/X605F/bluetooth
+
 # Bluetooth TODO
 ##BOARD_BLUETOOTH_BDROID_BUILDCFG_INCLUDE_DIR := $(LOCAL_PATH)/configs/bluetooth
 ##BOARD_HAVE_BLUETOOTH := true
