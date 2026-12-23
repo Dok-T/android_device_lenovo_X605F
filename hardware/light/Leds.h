@@ -42,7 +42,7 @@ struct Choice {
     uint32_t color = 0xffffff;
     uint32_t color2 = 0;
     int periodMs = 2000;
-    /** Percent, for the green and blue LEDs. */
+    /** Percent. The red LED only follows it with a kernel that can dim it. */
     int brightness = 100;
     /** Which light wins when the tablet charges and has a notification: charging, notification or both. */
     std::string priority;
@@ -54,7 +54,7 @@ struct Choice {
 };
 
 /** What the LED does. */
-Pattern makePattern(const Choice& choice, const Light& battery, const Light& notification);
+Pattern makePattern(const Choice& choice, const Light& battery, const Light& notification, bool redDims);
 
 /** RRGGBB, or the default value. */
 uint32_t parseColor(const std::string& text, uint32_t defaultColor);
@@ -81,6 +81,8 @@ class Leds {
 
     const std::string mLedFolder;
     const std::string mPowerFolder;
+    /** The kernel can dim the red LED. */
+    const bool mRedDims;
 
     std::mutex mLock;
     std::condition_variable mChanged;
