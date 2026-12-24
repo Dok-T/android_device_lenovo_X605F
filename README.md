@@ -1,6 +1,6 @@
 # TB-X605F · LineageOS 22.2 (Android 15) bring-up
 
-**Work in progress. This branch has never made an image, and nothing of it has run on the tablet.** For a ROM, take the [releases](https://github.com/Dok-T/android_device_lenovo_X605F/releases) of LineageOS 16.0.
+**Work in progress. Nothing of this branch has run on the tablet.** For a ROM, take the [releases](https://github.com/Dok-T/android_device_lenovo_X605F/releases) of LineageOS 16.0.
 
 Wi-Fi tablet Lenovo Tab M10 TB-X605F (SDA450, sources for msm8953), with the 4.19 kernel of the [kernel repository](https://github.com/Dok-T/android_kernel_lenovo_X605F/tree/4.19).
 
@@ -9,8 +9,8 @@ Wi-Fi tablet Lenovo Tab M10 TB-X605F (SDA450, sources for msm8953), with the 4.1
 step | state
 ----:|:-----
 Product configuration (`lunch lineage_X605F-bp1a-userdebug`) | passes on a PC
-Analysis of the whole source tree | to do, in the CI
-SELinux policy, light service, touch service, libinit | written, never compiled
+Analysis of the whole source tree | passes in the CI, [run 51514082654](https://github.com/Dok-T/android_device_lenovo_X605F/actions/runs/51514082654), every package of `device.mk` exists
+SELinux policy with its `neverallow` rules, light service, touch service, libinit | compiled in the same run, never executed
 Images | to do
 Start on the tablet | to do
 
@@ -18,7 +18,6 @@ Not ported yet, the files are here but not built: `parts/` (tablet settings), `v
 
 ### Known obstacles
 
-- **Partition table in the kernel image.** The device tree of the 4.19 kernel has an `android,fstab` node with `vendor` only. The first stage of init reads that node before `fstab.qcom`, and then does not mount `/system`. The boot image of this version needs device trees without that node.
 - **Lenovo files of Android 9.** Camera, sound, GPS, Bluetooth and DRM come from the stock ROM. How they behave on Android 15 is unknown.
 - **Partitions.** The table of the tablet stays as it is: 3 GB for `system`, with `product` and `system_ext` inside, and 1 GB for `vendor`.
 - **Data.** `/data` must be formatted. It is not encrypted: there is no `metadata` partition.
