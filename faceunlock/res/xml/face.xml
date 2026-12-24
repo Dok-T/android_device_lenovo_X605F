@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FaceSettingsFragment sets the values: nothing here is saved by itself -->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <Preference
+        android:key="no_lock"
+        android:order="0"
+        android:persistent="false"
+        android:summary="@string/no_lock_summary"
+        android:title="@string/no_lock" />
+
+    <SwitchPreference
+        android:key="use"
+        android:order="1"
+        android:persistent="false"
+        android:title="@string/use" />
+
+    <Preference
+        android:key="add"
+        android:order="2"
+        android:persistent="false"
+        android:title="@string/add_face" />
+
+    <SwitchPreference
+        android:key="open_directly"
+        android:order="3"
+        android:persistent="false"
+        android:summaryOff="@string/open_directly_off"
+        android:summaryOn="@string/open_directly_on"
+        android:title="@string/open_directly" />
+
+    <SwitchPreference
+        android:key="refuse_photos"
+        android:order="4"
+        android:persistent="false"
+        android:summary="@string/refuse_photos_summary"
+        android:title="@string/refuse_photos" />
+
+    <Preference
+        android:key="delete"
+        android:order="5"
+        android:persistent="false"
+        android:title="@string/delete" />
+
+    <Preference
+        android:key="info"
+        android:icon="@drawable/ic_info"
+        android:order="6"
+        android:persistent="false"
+        android:selectable="false"
+        android:summary="@string/info" />
+</PreferenceScreen>

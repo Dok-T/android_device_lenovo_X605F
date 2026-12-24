@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">სახით განბლოკვა</string>
+    <string name="app_summary">გახსენით ტაბლეტი სახით</string>
+    <string name="use">სახით განბლოკვა</string>
+    <string name="add_face">თქვენი სახის დამატება</string>
+    <string name="add_face_summary">რამდენიმე წამს უყურეთ წინა კამერას</string>
+    <string name="improve">ამოცნობის გაუმჯობესება</string>
+    <string name="improve_summary">დაამატეთ სახე სათვალით, წვერით ან სხვა განათებაზე</string>
+    <string name="open_directly">პირდაპირ გახსნა</string>
+    <string name="open_directly_on">ჩაკეტილი ეკრანი ქრება, როცა თქვენი სახე ამოიცნობა</string>
+    <string name="open_directly_off">სახის ამოცნობის შემდეგ ჩაკეტილ ეკრანზე გადაუსვით ზემოთ</string>
+    <string name="refuse_photos">ფოტოების უარყოფა</string>
+    <string name="refuse_photos_summary">ეძებს ფოტოს ან ეკრანის ნიშნებს. გამორთეთ, თუ თქვენს საკუთარ სახეს უარყოფს.</string>
+    <string name="delete">სახის მონაცემების წაშლა</string>
+    <string name="delete_message">ტაბლეტი თქვენს სახეს ვეღარ ამოიცნობს.</string>
+    <string name="delete_button">წაშლა</string>
+    <string name="info">სახით განბლოკვა კოდზე ნაკლებად უსაფრთხოა. ტაბლეტი შეიძლება გახსნას თქვენს მსგავსმა ადამიანმა, ფოტომ ან ვინმემ, ვინც მას ძილის დროს თქვენ წინ დაიჭერს. კოდი კვლავ საჭიროა გადატვირთვის შემდეგ და დროდადრო. თქვენი სახის მონაცემები არასოდეს ტოვებს ტაბლეტს და სურათი არ ინახება.</string>
+    <string name="no_lock">ჯერ აირჩიეთ ეკრანის დაბლოკვა</string>
+    <string name="no_lock_summary">სახით განბლოკვას სჭირდება ნიმუში, PIN-კოდი ან პაროლი</string>
+    <string name="camera_needed">სახით განბლოკვას სჭირდება კამერის ნებართვა</string>
+    <string name="not_recognized">სახე ვერ ამოიცნო</string>
+    <string name="preview">წინა კამერის გამოსახულება</string>
+    <string name="hint_look">შეხედეთ ტაბლეტს</string>
+    <string name="hint_turn">ნელა მიაბრუნეთ თავი ორივე მხარეს</string>
+    <string name="hint_closer">მოდით უფრო ახლოს</string>
+    <string name="hint_farther">ცოტა უკან დაიხიეთ</string>
+    <string name="hint_center">მოათავსეთ სახე წრის შუაში</string>
+    <string name="hint_light">იპოვეთ უფრო ნათელი ადგილი</string>
+    <string name="hint_other_face">ეს სხვა სახეა</string>
+    <string name="enroll_done">თქვენი სახე დაემატა</string>
+    <string name="enroll_photos_off">ფოტოების შემოწმება თქვენს სახესთან და ამ კამერასთან კარგად არ მუშაობს. ის გამორთული რჩება.</string>
+    <string name="enroll_failed">კამერა არ პასუხობს. დახურეთ სხვა კამერის აპები და სცადეთ ხელახლა.</string>
+    <string name="done">მზადაა</string>
+</resources>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">臉部解鎖</string>
+    <string name="app_summary">用臉部開啟平板電腦</string>
+    <string name="use">使用臉部解鎖</string>
+    <string name="add_face">新增你的臉部</string>
+    <string name="add_face_summary">注視前置鏡頭幾秒鐘</string>
+    <string name="improve">提高辨識率</string>
+    <string name="improve_summary">新增戴眼鏡、留鬍子或不同光線下的臉部</string>
+    <string name="open_directly">直接開啟</string>
+    <string name="open_directly_on">辨識到你的臉部後，螢幕鎖定畫面會自動消失</string>
+    <string name="open_directly_off">辨識到你的臉部後，向上滑動螢幕鎖定畫面</string>
+    <string name="refuse_photos">拒絕相片</string>
+    <string name="refuse_photos_summary">檢查相片或螢幕的跡象。如果你本人遭到拒絕，請將其關閉。</string>
+    <string name="delete">刪除臉部資料</string>
+    <string name="delete_message">平板電腦將不再辨識你的臉部。</string>
+    <string name="delete_button">刪除</string>
+    <string name="info">臉部解鎖不如密碼安全。長得像你的人、相片，或在你睡覺時將平板電腦拿到你面前的人，都可能將其開啟。重新啟動後以及每隔一段時間仍需輸入密碼。你的臉部資料絕不會離開平板電腦，也不會儲存任何影像。</string>
+    <string name="no_lock">請先選擇螢幕鎖定方式</string>
+    <string name="no_lock_summary">臉部解鎖需要圖案、PIN 碼或密碼</string>
+    <string name="camera_needed">臉部解鎖需要相機權限</string>
+    <string name="not_recognized">無法辨識臉部</string>
+    <string name="preview">前置鏡頭畫面</string>
+    <string name="hint_look">請注視平板電腦</string>
+    <string name="hint_turn">請慢慢向兩側轉頭</string>
+    <string name="hint_closer">請靠近一點</string>
+    <string name="hint_farther">請稍微後退</string>
+    <string name="hint_center">請將臉部置於圓圈中央</string>
+    <string name="hint_light">請到更明亮的地方</string>
+    <string name="hint_other_face">這不是同一張臉</string>
+    <string name="enroll_done">已新增你的臉部</string>
+    <string name="enroll_photos_off">相片檢查功能不太適合你的臉部和這個鏡頭，將保持關閉。</string>
+    <string name="enroll_failed">相機沒有回應。請關閉其他相機應用程式，然後再試一次。</string>
+    <string name="done">完成</string>
+</resources>

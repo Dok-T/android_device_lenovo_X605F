@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Deblocare facială</string>
+    <string name="app_summary">Deschide tableta cu fața</string>
+    <string name="use">Deblochează cu fața</string>
+    <string name="add_face">Adaugă fața ta</string>
+    <string name="add_face_summary">Privește câteva secunde spre camera frontală</string>
+    <string name="improve">Îmbunătățește recunoașterea</string>
+    <string name="improve_summary">Adaugă fața ta cu ochelari, cu barbă sau în altă lumină</string>
+    <string name="open_directly">Deschide direct</string>
+    <string name="open_directly_on">Ecranul de blocare dispare când fața ta este recunoscută</string>
+    <string name="open_directly_off">Glisează ecranul de blocare în sus după ce fața ta este recunoscută</string>
+    <string name="refuse_photos">Refuză fotografiile</string>
+    <string name="refuse_photos_summary">Caută semnele unei fotografii sau ale unui ecran. Dezactivează opțiunea dacă îți refuză propria față.</string>
+    <string name="delete">Șterge datele feței</string>
+    <string name="delete_message">Tableta nu îți va mai recunoaște fața.</string>
+    <string name="delete_button">Șterge</string>
+    <string name="info">Deblocarea facială este mai puțin sigură decât un cod. O persoană care seamănă cu tine, o fotografie sau cineva care ține tableta în fața ta în timp ce dormi o poate deschide. Codul rămâne necesar după o repornire și din când în când. Datele feței tale nu părăsesc niciodată tableta și nu se păstrează nicio imagine.</string>
+    <string name="no_lock">Alege mai întâi o blocare a ecranului</string>
+    <string name="no_lock_summary">Deblocarea facială are nevoie de un model, un PIN sau o parolă</string>
+    <string name="camera_needed">Deblocarea facială are nevoie de permisiunea pentru cameră</string>
+    <string name="not_recognized">Față nerecunoscută</string>
+    <string name="preview">Imaginea camerei frontale</string>
+    <string name="hint_look">Privește spre tabletă</string>
+    <string name="hint_turn">Întoarce capul încet în fiecare parte</string>
+    <string name="hint_closer">Apropie-te</string>
+    <string name="hint_farther">Depărtează-te puțin</string>
+    <string name="hint_center">Pune fața în mijlocul cercului</string>
+    <string name="hint_light">Caută un loc mai luminos</string>
+    <string name="hint_other_face">Nu este aceeași față</string>
+    <string name="enroll_done">Fața ta a fost adăugată</string>
+    <string name="enroll_photos_off">Verificarea fotografiilor nu funcționează bine cu fața ta și cu această cameră. Rămâne dezactivată.</string>
+    <string name="enroll_failed">Camera nu răspunde. Închide celelalte aplicații care folosesc camera și încearcă din nou.</string>
+    <string name="done">Gata</string>
+</resources>

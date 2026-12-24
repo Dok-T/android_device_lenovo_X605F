@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Разблокировка по лицу</string>
+    <string name="app_summary">Открывайте планшет лицом</string>
+    <string name="use">Разблокировать по лицу</string>
+    <string name="add_face">Добавить лицо</string>
+    <string name="add_face_summary">Смотрите в переднюю камеру несколько секунд</string>
+    <string name="improve">Улучшить распознавание</string>
+    <string name="improve_summary">Добавьте лицо в очках, с бородой или при другом освещении</string>
+    <string name="open_directly">Открывать сразу</string>
+    <string name="open_directly_on">Экран блокировки исчезает, когда лицо распознано</string>
+    <string name="open_directly_off">Когда лицо распознано, смахните экран блокировки вверх</string>
+    <string name="refuse_photos">Отклонять фотографии</string>
+    <string name="refuse_photos_summary">Ищет признаки фотографии или экрана. Отключите, если отклоняется ваше собственное лицо.</string>
+    <string name="delete">Удалить данные лица</string>
+    <string name="delete_message">Планшет больше не будет узнавать ваше лицо.</string>
+    <string name="delete_button">Удалить</string>
+    <string name="info">Разблокировка по лицу менее надёжна, чем код. Планшет может открыть похожий на вас человек, фотография или тот, кто поднесёт его к вам во время сна. Код по-прежнему нужен после перезагрузки и время от времени. Данные лица никогда не покидают планшет, изображения не сохраняются.</string>
+    <string name="no_lock">Сначала выберите блокировку экрана</string>
+    <string name="no_lock_summary">Для разблокировки по лицу нужен графический ключ, PIN-код или пароль</string>
+    <string name="camera_needed">Для разблокировки по лицу нужен доступ к камере</string>
+    <string name="not_recognized">Лицо не распознано</string>
+    <string name="preview">Изображение передней камеры</string>
+    <string name="hint_look">Посмотрите на планшет</string>
+    <string name="hint_turn">Медленно поверните голову в обе стороны</string>
+    <string name="hint_closer">Подойдите ближе</string>
+    <string name="hint_farther">Отодвиньтесь немного</string>
+    <string name="hint_center">Поместите лицо в центр круга</string>
+    <string name="hint_light">Найдите более светлое место</string>
+    <string name="hint_other_face">Это другое лицо</string>
+    <string name="enroll_done">Лицо добавлено</string>
+    <string name="enroll_photos_off">Проверка фотографий плохо работает с вашим лицом и этой камерой. Она остаётся выключенной.</string>
+    <string name="enroll_failed">Камера не отвечает. Закройте другие приложения с камерой и повторите попытку.</string>
+    <string name="done">Готово</string>
+</resources>

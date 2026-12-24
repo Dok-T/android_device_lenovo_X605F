@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sblocco con il volto</string>
+    <string name="app_summary">Apri il tablet con il volto</string>
+    <string name="use">Sblocca con il volto</string>
+    <string name="add_face">Aggiungi il tuo volto</string>
+    <string name="add_face_summary">Guarda la fotocamera anteriore per qualche secondo</string>
+    <string name="improve">Migliora il riconoscimento</string>
+    <string name="improve_summary">Aggiungi il volto con gli occhiali, con la barba o con un’altra luce</string>
+    <string name="open_directly">Apri direttamente</string>
+    <string name="open_directly_on">La schermata di blocco scompare quando il volto viene riconosciuto</string>
+    <string name="open_directly_off">Scorri verso l’alto la schermata di blocco dopo il riconoscimento del volto</string>
+    <string name="refuse_photos">Rifiuta le foto</string>
+    <string name="refuse_photos_summary">Cerca i segni di una foto o di uno schermo. Disattiva l’opzione se rifiuta il tuo volto.</string>
+    <string name="delete">Elimina i dati del volto</string>
+    <string name="delete_message">Il tablet non riconoscerà più il tuo volto.</string>
+    <string name="delete_button">Elimina</string>
+    <string name="info">Lo sblocco con il volto è meno sicuro di un codice. Una persona che ti somiglia, una foto o qualcuno che tiene il tablet davanti a te mentre dormi può aprirlo. Il codice resta necessario dopo un riavvio e di tanto in tanto. I dati del volto non lasciano mai il tablet e nessuna immagine viene conservata.</string>
+    <string name="no_lock">Scegli prima un blocco schermo</string>
+    <string name="no_lock_summary">Lo sblocco con il volto richiede una sequenza, un PIN o una password</string>
+    <string name="camera_needed">Lo sblocco con il volto richiede l’autorizzazione per la fotocamera</string>
+    <string name="not_recognized">Volto non riconosciuto</string>
+    <string name="preview">Immagine della fotocamera anteriore</string>
+    <string name="hint_look">Guarda il tablet</string>
+    <string name="hint_turn">Gira lentamente la testa da ogni lato</string>
+    <string name="hint_closer">Avvicinati</string>
+    <string name="hint_farther">Allontanati un po’</string>
+    <string name="hint_center">Metti il volto al centro del cerchio</string>
+    <string name="hint_light">Cerca un posto più luminoso</string>
+    <string name="hint_other_face">Non è lo stesso volto</string>
+    <string name="enroll_done">Il tuo volto è stato aggiunto</string>
+    <string name="enroll_photos_off">Il controllo delle foto non funziona bene con il tuo volto e questa fotocamera. Resta disattivato.</string>
+    <string name="enroll_failed">La fotocamera non risponde. Chiudi le altre app che la usano e riprova.</string>
+    <string name="done">Fine</string>
+</resources>

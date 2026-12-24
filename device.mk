@@ -348,6 +348,10 @@ CREATE_SYMLINKS += \
 PRODUCT_PACKAGES += \
     X605FSettings
 
+# Face unlock with the front camera
+PRODUCT_PACKAGES += \
+    X605FFaceUnlock
+
 # System Properties
 -include $(LOCAL_PATH)/system_prop.mk
 

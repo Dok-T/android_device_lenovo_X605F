@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Desbloqueo facial</string>
+    <string name="app_summary">Abrir la tableta con la cara</string>
+    <string name="use">Desbloquear con la cara</string>
+    <string name="add_face">Añadir tu cara</string>
+    <string name="add_face_summary">Mira a la cámara delantera unos segundos</string>
+    <string name="improve">Mejorar el reconocimiento</string>
+    <string name="improve_summary">Añade tu cara con gafas, con barba o con otra luz</string>
+    <string name="open_directly">Abrir directamente</string>
+    <string name="open_directly_on">La pantalla de bloqueo desaparece al reconocer tu cara</string>
+    <string name="open_directly_off">Desliza la pantalla de bloqueo hacia arriba después de reconocer tu cara</string>
+    <string name="refuse_photos">Rechazar fotos</string>
+    <string name="refuse_photos_summary">Busca señales de una foto o de una pantalla. Desactívalo si rechaza tu propia cara.</string>
+    <string name="delete">Eliminar los datos de la cara</string>
+    <string name="delete_message">La tableta dejará de reconocer tu cara.</string>
+    <string name="delete_button">Eliminar</string>
+    <string name="info">El desbloqueo facial es menos seguro que un código. Una persona que se te parezca, una foto o alguien que sostenga la tableta delante de ti mientras duermes puede abrirla. El código sigue siendo necesario después de reiniciar y de vez en cuando. Los datos de tu cara nunca salen de la tableta y no se guarda ninguna imagen.</string>
+    <string name="no_lock">Elige primero un bloqueo de pantalla</string>
+    <string name="no_lock_summary">El desbloqueo facial necesita un patrón, un PIN o una contraseña</string>
+    <string name="camera_needed">El desbloqueo facial necesita el permiso de la cámara</string>
+    <string name="not_recognized">Cara no reconocida</string>
+    <string name="preview">Imagen de la cámara delantera</string>
+    <string name="hint_look">Mira a la tableta</string>
+    <string name="hint_turn">Gira la cabeza despacio hacia cada lado</string>
+    <string name="hint_closer">Acércate</string>
+    <string name="hint_farther">Aléjate un poco</string>
+    <string name="hint_center">Pon la cara en el centro del círculo</string>
+    <string name="hint_light">Busca un lugar con más luz</string>
+    <string name="hint_other_face">No es la misma cara</string>
+    <string name="enroll_done">Tu cara se ha añadido</string>
+    <string name="enroll_photos_off">El control de fotos no funciona bien con tu cara y esta cámara. Sigue desactivado.</string>
+    <string name="enroll_failed">La cámara no responde. Cierra las otras aplicaciones de cámara e inténtalo de nuevo.</string>
+    <string name="done">Listo</string>
+</resources>

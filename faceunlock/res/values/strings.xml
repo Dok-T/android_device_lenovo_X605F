@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Face unlock</string>
+    <string name="app_summary">Open the tablet with your face</string>
+    <string name="use">Unlock with your face</string>
+    <string name="add_face">Add your face</string>
+    <string name="add_face_summary">Look at the front camera for a few seconds</string>
+    <string name="improve">Improve recognition</string>
+    <string name="improve_summary">Add your face with glasses, a beard or another light</string>
+    <string name="open_directly">Open directly</string>
+    <string name="open_directly_on">The lock screen goes away when your face is recognized</string>
+    <string name="open_directly_off">Swipe the lock screen up after your face is recognized</string>
+    <string name="refuse_photos">Refuse photos</string>
+    <string name="refuse_photos_summary">Looks for the signs of a photo or a screen. Turn it off if it refuses your own face.</string>
+    <string name="delete">Delete face data</string>
+    <string name="delete_message">The tablet will no longer recognize your face.</string>
+    <string name="delete_button">Delete</string>
+    <string name="info">Face unlock is less safe than a code. A person who looks like you, a photo, or somebody who holds the tablet in front of you while you sleep may open it. The code is still needed after a restart and from time to time. Your face data never leaves the tablet and no picture is kept.</string>
+    <string name="no_lock">Choose a screen lock first</string>
+    <string name="no_lock_summary">Face unlock needs a pattern, a PIN or a password</string>
+    <string name="camera_needed">Face unlock needs the camera permission</string>
+    <string name="not_recognized">Face not recognized</string>
+    <string name="preview">Picture of the front camera</string>
+    <string name="hint_look">Look at the tablet</string>
+    <string name="hint_turn">Turn your head slowly to each side</string>
+    <string name="hint_closer">Come closer</string>
+    <string name="hint_farther">Move back a little</string>
+    <string name="hint_center">Put your face in the middle of the circle</string>
+    <string name="hint_light">Find a brighter place</string>
+    <string name="hint_other_face">This is not the same face</string>
+    <string name="enroll_done">Your face is added</string>
+    <string name="enroll_photos_off">The photo check does not work well with your face and this camera. It stays off.</string>
+    <string name="enroll_failed">The camera does not answer. Close the other camera apps and try again.</string>
+    <string name="done">Done</string>
+</resources>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Odemknutí obličejem</string>
+    <string name="app_summary">Otevření tabletu obličejem</string>
+    <string name="use">Odemykat obličejem</string>
+    <string name="add_face">Přidat obličej</string>
+    <string name="add_face_summary">Několik sekund se dívejte do přední kamery</string>
+    <string name="improve">Zlepšit rozpoznávání</string>
+    <string name="improve_summary">Přidejte obličej s brýlemi, s vousy nebo v jiném světle</string>
+    <string name="open_directly">Otevřít přímo</string>
+    <string name="open_directly_on">Zamykací obrazovka zmizí, jakmile je obličej rozpoznán</string>
+    <string name="open_directly_off">Po rozpoznání obličeje přejeďte po zamykací obrazovce nahoru</string>
+    <string name="refuse_photos">Odmítat fotografie</string>
+    <string name="refuse_photos_summary">Hledá známky fotografie nebo obrazovky. Vypněte, pokud odmítá váš vlastní obličej.</string>
+    <string name="delete">Smazat údaje o obličeji</string>
+    <string name="delete_message">Tablet už váš obličej nerozpozná.</string>
+    <string name="delete_button">Smazat</string>
+    <string name="info">Odemknutí obličejem je méně bezpečné než kód. Tablet může otevřít někdo, kdo se vám podobá, fotografie nebo někdo, kdo před vámi tablet podrží, když spíte. Kód je stále potřeba po restartu a občas i jindy. Údaje o obličeji nikdy neopustí tablet a žádný snímek se neukládá.</string>
+    <string name="no_lock">Nejprve zvolte zámek obrazovky</string>
+    <string name="no_lock_summary">Odemknutí obličejem vyžaduje gesto, PIN nebo heslo</string>
+    <string name="camera_needed">Odemknutí obličejem potřebuje oprávnění k fotoaparátu</string>
+    <string name="not_recognized">Obličej nebyl rozpoznán</string>
+    <string name="preview">Obraz přední kamery</string>
+    <string name="hint_look">Podívejte se na tablet</string>
+    <string name="hint_turn">Pomalu otočte hlavu na obě strany</string>
+    <string name="hint_closer">Přibližte se</string>
+    <string name="hint_farther">Trochu se vzdalte</string>
+    <string name="hint_center">Umístěte obličej doprostřed kruhu</string>
+    <string name="hint_light">Najděte světlejší místo</string>
+    <string name="hint_other_face">Toto není stejný obličej</string>
+    <string name="enroll_done">Obličej byl přidán</string>
+    <string name="enroll_photos_off">Kontrola fotografií s vaším obličejem a touto kamerou nefunguje dobře. Zůstává vypnutá.</string>
+    <string name="enroll_failed">Kamera neodpovídá. Zavřete ostatní aplikace s kamerou a zkuste to znovu.</string>
+    <string name="done">Hotovo</string>
+</resources>

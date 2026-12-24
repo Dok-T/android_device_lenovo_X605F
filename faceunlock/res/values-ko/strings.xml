@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">얼굴 인식 잠금 해제</string>
+    <string name="app_summary">얼굴로 태블릿 열기</string>
+    <string name="use">얼굴로 잠금 해제</string>
+    <string name="add_face">얼굴 추가</string>
+    <string name="add_face_summary">몇 초 동안 전면 카메라를 바라보세요</string>
+    <string name="improve">인식률 높이기</string>
+    <string name="improve_summary">안경이나 수염이 있는 얼굴 또는 다른 조명에서의 얼굴을 추가하세요</string>
+    <string name="open_directly">바로 열기</string>
+    <string name="open_directly_on">얼굴이 인식되면 잠금 화면이 사라집니다</string>
+    <string name="open_directly_off">얼굴이 인식된 후 잠금 화면을 위로 스와이프하세요</string>
+    <string name="refuse_photos">사진 거부</string>
+    <string name="refuse_photos_summary">사진이나 화면의 흔적을 찾습니다. 본인 얼굴이 거부되면 이 옵션을 끄세요.</string>
+    <string name="delete">얼굴 데이터 삭제</string>
+    <string name="delete_message">태블릿이 더 이상 얼굴을 인식하지 않습니다.</string>
+    <string name="delete_button">삭제</string>
+    <string name="info">얼굴 인식 잠금 해제는 코드보다 덜 안전합니다. 닮은 사람이나 사진으로, 또는 자는 동안 누군가 태블릿을 얼굴 앞에 들어 잠금을 해제할 수 있습니다. 다시 시작한 후와 이따금 코드가 필요합니다. 얼굴 데이터는 태블릿을 벗어나지 않으며 이미지는 저장되지 않습니다.</string>
+    <string name="no_lock">먼저 화면 잠금을 선택하세요</string>
+    <string name="no_lock_summary">얼굴 인식 잠금 해제에는 패턴, PIN 또는 비밀번호가 필요합니다</string>
+    <string name="camera_needed">얼굴 인식 잠금 해제에는 카메라 권한이 필요합니다</string>
+    <string name="not_recognized">얼굴을 인식할 수 없음</string>
+    <string name="preview">전면 카메라 화면</string>
+    <string name="hint_look">태블릿을 바라보세요</string>
+    <string name="hint_turn">고개를 양쪽으로 천천히 돌리세요</string>
+    <string name="hint_closer">더 가까이 오세요</string>
+    <string name="hint_farther">조금 뒤로 가세요</string>
+    <string name="hint_center">얼굴을 원 가운데에 맞추세요</string>
+    <string name="hint_light">더 밝은 곳으로 이동하세요</string>
+    <string name="hint_other_face">같은 얼굴이 아닙니다</string>
+    <string name="enroll_done">얼굴이 추가되었습니다</string>
+    <string name="enroll_photos_off">사진 확인 기능이 이 얼굴과 카메라에서 잘 작동하지 않아 꺼진 상태로 유지됩니다.</string>
+    <string name="enroll_failed">카메라가 응답하지 않습니다. 다른 카메라 앱을 닫고 다시 시도하세요.</string>
+    <string name="done">완료</string>
+</resources>

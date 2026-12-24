@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Gezichtsontgrendeling</string>
+    <string name="app_summary">Open de tablet met je gezicht</string>
+    <string name="use">Ontgrendelen met je gezicht</string>
+    <string name="add_face">Je gezicht toevoegen</string>
+    <string name="add_face_summary">Kijk een paar seconden naar de camera aan de voorkant</string>
+    <string name="improve">Herkenning verbeteren</string>
+    <string name="improve_summary">Voeg je gezicht toe met een bril, een baard of ander licht</string>
+    <string name="open_directly">Direct openen</string>
+    <string name="open_directly_on">Het vergrendelscherm verdwijnt zodra je gezicht is herkend</string>
+    <string name="open_directly_off">Veeg het vergrendelscherm omhoog nadat je gezicht is herkend</string>
+    <string name="refuse_photos">Foto’s weigeren</string>
+    <string name="refuse_photos_summary">Zoekt naar tekenen van een foto of een scherm. Zet dit uit als je eigen gezicht wordt geweigerd.</string>
+    <string name="delete">Gezichtsgegevens verwijderen</string>
+    <string name="delete_message">De tablet herkent je gezicht niet meer.</string>
+    <string name="delete_button">Verwijderen</string>
+    <string name="info">Gezichtsontgrendeling is minder veilig dan een code. Iemand die op je lijkt, een foto, of iemand die de tablet voor je houdt terwijl je slaapt, kan de tablet openen. De code blijft nodig na opnieuw opstarten en af en toe. Je gezichtsgegevens verlaten de tablet nooit en er wordt geen foto bewaard.</string>
+    <string name="no_lock">Kies eerst een schermvergrendeling</string>
+    <string name="no_lock_summary">Gezichtsontgrendeling heeft een patroon, pincode of wachtwoord nodig</string>
+    <string name="camera_needed">Gezichtsontgrendeling heeft toegang tot de camera nodig</string>
+    <string name="not_recognized">Gezicht niet herkend</string>
+    <string name="preview">Beeld van de camera aan de voorkant</string>
+    <string name="hint_look">Kijk naar de tablet</string>
+    <string name="hint_turn">Draai je hoofd langzaam naar beide kanten</string>
+    <string name="hint_closer">Kom dichterbij</string>
+    <string name="hint_farther">Ga iets achteruit</string>
+    <string name="hint_center">Plaats je gezicht in het midden van de cirkel</string>
+    <string name="hint_light">Zoek een lichtere plek</string>
+    <string name="hint_other_face">Dit is niet hetzelfde gezicht</string>
+    <string name="enroll_done">Je gezicht is toegevoegd</string>
+    <string name="enroll_photos_off">De fotocontrole werkt niet goed met je gezicht en deze camera. Hij blijft uit.</string>
+    <string name="enroll_failed">De camera reageert niet. Sluit de andere camera-apps en probeer het opnieuw.</string>
+    <string name="done">Klaar</string>
+</resources>

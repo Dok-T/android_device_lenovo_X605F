@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Buka kunci dengan wajah</string>
+    <string name="app_summary">Buka tablet dengan wajah Anda</string>
+    <string name="use">Buka kunci dengan wajah Anda</string>
+    <string name="add_face">Tambahkan wajah Anda</string>
+    <string name="add_face_summary">Lihat kamera depan selama beberapa detik</string>
+    <string name="improve">Tingkatkan pengenalan</string>
+    <string name="improve_summary">Tambahkan wajah Anda dengan kacamata, janggut, atau cahaya lain</string>
+    <string name="open_directly">Buka langsung</string>
+    <string name="open_directly_on">Layar kunci hilang saat wajah Anda dikenali</string>
+    <string name="open_directly_off">Geser layar kunci ke atas setelah wajah Anda dikenali</string>
+    <string name="refuse_photos">Tolak foto</string>
+    <string name="refuse_photos_summary">Mencari tanda-tanda foto atau layar. Nonaktifkan jika wajah Anda sendiri ditolak.</string>
+    <string name="delete">Hapus data wajah</string>
+    <string name="delete_message">Tablet tidak akan mengenali wajah Anda lagi.</string>
+    <string name="delete_button">Hapus</string>
+    <string name="info">Buka kunci dengan wajah kurang aman dibandingkan kode. Orang yang mirip dengan Anda, sebuah foto, atau seseorang yang memegang tablet di depan Anda saat Anda tidur dapat membukanya. Kode tetap diperlukan setelah tablet dimulai ulang dan sesekali. Data wajah Anda tidak pernah keluar dari tablet dan tidak ada gambar yang disimpan.</string>
+    <string name="no_lock">Pilih kunci layar terlebih dahulu</string>
+    <string name="no_lock_summary">Buka kunci dengan wajah memerlukan pola, PIN, atau sandi</string>
+    <string name="camera_needed">Buka kunci dengan wajah memerlukan izin kamera</string>
+    <string name="not_recognized">Wajah tidak dikenali</string>
+    <string name="preview">Gambar kamera depan</string>
+    <string name="hint_look">Lihat ke tablet</string>
+    <string name="hint_turn">Putar kepala perlahan ke setiap sisi</string>
+    <string name="hint_closer">Mendekatlah</string>
+    <string name="hint_farther">Mundur sedikit</string>
+    <string name="hint_center">Tempatkan wajah di tengah lingkaran</string>
+    <string name="hint_light">Cari tempat yang lebih terang</string>
+    <string name="hint_other_face">Ini bukan wajah yang sama</string>
+    <string name="enroll_done">Wajah Anda telah ditambahkan</string>
+    <string name="enroll_photos_off">Pemeriksaan foto tidak bekerja baik dengan wajah Anda dan kamera ini. Fitur ini tetap nonaktif.</string>
+    <string name="enroll_failed">Kamera tidak merespons. Tutup aplikasi kamera lain dan coba lagi.</string>
+    <string name="done">Selesai</string>
+</resources>

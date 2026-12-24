@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ปลดล็อกด้วยใบหน้า</string>
+    <string name="app_summary">เปิดแท็บเล็ตด้วยใบหน้าของคุณ</string>
+    <string name="use">ปลดล็อกด้วยใบหน้าของคุณ</string>
+    <string name="add_face">เพิ่มใบหน้าของคุณ</string>
+    <string name="add_face_summary">มองกล้องหน้าสักครู่</string>
+    <string name="improve">ปรับปรุงการจดจำ</string>
+    <string name="improve_summary">เพิ่มใบหน้าขณะสวมแว่น ไว้หนวดเครา หรืออยู่ในแสงอื่น</string>
+    <string name="open_directly">เปิดทันที</string>
+    <string name="open_directly_on">หน้าจอล็อกจะหายไปเมื่อจดจำใบหน้าของคุณได้</string>
+    <string name="open_directly_off">ปัดหน้าจอล็อกขึ้นหลังจากจดจำใบหน้าของคุณได้แล้ว</string>
+    <string name="refuse_photos">ปฏิเสธรูปถ่าย</string>
+    <string name="refuse_photos_summary">ตรวจหาร่องรอยของรูปถ่ายหรือหน้าจอ ปิดตัวเลือกนี้หากใบหน้าของคุณเองถูกปฏิเสธ</string>
+    <string name="delete">ลบข้อมูลใบหน้า</string>
+    <string name="delete_message">แท็บเล็ตจะไม่จดจำใบหน้าของคุณอีกต่อไป</string>
+    <string name="delete_button">ลบ</string>
+    <string name="info">การปลดล็อกด้วยใบหน้าปลอดภัยน้อยกว่ารหัส คนที่หน้าคล้ายคุณ รูปถ่าย หรือคนที่ถือแท็บเล็ตไว้ตรงหน้าคุณขณะคุณหลับ อาจเปิดแท็บเล็ตได้ คุณยังต้องใช้รหัสหลังจากรีสตาร์ทและเป็นครั้งคราว ข้อมูลใบหน้าของคุณจะไม่ออกจากแท็บเล็ต และไม่มีการเก็บรูปภาพใดๆ</string>
+    <string name="no_lock">เลือกการล็อกหน้าจอก่อน</string>
+    <string name="no_lock_summary">การปลดล็อกด้วยใบหน้าต้องใช้รูปแบบ PIN หรือรหัสผ่าน</string>
+    <string name="camera_needed">การปลดล็อกด้วยใบหน้าต้องได้รับสิทธิ์เข้าถึงกล้อง</string>
+    <string name="not_recognized">ไม่รู้จักใบหน้านี้</string>
+    <string name="preview">ภาพจากกล้องหน้า</string>
+    <string name="hint_look">มองที่แท็บเล็ต</string>
+    <string name="hint_turn">หันศีรษะช้าๆ ไปแต่ละด้าน</string>
+    <string name="hint_closer">เข้ามาใกล้อีก</string>
+    <string name="hint_farther">ถอยออกไปเล็กน้อย</string>
+    <string name="hint_center">วางใบหน้าไว้กลางวงกลม</string>
+    <string name="hint_light">หาที่ที่สว่างกว่านี้</string>
+    <string name="hint_other_face">นี่ไม่ใช่ใบหน้าเดียวกัน</string>
+    <string name="enroll_done">เพิ่มใบหน้าของคุณแล้ว</string>
+    <string name="enroll_photos_off">การตรวจสอบรูปถ่ายทำงานได้ไม่ดีกับใบหน้าของคุณและกล้องนี้ จึงยังคงปิดอยู่</string>
+    <string name="enroll_failed">กล้องไม่ตอบสนอง ปิดแอปอื่นที่ใช้กล้องแล้วลองอีกครั้ง</string>
+    <string name="done">เสร็จสิ้น</string>
+</resources>
