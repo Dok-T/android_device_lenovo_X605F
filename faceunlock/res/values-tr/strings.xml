@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Yüzle kilit açma</string>
+    <string name="app_summary">Tableti yüzünüzle açın</string>
+    <string name="use">Yüzünüzle kilidi açın</string>
+    <string name="add_face">Yüzünüzü ekleyin</string>
+    <string name="add_face_summary">Birkaç saniye ön kameraya bakın</string>
+    <string name="improve">Tanımayı iyileştir</string>
+    <string name="improve_summary">Yüzünüzü gözlükle, sakalla veya başka bir ışıkta ekleyin</string>
+    <string name="open_directly">Doğrudan aç</string>
+    <string name="open_directly_on">Yüzünüz tanındığında kilit ekranı kaybolur</string>
+    <string name="open_directly_off">Yüzünüz tanındıktan sonra kilit ekranını yukarı kaydırın</string>
+    <string name="refuse_photos">Fotoğrafları reddet</string>
+    <string name="refuse_photos_summary">Fotoğraf veya ekran belirtilerini arar. Kendi yüzünüzü reddederse kapatın.</string>
+    <string name="delete">Yüz verilerini sil</string>
+    <string name="delete_message">Tablet artık yüzünüzü tanımayacak.</string>
+    <string name="delete_button">Sil</string>
+    <string name="info">Yüzle kilit açma, koddan daha az güvenlidir. Size benzeyen biri, bir fotoğraf veya siz uyurken tableti önünüzde tutan biri onu açabilir. Yeniden başlatmadan sonra ve zaman zaman kod yine gerekir. Yüz verileriniz tabletten asla çıkmaz ve hiçbir görüntü saklanmaz.</string>
+    <string name="no_lock">Önce bir ekran kilidi seçin</string>
+    <string name="no_lock_summary">Yüzle kilit açma için desen, PIN veya şifre gerekir</string>
+    <string name="camera_needed">Yüzle kilit açma için kamera izni gerekir</string>
+    <string name="not_recognized">Yüz tanınmadı</string>
+    <string name="preview">Ön kameranın görüntüsü</string>
+    <string name="hint_look">Tablete bakın</string>
+    <string name="hint_turn">Başınızı yavaşça iki yana çevirin</string>
+    <string name="hint_closer">Yaklaşın</string>
+    <string name="hint_farther">Biraz uzaklaşın</string>
+    <string name="hint_center">Yüzünüzü dairenin ortasına getirin</string>
+    <string name="hint_light">Daha aydınlık bir yer bulun</string>
+    <string name="hint_other_face">Bu aynı yüz değil</string>
+    <string name="enroll_done">Yüzünüz eklendi</string>
+    <string name="enroll_photos_off">Fotoğraf denetimi yüzünüzle ve bu kamerayla iyi çalışmıyor. Kapalı kalacak.</string>
+    <string name="enroll_failed">Kamera yanıt vermiyor. Diğer kamera uygulamalarını kapatıp yeniden deneyin.</string>
+    <string name="done">Bitti</string>
+</resources>

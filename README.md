@@ -103,3 +103,20 @@ Battery | capacity, cycles, current, voltage, temperature, charge limit, charge 
 - After three failed starts in a row, the settings are not applied until the user asks for it.
 - `hardware/light/` is the light service: it mixes the red, green and blue LEDs, plays the effects and reads `persist.x605f.led.*`.
 - Tested on a PC only (Robolectric tests of the app, unit tests of the light service). Not tested on the tablet.
+
+## Face unlock
+
+`faceunlock/` adds "Face unlock" to Settings > Security. It works on the tablet only, without Google services: no network permission, no picture kept, only 128 numbers for each sample of the face.
+
+part | role
+----:|:----
+`jni/` | small engine for the models: YuNet finds the face, SFace measures it, MiniFASNet looks for the signs of a photo or a screen
+`FaceTrustService` | Android trust agent: looks for the owner for 8 seconds when the screen turns on, never when another app uses a camera
+`EnrollActivity` | takes 10 samples, up to three looks (glasses, beard, other light)
+`tools/convert_models.py` | writes `assets/` from the ONNX files, whose SHA-256 it checks
+
+- Less safe than a code: the front camera has no depth sensor. A photo, a look-alike or a sleeping owner can open the tablet. The photo check only makes it harder, and turns itself off at the enrolment when it does not work with the face and the camera.
+- Android asks for the code after a restart, after 5 refused faces, and by its own rules: 72 hours at most, and 4 hours after a face unlock on Android 10.
+- On Android 10 the app sets `trust_agents_extend_unlock` to 0, without which a trust agent cannot open a locked tablet. It gives the old value back when face unlock is turned off.
+- Tested on a PC only: engine against ONNX Runtime and OpenCV, 300 pairs of public photos, Robolectric tests of the app on Android 9 and 10. Not tested on the tablet.
+- Sources and licences of the models: `faceunlock/NOTICE`.

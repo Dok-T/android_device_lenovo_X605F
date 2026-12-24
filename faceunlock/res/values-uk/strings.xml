@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Розблокування обличчям</string>
+    <string name="app_summary">Відкривайте планшет обличчям</string>
+    <string name="use">Розблоковувати обличчям</string>
+    <string name="add_face">Додати обличчя</string>
+    <string name="add_face_summary">Дивіться в передню камеру кілька секунд</string>
+    <string name="improve">Покращити розпізнавання</string>
+    <string name="improve_summary">Додайте обличчя в окулярах, з бородою або за іншого освітлення</string>
+    <string name="open_directly">Відкривати одразу</string>
+    <string name="open_directly_on">Екран блокування зникає, коли обличчя розпізнано</string>
+    <string name="open_directly_off">Коли обличчя розпізнано, проведіть екраном блокування вгору</string>
+    <string name="refuse_photos">Відхиляти фотографії</string>
+    <string name="refuse_photos_summary">Шукає ознаки фотографії або екрана. Вимкніть, якщо відхиляється ваше власне обличчя.</string>
+    <string name="delete">Видалити дані обличчя</string>
+    <string name="delete_message">Планшет більше не впізнаватиме ваше обличчя.</string>
+    <string name="delete_button">Видалити</string>
+    <string name="info">Розблокування обличчям менш надійне, ніж код. Планшет може відкрити схожа на вас людина, фотографія або той, хто піднесе його до вас уві сні. Код усе ще потрібен після перезапуску й час від часу. Дані обличчя ніколи не залишають планшет, зображення не зберігаються.</string>
+    <string name="no_lock">Спочатку виберіть блокування екрана</string>
+    <string name="no_lock_summary">Для розблокування обличчям потрібен ключ, PIN-код або пароль</string>
+    <string name="camera_needed">Для розблокування обличчям потрібен доступ до камери</string>
+    <string name="not_recognized">Обличчя не розпізнано</string>
+    <string name="preview">Зображення передньої камери</string>
+    <string name="hint_look">Подивіться на планшет</string>
+    <string name="hint_turn">Повільно поверніть голову в обидва боки</string>
+    <string name="hint_closer">Підійдіть ближче</string>
+    <string name="hint_farther">Відсуньтеся трохи</string>
+    <string name="hint_center">Розмістіть обличчя в центрі кола</string>
+    <string name="hint_light">Знайдіть світліше місце</string>
+    <string name="hint_other_face">Це інше обличчя</string>
+    <string name="enroll_done">Обличчя додано</string>
+    <string name="enroll_photos_off">Перевірка фотографій погано працює з вашим обличчям і цією камерою. Вона залишається вимкненою.</string>
+    <string name="enroll_failed">Камера не відповідає. Закрийте інші програми з камерою та спробуйте ще раз.</string>
+    <string name="done">Готово</string>
+</resources>

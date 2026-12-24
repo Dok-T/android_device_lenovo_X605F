@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">人脸解锁</string>
+    <string name="app_summary">用面部打开平板电脑</string>
+    <string name="use">使用面部解锁</string>
+    <string name="add_face">添加您的面部</string>
+    <string name="add_face_summary">注视前置摄像头几秒钟</string>
+    <string name="improve">提高识别率</string>
+    <string name="improve_summary">添加戴眼镜、留胡须或不同光线下的面部</string>
+    <string name="open_directly">直接打开</string>
+    <string name="open_directly_on">识别到您的面部后，锁定屏幕会自动消失</string>
+    <string name="open_directly_off">识别到您的面部后，向上滑动锁定屏幕</string>
+    <string name="refuse_photos">拒绝照片</string>
+    <string name="refuse_photos_summary">检查照片或屏幕的迹象。如果您本人被拒绝，请将其关闭。</string>
+    <string name="delete">删除面部数据</string>
+    <string name="delete_message">平板电脑将不再识别您的面部。</string>
+    <string name="delete_button">删除</string>
+    <string name="info">人脸解锁不如密码安全。与您长相相似的人、照片，或在您睡觉时将平板电脑举到您面前的人，都可能将其打开。重新启动后以及隔一段时间仍需输入密码。您的面部数据绝不会离开平板电脑，也不会保存任何图像。</string>
+    <string name="no_lock">请先选择屏幕锁定方式</string>
+    <string name="no_lock_summary">人脸解锁需要图案、PIN 码或密码</string>
+    <string name="camera_needed">人脸解锁需要相机权限</string>
+    <string name="not_recognized">无法识别面部</string>
+    <string name="preview">前置摄像头画面</string>
+    <string name="hint_look">请注视平板电脑</string>
+    <string name="hint_turn">请慢慢向两侧转头</string>
+    <string name="hint_closer">请靠近一些</string>
+    <string name="hint_farther">请稍微后退</string>
+    <string name="hint_center">请将面部置于圆圈中央</string>
+    <string name="hint_light">请到更明亮的地方</string>
+    <string name="hint_other_face">这不是同一张面孔</string>
+    <string name="enroll_done">已添加您的面部</string>
+    <string name="enroll_photos_off">照片检测功能不太适合您的面部和此摄像头，将保持关闭。</string>
+    <string name="enroll_failed">相机没有响应。请关闭其他相机应用，然后重试。</string>
+    <string name="done">完成</string>
+</resources>

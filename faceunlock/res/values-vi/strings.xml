@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mở khóa bằng khuôn mặt</string>
+    <string name="app_summary">Mở máy tính bảng bằng khuôn mặt</string>
+    <string name="use">Mở khóa bằng khuôn mặt của bạn</string>
+    <string name="add_face">Thêm khuôn mặt của bạn</string>
+    <string name="add_face_summary">Nhìn vào camera trước trong vài giây</string>
+    <string name="improve">Cải thiện nhận dạng</string>
+    <string name="improve_summary">Thêm khuôn mặt khi đeo kính, có râu hoặc trong ánh sáng khác</string>
+    <string name="open_directly">Mở trực tiếp</string>
+    <string name="open_directly_on">Màn hình khóa biến mất khi khuôn mặt của bạn được nhận ra</string>
+    <string name="open_directly_off">Vuốt màn hình khóa lên sau khi khuôn mặt của bạn được nhận ra</string>
+    <string name="refuse_photos">Từ chối ảnh chụp</string>
+    <string name="refuse_photos_summary">Tìm dấu hiệu của ảnh chụp hoặc màn hình. Hãy tắt nếu chính khuôn mặt của bạn bị từ chối.</string>
+    <string name="delete">Xóa dữ liệu khuôn mặt</string>
+    <string name="delete_message">Máy tính bảng sẽ không còn nhận ra khuôn mặt của bạn.</string>
+    <string name="delete_button">Xóa</string>
+    <string name="info">Mở khóa bằng khuôn mặt kém an toàn hơn mã. Người trông giống bạn, một bức ảnh, hoặc ai đó giơ máy trước mặt bạn khi bạn ngủ có thể mở được máy. Vẫn cần mã sau khi khởi động lại và thỉnh thoảng. Dữ liệu khuôn mặt không bao giờ rời khỏi máy và không có hình ảnh nào được lưu.</string>
+    <string name="no_lock">Hãy chọn khóa màn hình trước</string>
+    <string name="no_lock_summary">Mở khóa bằng khuôn mặt cần có hình mở khóa, mã PIN hoặc mật khẩu</string>
+    <string name="camera_needed">Mở khóa bằng khuôn mặt cần quyền truy cập camera</string>
+    <string name="not_recognized">Không nhận ra khuôn mặt</string>
+    <string name="preview">Hình ảnh từ camera trước</string>
+    <string name="hint_look">Nhìn vào máy tính bảng</string>
+    <string name="hint_turn">Từ từ quay đầu sang từng bên</string>
+    <string name="hint_closer">Lại gần hơn</string>
+    <string name="hint_farther">Lùi ra một chút</string>
+    <string name="hint_center">Đặt khuôn mặt vào giữa vòng tròn</string>
+    <string name="hint_light">Tìm nơi sáng hơn</string>
+    <string name="hint_other_face">Đây không phải cùng một khuôn mặt</string>
+    <string name="enroll_done">Đã thêm khuôn mặt của bạn</string>
+    <string name="enroll_photos_off">Tính năng kiểm tra ảnh không hoạt động tốt với khuôn mặt của bạn và camera này. Tính năng này vẫn tắt.</string>
+    <string name="enroll_failed">Camera không phản hồi. Hãy đóng các ứng dụng camera khác rồi thử lại.</string>
+    <string name="done">Xong</string>
+</resources>

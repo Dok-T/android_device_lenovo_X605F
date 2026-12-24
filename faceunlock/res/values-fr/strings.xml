@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Déverrouillage par le visage</string>
+    <string name="app_summary">Ouvrir la tablette avec le visage</string>
+    <string name="use">Déverrouiller avec le visage</string>
+    <string name="add_face">Ajouter votre visage</string>
+    <string name="add_face_summary">Regardez la caméra avant pendant quelques secondes</string>
+    <string name="improve">Améliorer la reconnaissance</string>
+    <string name="improve_summary">Ajoutez votre visage avec des lunettes, une barbe ou une autre lumière</string>
+    <string name="open_directly">Ouvrir directement</string>
+    <string name="open_directly_on">L’écran de verrouillage disparaît dès que votre visage est reconnu</string>
+    <string name="open_directly_off">Balayez l’écran de verrouillage vers le haut une fois votre visage reconnu</string>
+    <string name="refuse_photos">Refuser les photos</string>
+    <string name="refuse_photos_summary">Cherche les signes d’une photo ou d’un écran. À désactiver si votre propre visage est refusé.</string>
+    <string name="delete">Supprimer les données du visage</string>
+    <string name="delete_message">La tablette ne reconnaîtra plus votre visage.</string>
+    <string name="delete_button">Supprimer</string>
+    <string name="info">Le déverrouillage par le visage est moins sûr qu’un code. Une personne qui vous ressemble, une photo, ou quelqu’un qui tient la tablette devant vous pendant votre sommeil peut l’ouvrir. Le code reste demandé après un redémarrage et de temps en temps. Les données de votre visage ne quittent jamais la tablette et aucune image n’est gardée.</string>
+    <string name="no_lock">Choisissez d’abord un verrouillage de l’écran</string>
+    <string name="no_lock_summary">Le déverrouillage par le visage demande un schéma, un code ou un mot de passe</string>
+    <string name="camera_needed">Le déverrouillage par le visage a besoin de l’autorisation de la caméra</string>
+    <string name="not_recognized">Visage non reconnu</string>
+    <string name="preview">Image de la caméra avant</string>
+    <string name="hint_look">Regardez la tablette</string>
+    <string name="hint_turn">Tournez lentement la tête de chaque côté</string>
+    <string name="hint_closer">Approchez-vous</string>
+    <string name="hint_farther">Reculez un peu</string>
+    <string name="hint_center">Placez votre visage au milieu du cercle</string>
+    <string name="hint_light">Cherchez un endroit plus éclairé</string>
+    <string name="hint_other_face">Ce n’est pas le même visage</string>
+    <string name="enroll_done">Votre visage est ajouté</string>
+    <string name="enroll_photos_off">Le contrôle des photos marche mal avec votre visage et cette caméra. Il reste désactivé.</string>
+    <string name="enroll_failed">La caméra ne répond pas. Fermez les autres applications qui l’utilisent et réessayez.</string>
+    <string name="done">Terminé</string>
+</resources>

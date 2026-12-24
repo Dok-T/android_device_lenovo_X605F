@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">चेहरे से अनलॉक</string>
+    <string name="app_summary">अपने चेहरे से टैबलेट खोलें</string>
+    <string name="use">अपने चेहरे से अनलॉक करें</string>
+    <string name="add_face">अपना चेहरा जोड़ें</string>
+    <string name="add_face_summary">कुछ सेकंड तक सामने वाले कैमरे को देखें</string>
+    <string name="improve">पहचान बेहतर करें</string>
+    <string name="improve_summary">चश्मे, दाढ़ी या दूसरी रोशनी में अपना चेहरा जोड़ें</string>
+    <string name="open_directly">सीधे खोलें</string>
+    <string name="open_directly_on">आपका चेहरा पहचाने जाने पर लॉक स्क्रीन हट जाती है</string>
+    <string name="open_directly_off">आपका चेहरा पहचाने जाने के बाद लॉक स्क्रीन को ऊपर स्वाइप करें</string>
+    <string name="refuse_photos">फ़ोटो अस्वीकार करें</string>
+    <string name="refuse_photos_summary">फ़ोटो या स्क्रीन के संकेत खोजता है। अगर आपका अपना चेहरा अस्वीकार हो, तो इसे बंद करें।</string>
+    <string name="delete">चेहरे का डेटा मिटाएं</string>
+    <string name="delete_message">टैबलेट अब आपका चेहरा नहीं पहचानेगा।</string>
+    <string name="delete_button">मिटाएं</string>
+    <string name="info">चेहरे से अनलॉक करना कोड से कम सुरक्षित है। आपके जैसा दिखने वाला व्यक्ति, कोई फ़ोटो, या आपके सोते समय टैबलेट को आपके सामने रखने वाला व्यक्ति इसे खोल सकता है। रीस्टार्ट के बाद और समय-समय पर कोड की ज़रूरत बनी रहती है। आपके चेहरे का डेटा कभी टैबलेट से बाहर नहीं जाता और कोई तस्वीर नहीं रखी जाती।</string>
+    <string name="no_lock">पहले स्क्रीन लॉक चुनें</string>
+    <string name="no_lock_summary">चेहरे से अनलॉक के लिए पैटर्न, पिन या पासवर्ड ज़रूरी है</string>
+    <string name="camera_needed">चेहरे से अनलॉक के लिए कैमरे की अनुमति ज़रूरी है</string>
+    <string name="not_recognized">चेहरा नहीं पहचाना गया</string>
+    <string name="preview">सामने वाले कैमरे की तस्वीर</string>
+    <string name="hint_look">टैबलेट की ओर देखें</string>
+    <string name="hint_turn">अपना सिर धीरे-धीरे दोनों तरफ़ घुमाएं</string>
+    <string name="hint_closer">पास आएं</string>
+    <string name="hint_farther">थोड़ा पीछे जाएं</string>
+    <string name="hint_center">अपना चेहरा गोले के बीच में रखें</string>
+    <string name="hint_light">ज़्यादा रोशनी वाली जगह पर जाएं</string>
+    <string name="hint_other_face">यह वही चेहरा नहीं है</string>
+    <string name="enroll_done">आपका चेहरा जोड़ दिया गया</string>
+    <string name="enroll_photos_off">फ़ोटो की जांच आपके चेहरे और इस कैमरे के साथ ठीक से काम नहीं करती। यह बंद रहेगी।</string>
+    <string name="enroll_failed">कैमरा जवाब नहीं दे रहा है। कैमरे वाले दूसरे ऐप्लिकेशन बंद करें और फिर कोशिश करें।</string>
+    <string name="done">हो गया</string>
+</resources>

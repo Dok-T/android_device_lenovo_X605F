@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Desbloqueio facial</string>
+    <string name="app_summary">Abrir o tablet com o rosto</string>
+    <string name="use">Desbloquear com o rosto</string>
+    <string name="add_face">Adicionar o seu rosto</string>
+    <string name="add_face_summary">Olhe para a câmara frontal durante alguns segundos</string>
+    <string name="improve">Melhorar o reconhecimento</string>
+    <string name="improve_summary">Adicione o seu rosto com óculos, com barba ou com outra luz</string>
+    <string name="open_directly">Abrir diretamente</string>
+    <string name="open_directly_on">O ecrã de bloqueio desaparece quando o seu rosto é reconhecido</string>
+    <string name="open_directly_off">Deslize o ecrã de bloqueio para cima depois de o seu rosto ser reconhecido</string>
+    <string name="refuse_photos">Recusar fotografias</string>
+    <string name="refuse_photos_summary">Procura sinais de uma fotografia ou de um ecrã. Desative se o seu próprio rosto for recusado.</string>
+    <string name="delete">Eliminar os dados do rosto</string>
+    <string name="delete_message">O tablet deixará de reconhecer o seu rosto.</string>
+    <string name="delete_button">Eliminar</string>
+    <string name="info">O desbloqueio facial é menos seguro do que um código. Uma pessoa parecida consigo, uma fotografia ou alguém que segure o tablet à sua frente enquanto dorme pode abri-lo. O código continua a ser necessário após um reinício e de vez em quando. Os dados do seu rosto nunca saem do tablet e nenhuma imagem é guardada.</string>
+    <string name="no_lock">Escolha primeiro um bloqueio de ecrã</string>
+    <string name="no_lock_summary">O desbloqueio facial precisa de um padrão, um PIN ou uma palavra-passe</string>
+    <string name="camera_needed">O desbloqueio facial precisa da autorização da câmara</string>
+    <string name="not_recognized">Rosto não reconhecido</string>
+    <string name="preview">Imagem da câmara frontal</string>
+    <string name="hint_look">Olhe para o tablet</string>
+    <string name="hint_turn">Vire a cabeça devagar para cada lado</string>
+    <string name="hint_closer">Aproxime-se</string>
+    <string name="hint_farther">Afaste-se um pouco</string>
+    <string name="hint_center">Coloque o rosto no meio do círculo</string>
+    <string name="hint_light">Procure um local com mais luz</string>
+    <string name="hint_other_face">Este não é o mesmo rosto</string>
+    <string name="enroll_done">O seu rosto foi adicionado</string>
+    <string name="enroll_photos_off">A verificação de fotografias não funciona bem com o seu rosto e esta câmara. Continua desativada.</string>
+    <string name="enroll_failed">A câmara não responde. Feche as outras aplicações de câmara e tente novamente.</string>
+    <string name="done">Concluído</string>
+</resources>
