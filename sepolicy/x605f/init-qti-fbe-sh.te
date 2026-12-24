@@ -1,3 +1,0 @@
-# init.qti.qseecomd.sh loops on getprop, run from the vendor toybox, until qseecomd is ready.
-# init waits for it, so a denial here stops the boot on the first logo.
-allow init-qti-fbe-sh vendor_toolbox_exec:file rx_file_perms;

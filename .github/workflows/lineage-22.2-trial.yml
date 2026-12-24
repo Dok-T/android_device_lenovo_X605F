@@ -1,0 +1,47 @@
+name: LineageOS 22.2 trial
+run-name: LineageOS 22.2 trial (Android 15, X605F), ${{ inputs.goals }}
+# Is the Android 15 tree of the TB-X605F right? The analysis reads every Android.bp and Android.mk file with this tree,
+# then the parts written for the tablet are compiled: SELinux policy, light and touch services, libinit, Wi-Fi address.
+# No Lenovo or Qualcomm file, no release, no signing key. Nothing from here can start on the tablet.
+# The same file on main builds a generic system image.
+on:
+  workflow_dispatch:
+    inputs:
+      goals:
+        type: string
+        description: What to build, "nothing" for the analysis only
+        default: selinux_policy android.hardware.light-service.x605f vendor.lineage.touch-service.x605f libinit_x605f libwcnss_qmi WifiOverlayX605F
+      minutes:
+        type: string
+        description: Minutes after the start of a job when its build stops
+        default: "300"
+      from:
+        type: string
+        description: Go on from the state of another run, <run id>/<part>. Empty, start from nothing
+        default: ""
+permissions:
+  actions: read
+  contents: read
+# Not the group of main: the two trials can run at the same time
+concurrency:
+  group: lineage-22.2-trial-x605f
+  cancel-in-progress: false
+jobs:
+  part1:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Checks of the tree
+        run: bash tools/ci/check_tree.sh
+      - uses: ./.github/actions/split-part
+        with:
+          part: 1
+          from: ${{ inputs.from }}
+          minutes: ${{ inputs.minutes }}
+          branch: lineage-22.2
+          lunch: lineage_X605F-bp1a-userdebug
+          goals: ${{ inputs.goals }}
+          device: device/lenovo/X605F

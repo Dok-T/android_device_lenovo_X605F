@@ -1,3 +1,0 @@
-allow cnd self:capability { net_raw };
-
-allow cnd system_wpa_socket:sock_file { unlink };

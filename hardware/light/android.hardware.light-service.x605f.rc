@@ -1,0 +1,9 @@
+service vendor.light-default /vendor/bin/hw/android.hardware.light-service.x605f
+    interface aidl android.hardware.light.ILights/default
+    class hal
+    user system
+    group system wakelock
+    # wake lock of the blinking LED
+    capabilities BLOCK_SUSPEND
+    # shutting off lights while powering-off
+    shutdown critical

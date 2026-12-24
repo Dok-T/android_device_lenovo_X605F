@@ -1,0 +1,19 @@
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+// Reads the Wi-Fi MAC address in the persist partition, for wcnss_service
+cc_library_shared {
+    name: "libwcnss_qmi",
+    vendor: true,
+    srcs: ["wcnss_qmi_client.c"],
+    cflags: [
+        "-DWCNSS_QMI",
+        "-Wall",
+    ],
+    export_include_dirs: ["."],
+    shared_libs: [
+        "libcutils",
+        "liblog",
+        "libutils",
+    ],
+}

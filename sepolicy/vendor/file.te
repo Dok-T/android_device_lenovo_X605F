@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Country settings of Lenovo, on their own partition
+type lenovocust_file, file_type;
+# Switches of the touchscreen and of the screen colours
+type sysfs_x605f, fs_type, sysfs_type;

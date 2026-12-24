@@ -1,49 +1,43 @@
-# TB-X605F · LineageOS 17.1 bring-up
+# TB-X605F · LineageOS 22.2 (Android 15) bring-up
 
-Experimental Wi-Fi tablet target. No boot, hardware or OTA validation yet. Do not flash a Xiaomi kernel or a TB-X605FC image. The source tree follows [Yahoo-Mike's LineageOS 16.0 work](https://github.com/Yahoo-Mike/android_device_lenovo_X605F/tree/9e23ad352689905fffd448006658bbdf7d745527) with its original copyright and licensing. The inherited fingerprint is different from the September 2019 test unit.
+**Work in progress. This branch has never made an image, and nothing of it has run on the tablet.** For a ROM, take the [releases](https://github.com/Dok-T/android_device_lenovo_X605F/releases) of LineageOS 16.0.
 
-### Kernel and Wi-Fi
+Wi-Fi tablet Lenovo Tab M10 TB-X605F (SDA450, sources for msm8953), with the 4.19 kernel of the [kernel repository](https://github.com/Dok-T/android_kernel_lenovo_X605F/tree/4.19).
 
-The 4.19 kernel of the [kernel repository](https://github.com/Dok-T/android_kernel_lenovo_X605F/tree/4.19) is the default: run `bash tools/fetch-kernel-4.19.sh` in the device tree. The 3.18 source is still needed for the kernel headers of the HALs. `X605F_KERNEL_4_19 := false` builds the 3.18 kernel instead.
+### Where the port is
 
-WPA3: LineageOS 17.1 builds wpa_supplicant with `CONFIG_SAE`, the manifest declares supplicant 1.2, which Android 10 needs to ask for WPA3, and the 4.19 Wi-Fi driver advertises SAE. The support of the Wi-Fi firmware is not proven. 5 GHz is enabled. Nothing of this branch has run on the tablet.
+step | state
+----:|:-----
+Product configuration (`lunch lineage_X605F-bp1a-userdebug`) | passes on a PC
+Analysis of the whole source tree | to do, in the CI
+SELinux policy, light service, touch service, libinit | written, never compiled
+Images | to do
+Start on the tablet | to do
 
-### Models
+Not ported yet, the files are here but not built: `parts/` (tablet settings), `viper/`, `ksu-next/`, `bootanimation/`, `x605l/` (4G model). The empty `Android.mk` of this folder keeps the build away from them.
 
-One ROM for the Wi-Fi TB-X605F and the 4G TB-X605L. At boot, `init/init_x605f.cpp` reads `ro.boot.baseband`, which LK sets from the chip: `apq` for the SDA450 of the TB-X605F, `msm` for the SDM450 of the TB-X605L. On the TB-X605L it sets `ro.boot.product.hardware.sku` to `lte`, and Android then reads the files that [`x605l/`](x605l) installs: radio interfaces, telephony feature and SMS. On the TB-X605F it sets `ro.radio.noril`, and the tablet settings app disables the SMS, SIM toolkit and cell broadcast apps. The kernel image needs the device trees of both models, which `tools/ci/check_boot_dtb.py` checks.
+### Known obstacles
 
-The TB-X605L has never been tested. Owners report mobile data and SMS, but no voice calls, with [Ubuntu Touch](https://devices.ubuntu-touch.io/device/x605). Never write `modem`, `modemst1`, `modemst2`, `fsg` or `persist` on this model: they hold the IMEI and the radio calibration.
+- **Partition table in the kernel image.** The device tree of the 4.19 kernel has an `android,fstab` node with `vendor` only. The first stage of init reads that node before `fstab.qcom`, and then does not mount `/system`. The boot image of this version needs device trees without that node.
+- **Lenovo files of Android 9.** Camera, sound, GPS, Bluetooth and DRM come from the stock ROM. How they behave on Android 15 is unknown.
+- **Partitions.** The table of the tablet stays as it is: 3 GB for `system`, with `product` and `system_ext` inside, and 1 GB for `vendor`.
+- **Data.** `/data` must be formatted. It is not encrypted: there is no `metadata` partition.
 
 ### Build
 
-Actions → LineageOS 17.1 build → Run workflow, or push a commit containing `[build]`. Other pushes run the preflight only. The workflow adapts the [LibreHU Android 9 build](https://github.com/LibreHU/android_device_alps_ac8257_demo/blob/46130f29578b784d72475d99d450618fd27f3743/.github/workflows/lineage-build.yml) for X605F. It uses an enforcing kernel command line, ccache and Git LFS. Build outputs are boot.img, system.img.zst, a manifest and checksums, retained for 14 days. These images use the public test keys. No LibreHU keys are used.
+- Device tree in `device/lenovo/X605F`, then `bash tools/fetch-kernel-4.19.sh` there: it downloads the kernel image and checks it.
+- [Kernel source](https://github.com/Dok-T/android_kernel_lenovo_X605F/tree/4.19) in `kernel/lenovo/X605F`, for the headers only.
+- Lenovo files in `vendor/lenovo/X605F`. The tree is analysed without them, but the result cannot start.
+- `source build/envsetup.sh && lunch lineage_X605F-bp1a-userdebug`
 
-### Releases
+`bash tools/ci/check_tree.sh` checks this tree without the Android sources.
 
-As LibreHU publishes its ROM builds, a manual build of `lineage-17.1` with `publish` ticked becomes a public prerelease `lineage-17.1-<YYYYMMDD-HHMM>-<commit>` (build date from `ro.build.date.utc`). It holds the signed zip for TWRP (boot, system and vendor), build.prop, manifest.xml and SHA256SUMS, or boot.img and system.img.zst in place of the zip when `ota` is unticked; both contain Lenovo and Qualcomm proprietary files. `lineage-publish-existing.yml` publishes a build of the last 14 days from its artifacts; `lineage-delete-release.yml` deletes one build release. Not tested on the tablet.
+Actions → LineageOS 22.2 trial → Run workflow, on this branch: analysis, then the parts written for the tablet. It uses the free GitHub computers, which stop after 6 hours: `tools/ci/split/` keeps the state of a build for the next job. No release and no signing key.
 
-### OTA
+### Sources
 
-Run the workflow manually with `ota` (ticked by default). The job builds target files, signs them with the private keys in the `X605F_SIGNING_KEYS` secret and makes a signed OTA zip, following the [LineageOS signing guide](https://wiki.lineageos.org/signing_builds). With `ota` and `publish`, the zip joins the build release and its entry is added to the version channel on branch `ota`.
-
-Each LineageOS version has its own channel. `lineage.updater.uri` in system.prop points this 17.1 tree at `17.1/{device}.json` (Android 9 caps a property value at 91 bytes), so a 17.1 tablet never receives another version. The OTA zip contains the system, vendor and boot images, so it redistributes Lenovo and Qualcomm proprietary files. 
-
-**Do not flash `lineage-16.0-20261222-0721-1568fb2`:** it was built without these M10 files and most likely cannot start.
-
-### Inputs
-
-- Place the device tree in `device/lenovo/X605F` and run `bash tools/restore-prebuilts.sh` from that directory to fetch the two Wi-Fi files.
-- Place [vendor](https://github.com/Dok-T/android_vendor_lenovo_X605F) in `vendor/lenovo/X605F` and run its fetch-blobs.sh.
-- Use [official-3.18.120](https://github.com/Dok-T/android_kernel_lenovo_X605F/tree/official-3.18.120) at `kernel/lenovo/X605F`. The defconfig is m10_msmcortex_defconfig. Copy the `_m10`/`-m10` files over `msm8953.dtsi` and the two `dsi-panel-*-ft8201-1080p-video.dtsi`, as its AndroidKernel.mk does (the workflow does it): otherwise nothing mounts `/system`. Do not assume compatibility with stock WLAN modules.
-- For iwpriv, populate hardware/iwpriv/src from LineageOS/android_external_wireless-tools at 91d69aa6978517b0bf615656b3bd7178585230d6 without its Android.mk. The workflow handles this automatically. Android 9 bionic lacks `<net/if_ether.h>`, so hardware/iwpriv adds a small compatibility header and builds with `-D_BSD_SOURCE`.
-- Use `lunch lineage_X605F-userdebug` and `m systemimage bootimage` in an Android 10 build environment.
-
-### Upstream notes
-
-# device tree for Lenovo Smart Tab M10 wifi (TB-X605F)
-
-## Release info
-This is a work in progress.
+- The choice of the services, the init scripts and the audio policy follow [mithorium-common](https://github.com/LineageOS/android_device_xiaomi_mithorium-common/tree/lineage-22.2) and [Mi8937](https://github.com/LineageOS/android_device_xiaomi_Mi8937/tree/lineage-22.2) of LineageOS, which run the same Qualcomm sources with a 4.19 kernel.
+- The first tree of this tablet is [Yahoo-Mike's LineageOS 16.0 work](https://github.com/Yahoo-Mike/android_device_lenovo_X605F/tree/9e23ad352689905fffd448006658bbdf7d745527), with its original copyright and licensing.
 
 ### About Device
 
@@ -77,31 +71,3 @@ audio | 2 x 3W full-range speakers
 microphone | 3 fair-field mics (DSP DBMD5VT181P4BNl)
 bluetooth | Actions Semiconductor ATS2825
 power | 12V 2A
-
-To build:
-
-```
-source build/envsetup.sh
-brunch lineage_X605F-eng
-```
-
-## Tablet settings
-
-`parts/` adds a "Tablet settings" page to the Android settings. Settings that the running kernel lacks are hidden.
-
-page | settings
-----:|:-------
-Profiles | standard, two battery savers, performance, games, own profiles, a quick settings tile, a profile while charging or on low battery
-Monitor | live processor, graphics and memory graphs, temperatures
-LED | modes and effects, two colours, brightness, colour and effect for each app, charging colours
-Display | colour balance, saturation, contrast, brightness and hue (4.19 kernel)
-Touch | double tap to wake, vibration strength
-Processor | lowest and highest speed, governor and its delays, active cores, touch and app boost
-Graphics | lowest and highest speed, governor, sleep delay
-Memory, storage and network | swap, caches, write-back, disk scheduler and read-ahead, TCP
-Battery | capacity, cycles, current, voltage, temperature, charge limit, charge current
-
-- The app stores each choice in a `persist.x605f.*` property. `parts/init.x605f.settings.rc` writes it to the kernel, at the end of the boot and at each change.
-- After three failed starts in a row, the settings are not applied until the user asks for it.
-- `hardware/light/` is the light service: it mixes the red, green and blue LEDs, plays the effects and reads `persist.x605f.led.*`.
-- Tested on a PC only (Robolectric tests of the app, unit tests of the light service). Not tested on the tablet.

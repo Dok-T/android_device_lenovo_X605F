@@ -1,0 +1,5 @@
+service vendor.touch-hal-x605f /vendor/bin/hw/vendor.lineage.touch-service.x605f
+    interface aidl vendor.lineage.touch.ITouchscreenGesture/default
+    class hal
+    user system
+    group system

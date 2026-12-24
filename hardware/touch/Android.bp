@@ -1,16 +1,19 @@
+//
+// SPDX-License-Identifier: Apache-2.0
+//
 // Touchscreen gestures, see service.cpp
 cc_binary {
-    name: "vendor.lineage.touch@1.0-service.x605f",
-    defaults: ["hidl_defaults"],
-    init_rc: ["vendor.lineage.touch@1.0-service.x605f.rc"],
+    name: "vendor.lineage.touch-service.x605f",
+    init_rc: ["vendor.lineage.touch-service.x605f.rc"],
+    vintf_fragments: ["vendor.lineage.touch-service.x605f.xml"],
     relative_install_path: "hw",
     vendor: true,
+    cflags: ["-Wall"],
     srcs: ["service.cpp"],
     shared_libs: [
-        "libhidlbase",
-        "libhidltransport",
+        "libbase",
+        "libbinder_ndk",
         "liblog",
-        "libutils",
-        "vendor.lineage.touch@1.0",
+        "vendor.lineage.touch-V1-ndk",
     ],
 }

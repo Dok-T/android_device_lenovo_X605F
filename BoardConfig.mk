@@ -1,32 +1,13 @@
 #
 # Copyright 2019 The Android Open Source Project
 #
-# Licensed under the Apache License, Version 2.0 (the "License");
-# you may not use this file except in compliance with the License.
-# You may obtain a copy of the License at
-#
-#      http://www.apache.org/licenses/LICENSE-2.0
-#
-# Unless required by applicable law or agreed to in writing, software
-# distributed under the License is distributed on an "AS IS" BASIS,
-# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-# See the License for the specific language governing permissions and
-# limitations under the License.
+# SPDX-License-Identifier: Apache-2.0
 #
 
-# This contains the module build definitions for the hardware-specific
-# components for this device.
-#
-# As much as possible, those components should be built unconditionally,
-# with device-specific names to avoid collisions, to avoid device-specific
-# bitrot and build breakages. Building a component unconditionally does
-# *not* include it on all devices, so it is safe even with hardware-specific
-# components.
-
-LOCAL_PATH := device/lenovo/X605F
+DEVICE_PATH := device/lenovo/X605F
 BOARD_VENDOR := lenovo
 
-# Architecture
+# Architecture. The 64-bit part is the one of the generic image, so its compiled objects can be used again.
 TARGET_ARCH := arm64
 TARGET_ARCH_VARIANT := armv8-a
 TARGET_CPU_ABI := arm64-v8a
@@ -39,237 +20,126 @@ TARGET_2ND_CPU_ABI := armeabi-v7a
 TARGET_2ND_CPU_ABI2 := armeabi
 TARGET_2ND_CPU_VARIANT := cortex-a53
 
-# binder
-TARGET_USES_64_BIT_BINDER := true
+# Asserts
+TARGET_OTA_ASSERT_DEVICE := X605,X605F,TB-X605F,.X605F,X605L,TB-X605L,.X605L
 
-# Boot animation: the LineageOS one, turned for a tablet held in landscape (bootanimation/Android.mk).
-# "=" on purpose: TARGET_OUT_INTERMEDIATES comes later.
-TARGET_BOOTANIMATION = $(TARGET_OUT_INTERMEDIATES)/X605F_BOOTANIMATION/bootanimation.zip
+# Audio
+AUDIO_FEATURE_ENABLED_ACDB_LICENSE := true
+AUDIO_FEATURE_ENABLED_DLKM := false
+AUDIO_FEATURE_ENABLED_SND_MONITOR := true
+BOARD_SUPPORTS_SOUND_TRIGGER := true
+BOARD_USES_ALSA_AUDIO := true
+TARGET_USES_QCOM_MM_AUDIO := true
+USE_XML_AUDIO_POLICY_CONF := 1
 
 # Bootloader
 TARGET_BOOTLOADER_BOARD_NAME := msm8953
 TARGET_NO_BOOTLOADER := true
 
-# Dexpreopt
-ifeq ($(HOST_OS),linux)
-  ifneq ($(TARGET_BUILD_VARIANT),eng)
-    WITH_DEXPREOPT ?= true
-  endif
-endif
-WITH_DEXPREOPT_BOOT_IMG_AND_SYSTEM_SERVER_ONLY ?= true
+# Build: stock files and source modules install some of the same files
+BUILD_BROKEN_DUP_RULES := true
+BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true
 
-# Kernel
-BOARD_KERNEL_BASE := 0x80000000
-BOARD_KERNEL_PAGESIZE := 2048
-#BOARD_KERNEL_CMDLINE := sched_enable_hmp=1 sched_enable_power_aware=1 console=null
-BOARD_KERNEL_CMDLINE := console=ttyHSL0,115200,n8 
-BOARD_KERNEL_CMDLINE += androidboot.console=ttyHSL0 
-BOARD_KERNEL_CMDLINE += androidboot.hardware=qcom 
-BOARD_KERNEL_CMDLINE += msm_rtb.filter=0x237 
-BOARD_KERNEL_CMDLINE += ehci-hcd.park=3 
-BOARD_KERNEL_CMDLINE += lpm_levels.sleep_disabled=1 
-BOARD_KERNEL_CMDLINE += androidboot.bootdevice=7824900.sdhci 
-BOARD_KERNEL_CMDLINE += earlycon=msm_hsl_uart,0x78af000 
-BOARD_KERNEL_CMDLINE += firmware_class.path=/vendor/firmware_mnt/image 
-BOARD_KERNEL_CMDLINE += loop.max_part=7 
-#BOARD_KERNEL_CMDLINE += androidboot.usbconfigfs=false 
-X605F_KERNEL_4_19 ?= true
-# The 4.19 kernel has no android_usb gadget: without configfs there is neither ADB nor MTP. See X605F_KERNEL_4_19.
-ifeq ($(X605F_KERNEL_4_19),true)
-BOARD_KERNEL_CMDLINE += androidboot.usbconfigfs=true
-endif
-#BOARD_KERNEL_CMDLINE += buildvariant=user
-# Use enforcing SELinux, collect denial logs during bring-up.
-BOARD_KERNEL_IMAGE_NAME := Image.gz-dtb
-BOARD_KERNEL_OFFSET = 0x00008000
-BOARD_KERNEL_TAGS_OFFSET := 0x0000100
-
-# kernel - compile
-NEED_KERNEL_MODULE_SYSTEM := true
-TARGET_KERNEL_ARCH := arm64
-TARGET_KERNEL_CONFIG := m10_msmcortex-perf_defconfig
-TARGET_KERNEL_CROSS_COMPILE_PREFIX := aarch64-linux-android-
-# TODO - can we use LOS generic kernel ? TARGET_KERNEL_SOURCE := kernel/lenovo/msm8953
-TARGET_KERNEL_SOURCE := kernel/lenovo/X605F
-
-# kernel - ramdisk
-BOARD_RAMDISK_OFFSET := 0x01000000
-
-# Partitions
-BOARD_FLASH_BLOCK_SIZE := 131072
-# In decimal: the image tools of Android 10 reject hexadecimal
-BOARD_BOOTIMAGE_PARTITION_SIZE := 67108864
-BOARD_CACHEIMAGE_PARTITION_SIZE := 268435456
-BOARD_RECOVERYIMAGE_PARTITION_SIZE := 67108864
-BOARD_SYSTEMIMAGE_PARTITION_SIZE := 3221225472
-BOARD_USERDATAIMAGE_PARTITION_SIZE := 25270132224
-BOARD_PERSISTIMAGE_PARTITION_SIZE := 33554432
-BOARD_VENDORIMAGE_PARTITION_SIZE := 1073741824
-# fs types
-BOARD_CACHEIMAGE_FILE_SYSTEM_TYPE := ext4
-BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := ext4
-BOARD_USERDATAIMAGE_FILE_SYSTEM_TYPE := ext4
-BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := ext4
-# Without it the build never installs mkuserimg_mke2fs.sh and system.img fails with OSError ENOENT
-TARGET_USERIMAGES_USE_EXT4 := true
-
-# Platform
-TARGET_BOARD_PLATFORM := msm8953
-TARGET_BOARD_PLATFORM_GPU := qcom-adreno506
-
-# Recovery
-TARGET_RECOVERY_FSTAB := $(LOCAL_PATH)/recovery/root/etc/recovery.fstab
-
-# SELinux
-include device/qcom/sepolicy-legacy-um/sepolicy.mk
-# Full path on purpose: $(LOCAL_PATH) is expanded later, inside system/sepolicy, and never pointed here.
-# The older files directly in sepolicy/ were therefore never compiled, and do not compile as they are.
-BOARD_SEPOLICY_DIRS += device/lenovo/X605F/sepolicy/x605f
-BOARD_PLAT_PRIVATE_SEPOLICY_DIR += device/lenovo/X605F/sepolicy/private
-
-# Vendor
-TARGET_COPY_OUT_VENDOR := vendor
-
-# Vendor init (init_x605f)
-TARGET_INIT_VENDOR_LIB := libinit_x605f
-
-# Verified Boot
-BOARD_AVB_ENABLE := true
-BOARD_AVB_MAKE_VBMETA_IMAGE_ARGS += --set_hashtree_disabled_flag
-BOARD_AVB_MAKE_VBMETA_IMAGE_ARGS += --flags 2
-
-###############
-#   devices   #
-###############
-# Qualcomm - ./vendor/lineage/build/core/qcom_target.mk
-BOARD_USES_QCOM_HARDWARE := true
-BOARD_USES_QC_TIME_SERVICES := true
-
-# Audio TODO
-USE_XML_AUDIO_POLICY_CONF := 1
-AUDIO_FEATURE_ENABLED_FM_POWER_OPT := true
-BOARD_SUPPORTS_SOUND_TRIGGER := true
-
-#AUDIO_FEATURE_ENABLED_AAC_ADTS_OFFLOAD := true
-#AUDIO_FEATURE_ENABLED_ACDB_LICENSE := true
-#AUDIO_FEATURE_ENABLED_ALAC_OFFLOAD := true
-#AUDIO_FEATURE_ENABLED_APE_OFFLOAD := true
-#AUDIO_FEATURE_ENABLED_AUDIOSPHERE := true
-#AUDIO_FEATURE_ENABLED_COMPRESS_VOIP := true
-#AUDIO_FEATURE_ENABLED_ANC_HEADSET := true
-#AUDIO_FEATURE_ENABLED_EXTN_FORMATS := true
-#AUDIO_FEATURE_ENABLED_EXTN_FLAC_DECODER := true
-## AUDIO_FEATURE_ENABLED_EXTN_RESAMPLER := true
-#AUDIO_FEATURE_ENABLED_FM_POWER_OPT := true
-#AUDIO_FEATURE_ENABLED_HFP := true
-#AUDIO_FEATURE_ENABLED_KPI_OPTIMIZE := true
-#AUDIO_FEATURE_ENABLED_MULTI_VOICE_SESSIONS := true
-#AUDIO_FEATURE_ENABLED_PCM_OFFLOAD_24 := true
-#AUDIO_FEATURE_ENABLED_PCM_OFFLOAD := true
-#AUDIO_FEATURE_ENABLED_PROXY_DEVICE := true
-#AUDIO_FEATURE_ENABLED_SOURCE_TRACKING := true
-#AUDIO_FEATURE_ENABLED_SPKR_PROTECTION := true
-#AUDIO_FEATURE_ENABLED_VBAT_MONITOR := true
-#AUDIO_FEATURE_ENABLED_VOICE_CONCURRENCY :=true
-#AUDIO_FEATURE_ENABLED_VORBIS_OFFLOAD := true
-#AUDIO_FEATURE_ENABLED_WMA_OFFLOAD := true
-#AUDIO_USE_LL_AS_PRIMARY_OUTPUT := true
-#BOARD_USES_ALSA_AUDIO := true
-#USE_CUSTOM_AUDIO_POLICY := 1
-#USE_XML_AUDIO_POLICY_CONF := 1
-#AUDIO_FEATURE_ENABLED_SND_MONITOR := true
-
-# Bluetooth: tell the other devices that this is a tablet. Full path on purpose, see the SELinux part below.
-# configs/bluetooth is for the Qualcomm stack, which is not used.
-BOARD_BLUETOOTH_BDROID_BUILDCFG_INCLUDE_DIR := device/lenovo/X605F/bluetooth
-
-# Bluetooth TODO
-##BOARD_BLUETOOTH_BDROID_BUILDCFG_INCLUDE_DIR := $(LOCAL_PATH)/configs/bluetooth
-##BOARD_HAVE_BLUETOOTH := true
-#BOARD_HAVE_BLUETOOTH_QCOM := true
-##BLUETOOTH_HCI_USE_MCT := true
-#QCOM_BT_USE_BTNV := true
-##QCOM_BT_USE_SMD_TTY := true
-#TARGET_USE_QTI_BT_STACK := true
-
-# Camera TODO
-#USE_DEVICE_SPECIFIC_CAMERA := true
-#BOARD_QTI_CAMERA_32BIT_ONLY := true
-#TARGET_TS_MAKEUP := true
-#TARGET_COMPILE_WITH_MSM_KERNEL := true
-#TARGET_USES_QTI_CAMERA_DEVICE := true
-
-# Charger - enable suspend during charger mode
-BOARD_CHARGER_ENABLE_SUSPEND := true
-BOARD_CHARGER_SHOW_PERCENTAGE := true
+# Camera
+BOARD_QTI_CAMERA_32BIT_ONLY := true
+TARGET_SUPPORT_HAL1 := false
+TARGET_TS_MAKEUP := true
 
 # Display
-TARGET_USES_ION := true
-TARGET_USES_QCOM_DISPLAY_BSP := true
-TARGET_USES_NEW_ION_API :=true
-TARGET_USES_HWC2 := true
-TARGET_USES_GRALLOC1 := true
-TARGET_USES_COLOR_METADATA := true
-NUM_FRAMEBUFFER_SURFACE_BUFFERS := 3
-
-# DRM
-TARGET_ENABLE_MEDIADRM_64 := true
+TARGET_SCREEN_DENSITY := 240
 
 # Filesystem
-TARGET_FS_CONFIG_GEN := $(LOCAL_PATH)/config.fs
+TARGET_FS_CONFIG_GEN := $(DEVICE_PATH)/config.fs
 
-# FM TODO
-BOARD_HAVE_QCOM_FM := true
-# BOARD_HAS_QCA_FM_SOC := "cherokee"  #M10 is WCN3680, not cherokee
+# Interfaces
+BOARD_SHIPPING_API_LEVEL := 30
+DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE := \
+    $(DEVICE_PATH)/framework_compatibility_matrix.xml \
+    vendor/lineage/config/device_framework_matrix.xml
+DEVICE_FRAMEWORK_MANIFEST_FILE := $(DEVICE_PATH)/framework_manifest.xml
+DEVICE_MANIFEST_FILE := $(DEVICE_PATH)/manifest.xml
+DEVICE_MATRIX_FILE := $(DEVICE_PATH)/compatibility_matrix.xml
 
-# GPS TODO
-BOARD_VENDOR_QCOM_GPS_LOC_API_HARDWARE := $(TARGET_BOARD_PLATFORM)
-BOARD_VENDOR_QCOM_LOC_PDK_FEATURE_SET := true
-TARGET_NO_RPC := true
-#USE_DEVICE_SPECIFIC_GPS := true
+# Kernel: the 4.19 image comes from its own CI (tools/fetch-kernel-4.19.sh), with both device trees and KernelSU Next.
+# The source is only there for the headers of the Qualcomm sources.
+BOARD_KERNEL_BASE := 0x80000000
+BOARD_KERNEL_IMAGE_NAME := Image.gz-dtb
+BOARD_KERNEL_PAGESIZE := 2048
+BOARD_KERNEL_CMDLINE := \
+    androidboot.hardware=qcom \
+    androidboot.bootdevice=7824900.sdhci \
+    androidboot.boot_devices=soc/7824900.sdhci \
+    androidboot.init_fatal_reboot_target=recovery \
+    androidboot.usbconfigfs=true \
+    ehci-hcd.park=3 \
+    firmware_class.path=/vendor/firmware_mnt/image \
+    loop.max_part=7 \
+    lpm_levels.sleep_disabled=1 \
+    msm_rtb.filter=0x237 \
+    printk.devkmsg=on
+BOARD_MKBOOTIMG_ARGS := --ramdisk_offset 0x01000000 --tags_offset 0x00000100
+TARGET_FORCE_PREBUILT_KERNEL := true
+TARGET_KERNEL_CONFIG := vendor/x605f_defconfig vendor/x605f-peripherals.config
+TARGET_KERNEL_SOURCE := kernel/lenovo/X605F
+TARGET_KERNEL_VERSION := 4.19
+TARGET_PREBUILT_KERNEL := $(DEVICE_PATH)/prebuilt/kernel-4.19/$(BOARD_KERNEL_IMAGE_NAME)
 
-# HIDL
-DEVICE_MANIFEST_FILE := $(LOCAL_PATH)/manifest.xml $(LOCAL_PATH)/X605F_manifest.xml
-DEVICE_MATRIX_FILE := $(LOCAL_PATH)/compatibility_matrix.xml
-DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE := $(LOCAL_PATH)/framework_compatibility_matrix.xml
-
-#
-# wifi - wcnss_service with our libwcnss_qmi (TARGET_PROVIDES_WCNSS_QMI) to get MAC address
-PRODUCT_VENDOR_MOVE_ENABLED := true
-TARGET_USES_QCOM_WCNSS_QMI  := true
-TARGET_PROVIDES_WCNSS_QMI   := true
-
-# wifi - qcwcn (libwifi-hal-qcom)
-BOARD_WLAN_DEVICE := qcwcn
-
-# wifi supplicant
-WPA_SUPPLICANT_VERSION := VER_0_8_X
-BOARD_HAS_QCOM_WLAN := true
-BOARD_WPA_SUPPLICANT_DRIVER := NL80211
-BOARD_WPA_SUPPLICANT_PRIVATE_LIB := lib_driver_cmd_$(BOARD_WLAN_DEVICE)
-
-# wifi - hostapd
-BOARD_HOSTAPD_DRIVER := NL80211
-BOARD_HOSTAPD_PRIVATE_LIB := lib_driver_cmd_$(BOARD_WLAN_DEVICE)
-
-# wifi - libwifi_hal
-# The HAL gives this file to the kernel. Lenovo's 3.18 loads it if it comes from the same build (MODULE_SIG_FORCE).
-# The 4.19 kernel has the driver built in (CONFIG_PRONTO_WLAN=y) and starts it instead of loading the file: see
-# load_module() in the kernel repo. So this path stays the same whatever X605F_KERNEL_4_19 is.
-WIFI_DRIVER_MODULE_PATH          := "/vendor/lib/modules/pronto/pronto_wlan.ko"
-WIFI_DRIVER_MODULE_NAME          := "wlan"
-
-# The 4.19 kernel comes built from its own CI (tools/fetch-kernel-4.19.sh). TARGET_KERNEL_SOURCE stays the 3.18
-# source: soong takes from it the kernel headers that the msm8996 HALs need. Android.mk gives the image to make.
-X605F_PREBUILT_KERNEL := $(LOCAL_PATH)/prebuilt/kernel-4.19/$(BOARD_KERNEL_IMAGE_NAME)
-
-# Android 10 mounts the system partition as a read-only root: folders that init.target.rc made in the ramdisk
+# Partitions: the table of the tablet does not change. product and system_ext are folders of system.
+BOARD_BOOTIMAGE_PARTITION_SIZE := 67108864
+BOARD_CACHEIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_CACHEIMAGE_PARTITION_SIZE := 268435456
+BOARD_FLASH_BLOCK_SIZE := 131072
+BOARD_PERSISTIMAGE_PARTITION_SIZE := 33554432
+BOARD_RECOVERYIMAGE_PARTITION_SIZE := 67108864
 BOARD_ROOT_EXTRA_FOLDERS := lenovocust
 BOARD_ROOT_EXTRA_SYMLINKS := \
     /vendor/dsp:/dsp \
     /vendor/firmware_mnt:/firmware \
     /mnt/vendor/persist:/persist
+BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_SYSTEMIMAGE_PARTITION_SIZE := 3221225472
+BOARD_USERDATAIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_USERDATAIMAGE_PARTITION_SIZE := 25270132224
+BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_VENDORIMAGE_PARTITION_SIZE := 1073741824
+TARGET_COPY_OUT_VENDOR := vendor
+TARGET_USERIMAGES_USE_EXT4 := true
 
-# Stock files and source modules install some of the same files, as in the LineageOS 17.1 msm8953 trees
-BUILD_BROKEN_DUP_RULES := true
+# Platform. With TARGET_ENFORCES_QSSI, LineageOS takes the msm8953 sources, made for the newer kernels.
+BOARD_USES_QCOM_HARDWARE := true
+TARGET_BOARD_PLATFORM := msm8953
+TARGET_ENFORCES_QSSI := true
 
+# Properties
+TARGET_SYSTEM_PROP += $(DEVICE_PATH)/system.prop
+TARGET_VENDOR_PROP += $(DEVICE_PATH)/vendor.prop
+
+# Recovery: TWRP stays on the tablet, this one is only built
+TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/rootdir/etc/fstab.qcom
+
+# SELinux
+include device/qcom/sepolicy-legacy-um/SEPolicy.mk
+BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
+
+# Treble
+PRODUCT_FULL_TREBLE_OVERRIDE := true
+
+# Verified boot: the bootloader is unlocked
+BOARD_AVB_ENABLE := false
+
+# Wi-Fi: hardware/libwcnss_qmi reads the MAC address in the persist partition
+BOARD_HAS_QCOM_WLAN := true
+BOARD_HOSTAPD_DRIVER := NL80211
+BOARD_HOSTAPD_PRIVATE_LIB := lib_driver_cmd_qcwcn
+BOARD_WLAN_DEVICE := qcwcn
+BOARD_WPA_SUPPLICANT_DRIVER := NL80211
+BOARD_WPA_SUPPLICANT_PRIVATE_LIB := lib_driver_cmd_qcwcn
+PRODUCT_VENDOR_MOVE_ENABLED := true
+TARGET_PROVIDES_WCNSS_QMI := true
+TARGET_USES_QCOM_WCNSS_QMI := true
+TARGET_WCNSS_QMI_INCLUDE_DIR := $(DEVICE_PATH)/hardware/libwcnss_qmi
+WIFI_AVOID_IFACE_RESET_MAC_CHANGE := true
+WIFI_HIDL_UNIFIED_SUPPLICANT_SERVICE_RC_ENTRY := true
+WPA_SUPPLICANT_VERSION := VER_0_8_X
+
+-include vendor/lenovo/X605F/BoardConfigVendor.mk

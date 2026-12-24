@@ -1,8 +1,0 @@
-# init.target.rc creates /lenovocust in the root directory
-allow vendor_init rootfs:dir { write add_name };
-# init.target.rc: /tombstones/{modem,lpass,wcnss,dsps}
-allow vendor_init tombstone_data_file:dir { create search getattr open read write add_name setattr };
-# init.qcom.rc: /data/shared and /data/fota
-allow vendor_init system_data_file:dir { create write add_name setattr };
-# Memory settings, were labelled proc
-allow vendor_init proc_x605f:file w_file_perms;

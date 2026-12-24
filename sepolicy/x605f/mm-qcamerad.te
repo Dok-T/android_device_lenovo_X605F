@@ -1,2 +1,0 @@
-set_prop(mm-qcamerad, camera_prop)
-r_dir_file(mm-qcamerad, sysfs_graphics)

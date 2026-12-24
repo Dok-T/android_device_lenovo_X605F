@@ -30,229 +30,47 @@
  */
 
 #include <android-base/properties.h>
-#include <android-base/logging.h>
-#include <android-base/file.h>
 
 #define _REALLY_INCLUDE_SYS__SYSTEM_PROPERTIES_H_
 #include <sys/_system_properties.h>
 
+#include <string>
+
 #include "vendor_init.h"
-#include "property_service.h"
 
-#define PROP_BOOT_BASEBAND "ro.boot.baseband"
+namespace {
 
-using android::base::GetProperty;
-using android::init::property_set;
-using android::base::ReadFileToString;
+// The parts of the image that have their own copy of the ro.product.* properties
+constexpr const char* kSources[] = {"", "bootimage.", "odm.", "product.", "system.", "system_ext.", "vendor."};
 
-
-void property_override(const char prop[],const char value[])
-{
-    prop_info *pi;
-
-    pi = (prop_info*) __system_property_find(prop);
-    if (pi)
-        __system_property_update(pi,value,strlen(value));
-    else
-        __system_property_add(prop,strlen(prop),value,strlen(value));
+void setProperty(const std::string& name, const std::string& value) {
+    prop_info* info = const_cast<prop_info*>(__system_property_find(name.c_str()));
+    if (info != nullptr) {
+        __system_property_update(info, value.c_str(), value.length());
+    } else {
+        __system_property_add(name.c_str(), name.length(), value.c_str(), value.length());
+    }
 }
 
-void property_override_dual(const char system_prop[], const char vendor_prop[], const char value[])
-{
-	property_override(system_prop,value);
-	property_override(vendor_prop,value);
+void setProductProperty(const std::string& name, const std::string& value) {
+    for (const char* source : kSources) setProperty(std::string("ro.product.") + source + name, value);
 }
+
+}  // namespace
 
 // One ROM for the Wi-Fi TB-X605F and the 4G TB-X605L. LK writes androidboot.baseband from the chip: "msm" for the
-// SDM450 of the TB-X605L, "apq" for the SDA450 of the TB-X605F, which has no mobile network.
-static void set_variant()
-{
-    if (GetProperty(PROP_BOOT_BASEBAND, "") == "msm") {
-        // The package manager and hwservicemanager then read the files that x605l/ installs for this SKU
-        property_override("ro.boot.product.hardware.sku", "lte");
+// SDM450 of the TB-X605L, "apq" for the SDA450 of the TB-X605F, which has no mobile network. The properties of the
+// build are those of the TB-X605F.
+void vendor_load_properties() {
+    if (android::base::GetProperty("ro.boot.baseband", "") == "msm") {
+        // The package manager and vintf then read the files that x605l/ installs for this SKU
+        setProperty("ro.boot.product.hardware.sku", "lte");
+        // No Lenovo fingerprint of the TB-X605L is known: the one of the TB-X605F stays
+        setProductProperty("device", "X605L");
+        setProductProperty("model", "Lenovo TB-X605L");
+        setProductProperty("name", "LenovoTB-X605L");
+        setProperty("ro.build.product", "X605L");
     } else {
-        // Before ConnectivityService starts: init.class_main.sh also says it, but later
-        property_override("ro.radio.noril", "yes");
+        setProperty("ro.radio.noril", "yes");
     }
 }
-
-static void set_fingerprint()
-{
-    const char* fingerprint = "Lenovo/LenovoTB-X605F/X605F:9/PKQ1.190319.001/S210126_191029_ROW:user/release-keys";
-    std::string baseband = GetProperty(PROP_BOOT_BASEBAND, "");
-    if (baseband == "apq") {
-        property_override("ro.build.description","tab5_m10_row_wifi-user 9 PKQ1.190319.001 TB-X605F_U release-keys");
-        property_override("ro.build.product","tab5_m10_row_wifi");
-        property_override("ro.product.device","X605F");
-        property_override("ro.bootimage.build.fingerprint",fingerprint);
-        property_override("ro.build.fingerprint",          fingerprint);
-        property_override("ro.vendor.build.fingerprint",   fingerprint);
-        property_override("ro.product.model","Lenovo TB-X605F");
-	property_override("ro.product.ota.model","Lenovo TB-X605F_ROW");
-
-        property_override_dual("ro.product.name","ro.vendor.product.name","LenovoTB-X605F");
-
-    } else if (baseband == "msm") {
-        // No Lenovo fingerprint of the TB-X605L is known: the one of the TB-X605F, from the build, stays
-        property_override("ro.build.product","X605L");
-        property_override("ro.product.device","X605L");
-        property_override("ro.product.model","Lenovo TB-X605L");
-        property_override("ro.product.ota.model","Lenovo TB-X605L_ROW");
-        property_override_dual("ro.product.name","ro.vendor.product.name","LenovoTB-X605L");
-    }
-}
-
-static void setprop_from_persist_key(const char* filename, const char* prop) {
-    std::string data;
-
-    if (!ReadFileToString(filename, &data)) {
-        LOG(ERROR) << "Failed to load property file [" << filename << "]" ;
-        property_set(prop, "0");
-        return;
-    }
-
-    if (data.empty()) {
-        LOG(ERROR) << "setprop_from_persist_key() prop [" << prop << "] is empty";
-        property_set(prop, "0");
-        return;
-    }
-
-    property_set(prop, "1");
-    return;
-}
-
-static void setprop_from_persist_countrycode(const char* filename, const char* prop) 
-{
-    std::string data;
-    const char *countrycode;
-    int len;
-
-    if (!ReadFileToString(filename, &data)) {
-        LOG(ERROR) << "Failed to load property file [" << filename << "]" ;
-        return;
-    }
-
-    if (data.empty() ||  data.length() < 2) {
-        LOG(ERROR) << "setprop_from_persist_countrycode() prop [" << prop << "] is empty";
-        return;
-    }
-
-    countrycode = data.c_str();
-    len = data.length();
-
-    //
-    // note: Lenovo's original code checked for & set the following.  They are used in constructing the build fingerprint.
-    //       Code for 'D' was commented out & never set.
-    //
-    //       countrycode[2] = 'D' commented out, but would have set [ro.lenovo_def_pro_dock] : [1]
-    //                        seems to signify 'Dock' (HA-200 docking station with Alexa?)
-    //
-    //       countrycode[2] = 'R' sets [ro.lenovo_def_pro_rsa]: [1]
-    //                      ==> for all countrycodes,       set [ro.com.google.clientidbase]:    [android-lenovo]
-    //                          for countrycode=="JP",      set [ro.com.google.clientidbase.ms]: [android-lenovo-rev1]
-    //                          for countrycode=="RU",      set [ro.com.google.clientidbase.ms]: [android-lenovo-rev2]
-    //                          for all other countrycodes, set [ro.com.google.clientidbase.ms] & [ro.com.google.clientidbase.am]: [android-lenovo]
-    //
-    //       countrycode[last_char] = 'E' sets [ro.lenovo_def_pro_eea]: [1]
-    //                                presumably this is European Economic Area
-    //                              ==> appends "-EEA" to [ro.product.name] & [ro.vendor.product.name] & in ro.build & ro.vendor.build fingerprints
-    //                         
-    if (data.length() >= 3 && countrycode[data.length()-1] == 'E')
-        len -= 1;
-
-    if (data.length() >= 3 && countrycode[2] == 'R')
-        len = 2;
-
-    // set countrycode property
-    property_set(prop, data.substr(0,len));
-
-    return;
-}
-
-static void setprop_from_persist( const char* filename, const char* prop ) 
-{
-    std::string data;
-    std::string err;
-    std::string prop_val = android::base::GetProperty(prop, "");
-
-    if (prop_val.empty()) {
-
-        if (!ReadFileToString(filename, &data)) {
-            LOG(ERROR) << "Failed to load property file [" << filename << "]" ;
-            return;
-        }
-        property_set(prop, &data[0]);
-        prop_val = android::base::GetProperty(prop, "");
-    }
-
-    if (prop_val.empty() || !prop_val.compare("00:00:00:00:00:00") || prop_val.length() < 2) {
-        LOG(ERROR) << "setprop_from_persist() prop: " << prop << " is empty";
-        return;
-    }
-
-    return;
-}
-
-// populates other props with values we've just read from persist storage
-static void set_psn_and_gsn() 
-{
-
-    std::string psn = android::base::GetProperty("gsm.pcbaserialno", "");
-    if(!psn.empty() && psn.length() > 2) {
-       property_set("gsm.sn1", psn);
-       property_set("gsm.sn",  psn);
-    }
-
-    std::string gsn = android::base::GetProperty("gsm.serialno", "");
-    std::string seria = android::base::GetProperty("ro.serialno", "");
-    if(!gsn.empty() && gsn.length() > 2) {
-        property_set("gsm.lenovosn2",   gsn);
-        property_set("sys.lenovosn",    gsn);
-	property_override("ro.serialno",gsn.c_str()); 	// override LOS
-    }
-
-    std::string ccode = android::base::GetProperty("gsm.product.countrycode", "");
-    if(!ccode.empty() && ccode.length() > 1) {
-        property_set("ro.boot.wificountrycode", ccode.substr(0,2));
-        property_set("ro.product.countrycode",  ccode);
-    }
-}
-
-
-/*************************************************************************
-
- vendor_load_properties() is called by load_system_props()
- compile with TARGET_INIT_VENDOR_LIB for it to be compiled and linked.
-
- This code is simplified version of changes to property_service.cpp made
- by Lenovo from the X605F opensource (released June 2020).
-
- It sets properties from persist storage (/mnt/vendor/persist/nv), including
- device serialno, and bluetooth & wifi MAC addresses.  
- Also sets props needed for GPS.
-
- *************************************************************************/
-
-void vendor_load_properties(void)
-{
-    set_variant();
-
-    setprop_from_persist("/mnt/vendor/persist/nv/bt",   "ro.vendor.bt.boot.macaddr");
-    setprop_from_persist("/mnt/vendor/persist/nv/wifi", "ro.vendor.wcnss.nv");
-    setprop_from_persist("/mnt/vendor/persist/nv/psn",  "gsm.pcbaserialno");
-    setprop_from_persist("/mnt/vendor/persist/nv/gsn",  "gsm.serialno");
-    // setprop_from_persist("/mnt/vendor/persist/nv/adbdebug", "ro.vendor.adbdebug");
-
-    setprop_from_persist_countrycode("/mnt/vendor/persist/nv/ccode", "gsm.product.countrycode");
-
-    // note: the following are encrypted.  So can only be read if /data is encrypted with same password as stock ROM.
-    setprop_from_persist_key("/mnt/vendor/persist/data/widevine/widevine",       "gsm.product.widevinekeybox.id");
-    setprop_from_persist_key("/mnt/vendor/persist/data/keymaster64/keymaster64", "gsm.product.masterkeybox.id");
-
-    // populate other props with values we've just read from persist storage
-    set_psn_and_gsn();
-
-    // set build fingerprint
-    set_fingerprint();
-}
-

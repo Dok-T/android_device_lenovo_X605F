@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# Lenovo TB-X605F and TB-X605L. The other files of this folder come from the Qualcomm common tree.
+
+on early-init
+    mkdir /lenovocust 0771 system system
+
+on post-fs
+    # Country settings of Lenovo, needed by some of its files
+    mount ext4 /dev/block/bootdevice/by-name/lenovocust /lenovocust nosuid nodev noatime barrier=1
+    restorecon_recursive /lenovocust
+    chown system system /lenovocust
+    chmod 0771 /lenovocust
+    mkdir /mnt/vendor/persist/nv 0775 system system
+    # The addresses of the tablet are in the persist partition
+    exec u:r:vendor_qti_init_shell:s0 root root -- /vendor/bin/init.x605f.persist.sh
+
+on boot
+    # Battery and charger
+    chown system system /sys/class/power_supply/battery/battery_charging_enabled
+    chown system system /sys/class/power_supply/battery/charging_enabled
+    # LEDs, for the light service
+    chown system system /sys/class/leds/red/blink
+    chown system system /sys/class/leds/red/brightness
+    chown system system /sys/class/leds/red/trigger
+    chown system system /sys/class/leds/green/brightness
+    chown system system /sys/class/leds/green/trigger
+    chown system system /sys/class/leds/blue/brightness
+    chown system system /sys/class/leds/blue/trigger
+    chown system system /sys/class/backlight/panel0-backlight/brightness
+    chown system system /sys/class/leds/lcd-backlight/brightness
+    # Gestures of the touchscreen, for the touch service
+    chown system system /sys/bus/i2c/devices/3-0038/fts_gesture_mode
+    chmod 0660 /sys/bus/i2c/devices/3-0038/fts_gesture_mode

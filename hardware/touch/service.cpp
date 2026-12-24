@@ -11,29 +11,27 @@
  * (persist.x605f.gesture).
  */
 
-#define LOG_TAG "vendor.lineage.touch@1.0-service.x605f"
+#define LOG_TAG "vendor.lineage.touch-service.x605f"
 
+#include <aidl/vendor/lineage/touch/BnTouchscreenGesture.h>
+#include <android/binder_manager.h>
+#include <android/binder_process.h>
 #include <errno.h>
 #include <fcntl.h>
-#include <hidl/HidlTransportSupport.h>
 #include <log/log.h>
 #include <string.h>
 #include <sys/system_properties.h>
 #include <unistd.h>
-#include <vendor/lineage/touch/1.0/ITouchscreenGesture.h>
 
 #include <mutex>
 #include <set>
+#include <string>
 #include <thread>
 #include <vector>
 
-using ::android::sp;
-using ::android::hardware::configureRpcThreadpool;
-using ::android::hardware::joinRpcThreadpool;
-using ::android::hardware::Return;
-using ::android::hardware::Void;
-using ::vendor::lineage::touch::V1_0::Gesture;
-using ::vendor::lineage::touch::V1_0::ITouchscreenGesture;
+using ::aidl::vendor::lineage::touch::BnTouchscreenGesture;
+using ::aidl::vendor::lineage::touch::Gesture;
+using ::ndk::ScopedAStatus;
 
 namespace {
 
@@ -56,28 +54,32 @@ constexpr KnownGesture kGestures[] = {
 };
 constexpr int32_t kGestureCount = sizeof(kGestures) / sizeof(kGestures[0]);
 
-class TouchscreenGesture : public ITouchscreenGesture {
+class TouchscreenGesture : public BnTouchscreenGesture {
   public:
-    Return<void> getSupportedGestures(getSupportedGestures_cb callback) override {
-        std::vector<Gesture> gestures;
+    ScopedAStatus getSupportedGestures(std::vector<Gesture>* gestures) override {
         if (access(kSwitch, F_OK) == 0) {
             for (int32_t id = 0; id < kGestureCount; id++) {
-                gestures.push_back({id, kGestures[id].name, kGestures[id].keycode});
+                Gesture gesture;
+                gesture.id = id;
+                gesture.name = kGestures[id].name;
+                gesture.keycode = kGestures[id].keycode;
+                gestures->push_back(gesture);
             }
         }
-        callback(gestures);
-        return Void();
+        return ScopedAStatus::ok();
     }
 
-    Return<bool> setGestureEnabled(const Gesture& gesture, bool enabled) override {
-        if (gesture.id < 0 || gesture.id >= kGestureCount) return false;
+    ScopedAStatus setGestureEnabled(const Gesture& gesture, bool enabled) override {
+        if (gesture.id < 0 || gesture.id >= kGestureCount) {
+            return ScopedAStatus::fromExceptionCode(EX_ILLEGAL_ARGUMENT);
+        }
         std::lock_guard<std::mutex> lock(mLock);
         if (enabled) {
             mEnabled.insert(gesture.id);
         } else {
             mEnabled.erase(gesture.id);
         }
-        return updateLocked();
+        return updateLocked() ? ScopedAStatus::ok() : ScopedAStatus::fromExceptionCode(EX_ILLEGAL_STATE);
     }
 
     /** Follow the double tap switch of the tablet settings app. */
@@ -120,14 +122,15 @@ class TouchscreenGesture : public ITouchscreenGesture {
 }  // namespace
 
 int main() {
-    const sp<TouchscreenGesture> service = new TouchscreenGesture();
+    ABinderProcess_setThreadPoolMaxThreadCount(0);
+    const std::shared_ptr<TouchscreenGesture> service = ndk::SharedRefBase::make<TouchscreenGesture>();
     std::thread(&TouchscreenGesture::watchDoubleTap, service.get()).detach();
 
-    configureRpcThreadpool(1, true /* callerWillJoin */);
-    if (service->registerAsService() != android::OK) {
+    const std::string instance = std::string(TouchscreenGesture::descriptor) + "/default";
+    if (AServiceManager_addService(service->asBinder().get(), instance.c_str()) != STATUS_OK) {
         ALOGE("Cannot register the touch service");
         return 1;
     }
-    joinRpcThreadpool();
+    ABinderProcess_joinThreadPool();
     return 1;
 }

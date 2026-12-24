@@ -1,0 +1,10 @@
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+runtime_resource_overlay {
+    name: "WifiOverlayX605F",
+    theme: "WifiOverlayX605F",
+    sdk_version: "current",
+    vendor: true,
+}

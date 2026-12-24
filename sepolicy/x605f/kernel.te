@@ -1,5 +1,0 @@
-# Lenovo prelog thread of the 3.18 kernel reads the uevent of the block devices
-allow kernel sysfs:dir r_dir_perms;
-allow kernel sysfs:file r_file_perms;
-r_dir_file(kernel, sysfs_dm)
-r_dir_file(kernel, sysfs_zram)

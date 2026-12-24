@@ -1,4 +1,0 @@
-# hardware/light: effects of the tablet settings app
-get_prop(hal_light_default, x605f_prop)
-# Keeps the tablet awake during the dark part of a blinking notification
-wakelock_use(hal_light_default)

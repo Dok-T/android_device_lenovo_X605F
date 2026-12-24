@@ -1,11 +1,12 @@
-// init (soong) links TARGET_INIT_VENDOR_LIB: Android 10 needs a soong module, make modules come later
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+// Linked into init: device.mk, soong config libinit/vendor_init_lib
 cc_library_static {
     name: "libinit_x605f",
     recovery_available: true,
     srcs: ["init_x605f.cpp"],
     cflags: ["-Wall"],
-    include_dirs: [
-        "system/core/base/include",
-        "system/core/init",
-    ],
+    include_dirs: ["system/core/init"],
+    static_libs: ["libbase"],
 }

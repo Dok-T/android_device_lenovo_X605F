@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# init.x605f.persist.sh: Bluetooth address
+r_dir_file(qti_init_shell, mnt_vendor_file)
+r_dir_file(qti_init_shell, persist_file)
+set_prop(qti_init_shell, vendor_bluetooth_prop)
+allow qti_init_shell sysfs_net:file rw_file_perms;

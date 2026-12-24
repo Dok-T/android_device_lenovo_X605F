@@ -10,64 +10,68 @@
  * writes to the LEDs. The backlight works like in the Qualcomm library.
  */
 
-#define LOG_TAG "android.hardware.light@2.0-service.x605f"
+#define LOG_TAG "android.hardware.light-service.x605f"
 
-#include <android/hardware/light/2.0/ILight.h>
-#include <hidl/HidlTransportSupport.h>
+#include <aidl/android/hardware/light/BnLights.h>
+#include <android/binder_manager.h>
+#include <android/binder_process.h>
 #include <log/log.h>
 
 #include "Lights.h"
 
-using ::android::sp;
-using ::android::hardware::configureRpcThreadpool;
-using ::android::hardware::hidl_vec;
-using ::android::hardware::joinRpcThreadpool;
-using ::android::hardware::Return;
-using ::android::hardware::Void;
-using ::android::hardware::light::V2_0::Brightness;
-using ::android::hardware::light::V2_0::Flash;
-using ::android::hardware::light::V2_0::ILight;
-using ::android::hardware::light::V2_0::LightState;
-using ::android::hardware::light::V2_0::Status;
-using ::android::hardware::light::V2_0::Type;
+using ::aidl::android::hardware::light::BnLights;
+using ::aidl::android::hardware::light::BrightnessMode;
+using ::aidl::android::hardware::light::FlashMode;
+using ::aidl::android::hardware::light::HwLight;
+using ::aidl::android::hardware::light::HwLightState;
+using ::aidl::android::hardware::light::LightType;
+using ::ndk::ScopedAStatus;
 
 namespace {
 
-x605f::Light toLight(const LightState& state) {
+constexpr LightType kTypes[] = {LightType::BACKLIGHT, LightType::BATTERY, LightType::NOTIFICATIONS,
+                                LightType::ATTENTION};
+
+x605f::Light toLight(const HwLightState& state) {
     x605f::Light light;
     light.color = state.color & 0xffffff;
-    if (state.flashMode == Flash::TIMED) {
+    if (state.flashMode == FlashMode::TIMED) {
         light.onMs = state.flashOnMs;
         light.offMs = state.flashOffMs;
     }
     return light;
 }
 
-class LightService : public ILight {
+class LightService : public BnLights {
   public:
-    Return<Status> setLight(Type type, const LightState& state) override {
-        switch (type) {
-            case Type::BACKLIGHT:
-                return mLights.setBacklight(state.color, state.brightnessMode == Brightness::LOW_PERSISTENCE)
-                               ? Status::UNKNOWN
-                               : Status::SUCCESS;
-            case Type::BATTERY:
-                mLights.setBattery(toLight(state));
-                return Status::SUCCESS;
-            case Type::NOTIFICATIONS:
-                mLights.setNotification(toLight(state));
-                return Status::SUCCESS;
-            case Type::ATTENTION:
-                return Status::SUCCESS;
-            default:
-                return Status::LIGHT_NOT_SUPPORTED;
+    ScopedAStatus getLights(std::vector<HwLight>* lights) override {
+        for (LightType type : kTypes) {
+            HwLight light;
+            light.id = static_cast<int>(type);
+            light.ordinal = 0;
+            light.type = type;
+            lights->push_back(light);
         }
+        return ScopedAStatus::ok();
     }
 
-    Return<void> getSupportedTypes(getSupportedTypes_cb callback) override {
-        const hidl_vec<Type> types = {Type::BACKLIGHT, Type::BATTERY, Type::NOTIFICATIONS, Type::ATTENTION};
-        callback(types);
-        return Void();
+    ScopedAStatus setLightState(int id, const HwLightState& state) override {
+        switch (static_cast<LightType>(id)) {
+            case LightType::BACKLIGHT:
+                return mLights.setBacklight(state.color, state.brightnessMode == BrightnessMode::LOW_PERSISTENCE)
+                               ? ScopedAStatus::fromExceptionCode(EX_ILLEGAL_STATE)
+                               : ScopedAStatus::ok();
+            case LightType::BATTERY:
+                mLights.setBattery(toLight(state));
+                return ScopedAStatus::ok();
+            case LightType::NOTIFICATIONS:
+                mLights.setNotification(toLight(state));
+                return ScopedAStatus::ok();
+            case LightType::ATTENTION:
+                return ScopedAStatus::ok();
+            default:
+                return ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
+        }
     }
 
   private:
@@ -77,12 +81,13 @@ class LightService : public ILight {
 }  // namespace
 
 int main() {
-    configureRpcThreadpool(1, true /* callerWillJoin */);
-    const sp<ILight> service = new LightService();
-    if (service->registerAsService() != android::OK) {
+    ABinderProcess_setThreadPoolMaxThreadCount(0);
+    const std::shared_ptr<LightService> service = ndk::SharedRefBase::make<LightService>();
+    const std::string instance = std::string(LightService::descriptor) + "/default";
+    if (AServiceManager_addService(service->asBinder().get(), instance.c_str()) != STATUS_OK) {
         ALOGE("Cannot register the light service");
         return 1;
     }
-    joinRpcThreadpool();
+    ABinderProcess_joinThreadPool();
     return 1;
 }

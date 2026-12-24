@@ -1,415 +1,317 @@
-LOCAL_PATH := device/lenovo/X605F
 #
 # Copyright (C) 2017-2018 The LineageOS Project
 #
-# Licensed under the Apache License, Version 2.0 (the "License");
-# you may not use this file except in compliance with the License.
-# You may obtain a copy of the License at
+# SPDX-License-Identifier: Apache-2.0
 #
-#      http://www.apache.org/licenses/LICENSE-2.0
-#
-# Unless required by applicable law or agreed to in writing, software
-# distributed under the License is distributed on an "AS IS" BASIS,
-# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-# See the License for the specific language governing permissions and
-# limitations under the License.
-#
+# Android 15. The choice of the services follows device/xiaomi/mithorium-common (lineage-22.2), which runs the same
+# Qualcomm sources with a 4.19 kernel on the close MSM8937.
 
-# Get vendor-specific stuff
-$(call inherit-product, vendor/lenovo/X605F/X605F-vendor.mk)
+LOCAL_PATH := device/lenovo/X605F
 
-# Overlay
+# Lenovo and Qualcomm files. They are not in the public builds: without them the tree is analysed and compiled, and the
+# result does not start on the tablet.
+$(call inherit-product-if-exists, vendor/lenovo/X605F/X605F-vendor.mk)
+
+# Common definitions for Qualcomm
+$(call inherit-product, hardware/qcom-caf/common/common.mk)
+
+# Storage without sdcardfs, which the 4.19 kernel does not need
+$(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
+
+PRODUCT_SOONG_NAMESPACES += \
+    $(LOCAL_PATH) \
+    vendor/qcom/opensource/usb/etc
+
+# Boot animation: the panel is 1200x1920, portrait
+TARGET_SCREEN_HEIGHT := 1920
+TARGET_SCREEN_WIDTH := 1200
+TARGET_BOOTANIMATION_HALF_RES := true
+
+# Device characteristics
+PRODUCT_CHARACTERISTICS := tablet
+PRODUCT_AAPT_CONFIG := normal
+PRODUCT_AAPT_PREF_CONFIG := hdpi
+
+# Overlays
 DEVICE_PACKAGE_OVERLAYS += \
     $(LOCAL_PATH)/overlay \
     $(LOCAL_PATH)/overlay-lineage
 
-# Properties
--include $(LOCAL_PATH)/vendor_prop.mk
+PRODUCT_ENFORCE_RRO_TARGETS := *
 
-# AAPT - screen density (224ppi=hdpi)
-PRODUCT_AAPT_CONFIG := normal
-PRODUCT_AAPT_PREF_CONFIG := hdpi
+# Garbage collector: CONFIG_USERFAULTFD is in the kernel
+PRODUCT_ENABLE_UFFD_GC := true
+PRODUCT_SET_DEBUGFS_RESTRICTIONS := true
+PRODUCT_SYSTEM_SERVER_COMPILER_FILTER := speed-profile
 
-# Device characteristics
-PRODUCT_CHARACTERISTICS := tablet
+# Init
+$(call soong_config_set,libinit,vendor_init_lib,//$(LOCAL_PATH):libinit_x605f)
 
-# Android ID (AID) file system configs
 PRODUCT_PACKAGES += \
-    fs_config_files
+    fstab.qcom \
+    fstab.qcom.ramdisk \
+    init.class_main.sh \
+    init.qcom.early_boot.sh \
+    init.qcom.post_boot.sh \
+    init.qcom.rc \
+    init.qcom.sensors.sh \
+    init.qcom.sh \
+    init.qcom.usb.rc \
+    init.qcom.usb.sh \
+    init.qti.dcvs.sh \
+    init.qti.qseecomd.sh \
+    init.recovery.qcom.rc \
+    init.target.rc \
+    init.x605f.persist.sh \
+    init.x605f.rc \
+    ueventd.qcom.rc
 
-# 4G model (TB-X605L)
-$(call inherit-product, $(LOCAL_PATH)/x605l/x605l.mk)
+# Mount points
+PRODUCT_PACKAGES += \
+    vendor_dsp_mountpoint \
+    vendor_firmware_mnt_mountpoint
+
+# File system in the ramdisk
+PRODUCT_PACKAGES += \
+    e2fsck_ramdisk \
+    resize2fs_ramdisk \
+    tune2fs_ramdisk
+
+# Permissions
+PRODUCT_COPY_FILES += $(foreach f, \
+    android.hardware.audio.low_latency \
+    android.hardware.bluetooth \
+    android.hardware.bluetooth_le \
+    android.hardware.camera.autofocus \
+    android.hardware.camera.front \
+    android.hardware.location.gps \
+    android.hardware.opengles.aep \
+    android.hardware.sensor.accelerometer \
+    android.hardware.sensor.stepcounter \
+    android.hardware.sensor.stepdetector \
+    android.hardware.touchscreen.multitouch.jazzhand \
+    android.hardware.usb.accessory \
+    android.hardware.usb.host \
+    android.hardware.vulkan.compute-0 \
+    android.hardware.vulkan.level-0 \
+    android.hardware.vulkan.version-1_1 \
+    android.hardware.wifi.direct \
+    android.hardware.wifi \
+    android.software.ipsec_tunnels \
+    android.software.midi \
+    android.software.print, \
+    frameworks/native/data/etc/$(f).xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/$(f).xml)
 
 # Audio
 PRODUCT_PACKAGES += \
-    audio.a2dp.default \
-    android.hardware.audio@2.0-impl \
-    android.hardware.audio@2.0-service \
-    android.hardware.audio.effect@2.0-impl \
-    android.hardware.audio@5.0-impl \
-    android.hardware.audio.effect@5.0-impl \
-    android.hardware.soundtrigger@2.0-impl \
-    android.hardware.soundtrigger@2.1-impl
-
-# Needed by the stock vendor audio and camera HALs, which are 32 bit
-PRODUCT_PACKAGES += \
+    android.hardware.audio.effect@7.0-impl \
+    android.hardware.audio.service \
+    android.hardware.audio@7.0-impl \
+    android.hardware.bluetooth.audio-impl \
+    android.hardware.soundtrigger@2.1-impl \
+    audio.bluetooth.default \
+    audio.primary.msm8953 \
+    audio.r_submix.default \
+    audio.usb.default \
+    liba2dpoffload \
+    libaudio-resampler \
+    libaudiopreprocessing \
     libaudioroute \
-    android.frameworks.displayservice@1.0
+    libbatterylistener \
+    libcomprcapture \
+    libexthwplugin \
+    libhdmiedid \
+    libhfp \
+    libqcompostprocbundle \
+    libqcomvisualizer \
+    libqcomvoiceprocessing \
+    libsndmonitor \
+    libspkrprot \
+    libtinycompress \
+    libvolumelistener
 
-# TODO
-#    audiod \
-#    audio.primary.msm8953 \
-#    audio.r_submix.default \
-#    audio.usb.default \
-#    libaudio-resampler \
-#    libaudioroute \
-#    libqcompostprocbundle \
-#    libqcomvisualizer \
-#    libqcomvoiceprocessing \
-#    libtinycompress \
-#    tinymix \
-
-PRODUCT_COPY_FILES += $(foreach audio_config, $(wildcard $(LOCAL_PATH)/configs/audio/*), \
-    $(audio_config):$(addprefix $(TARGET_COPY_OUT_VENDOR)/etc/, $(notdir $(audio_config))) )
-
-# Included by audio_policy_configuration.xml
 PRODUCT_COPY_FILES += \
-    frameworks/av/services/audiopolicy/config/a2dp_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/a2dp_audio_policy_configuration.xml \
+    $(call find-copy-subdir-files,*,$(LOCAL_PATH)/configs/audio/,$(TARGET_COPY_OUT_VENDOR)/etc) \
+    frameworks/av/services/audiopolicy/config/a2dp_in_audio_policy_configuration_7_0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/a2dp_in_audio_policy_configuration_7_0.xml \
+    frameworks/av/services/audiopolicy/config/bluetooth_audio_policy_configuration_7_0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/bluetooth_audio_policy_configuration_7_0.xml \
     frameworks/av/services/audiopolicy/config/default_volume_tables.xml:$(TARGET_COPY_OUT_VENDOR)/etc/default_volume_tables.xml \
     frameworks/av/services/audiopolicy/config/r_submix_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/r_submix_audio_policy_configuration.xml \
     frameworks/av/services/audiopolicy/config/usb_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/usb_audio_policy_configuration.xml
 
-# ViPER4Android replaces AudioFX and MusicFX (viper/Android.mk). audio_effects.xml is the AOSP file with its driver.
+# Bluetooth: the service is a Lenovo file
 PRODUCT_PACKAGES += \
-    ViPER4Android
+    android.hardware.bluetooth@1.0.vendor \
+    vendor.qti.hardware.bluetooth_audio@2.0.vendor
 
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/viper/audio_effects.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_effects.xml \
-    $(LOCAL_PATH)/viper/lib/libv4a_re.so:$(TARGET_COPY_OUT_VENDOR)/lib/soundfx/libv4a_re.so \
-    $(LOCAL_PATH)/viper/lib64/libv4a_re.so:$(TARGET_COPY_OUT_VENDOR)/lib64/soundfx/libv4a_re.so \
-    $(LOCAL_PATH)/viper/privapp-permissions-viper4android.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/privapp-permissions-viper4android.xml
-
-# bluetooth: android.hardware.bluetooth@1.0-service-qti is a stock file. The generic service would register
-# the same interface.
+# Camera: the driver and mm-qcamera-daemon are Lenovo files, 32 bits
 PRODUCT_PACKAGES += \
-    libbt-vendor \
-    libbthost_if \
-    android.hardware.bluetooth@1.0-impl-qti
+    android.frameworks.sensorservice@1.0.vendor \
+    android.hardware.camera.provider-service_32.lineage \
+    libstdc++_vendor \
+    vendor.qti.hardware.camera.device@1.0.vendor
 
-# Camera
+# Configstore
 PRODUCT_PACKAGES += \
-    Snap \
-    camera.msm8953 \
-    libmm-qcamera
-
-# Camera - hidl
-PRODUCT_PACKAGES += \
-    android.hardware.camera.provider@2.4-impl \
-    android.hardware.camera.provider@2.4-service
+    disable_configstore
 
 # Display
 PRODUCT_PACKAGES += \
-    libvulkan \
-    android.hardware.renderscript@1.0-impl \
-    vendor.display.config@1.0
-
-# DRM - hidl
-PRODUCT_PACKAGES += \
-    android.hardware.drm@1.0-impl \
-    android.hardware.drm@1.0-service \
-    android.hardware.drm@1.2-service.clearkey
-
-# FM
-PRODUCT_PACKAGES += \
-    FM2 \
-    libqcomfm_jni \
-    qcom.fmradio
-
-# GPS
-PRODUCT_PACKAGES += \
-    libcurl \
-#    libgnss \
-#    libgnsspps
-
-PRODUCT_COPY_FILES += $(foreach gps_config, $(wildcard $(LOCAL_PATH)/configs/gps/*), \
-    $(gps_config):$(addprefix $(TARGET_COPY_OUT_VENDOR)/etc/, $(notdir $(gps_config))) )
-
-# gps - hidl
-PRODUCT_PACKAGES += \
-    android.hardware.gnss@1.0-impl-qti
-
-# graphics - hidl
-PRODUCT_PACKAGES += \
+    android.frameworks.displayservice@1.0.vendor \
     android.hardware.graphics.allocator@2.0-impl \
     android.hardware.graphics.allocator@2.0-service \
-    android.hardware.graphics.composer@2.1-impl \
-    android.hardware.graphics.composer@2.1-service 
+    android.hardware.graphics.composer@2.1-service \
+    android.hardware.graphics.mapper@2.0-impl-2.1 \
+    gralloc.msm8953 \
+    hwcomposer.qcom \
+    libdisplayconfig \
+    libgralloc.qti \
+    libqdMetaData \
+    libtinyxml \
+    vendor.display.config@1.11.vendor \
+    vendor.display.config@2.0.vendor \
+    vendor.qti.hardware.memtrack-service
+
+# DRM
+PRODUCT_PACKAGES += \
+    android.hardware.drm-service.clearkey \
+    android.hardware.drm@1.4.vendor
+
+# FM radio
+PRODUCT_PACKAGES += \
+    FMRadio \
+    libfmjni
+
+$(call soong_config_set_bool,libfmjni,no_fm_firmware,true)
+$(call soong_config_set,libfmjni,vendor,qcom)
+
+# Gatekeeper and Keymaster: in software until the TrustZone files of Lenovo are checked on this version
+PRODUCT_PACKAGES += \
+    android.hardware.gatekeeper@1.0-impl \
+    android.hardware.gatekeeper@1.0-service \
+    android.hardware.gatekeeper@1.0.vendor \
+    android.hardware.keymaster@3.0-impl \
+    android.hardware.keymaster@3.0-service \
+    android.hardware.keymaster@3.0.vendor
+
+# GPS
+PRODUCT_COPY_FILES += \
+    $(call find-copy-subdir-files,*,$(LOCAL_PATH)/configs/gps/,$(TARGET_COPY_OUT_VENDOR)/etc)
 
 # Health
 PRODUCT_PACKAGES += \
-    android.hardware.health@2.0-service
+    android.hardware.health-service.qti \
+    android.hardware.health-service.qti_recovery
 
-# dummy HIDL lib
+# HIDL
 PRODUCT_PACKAGES += \
-    android.hidl.base@1.0
+    android.hidl.base@1.0 \
+    android.hidl.base@1.0.vendor \
+    android.hidl.manager@1.0 \
+    libhidltransport \
+    libhidltransport.vendor \
+    libhwbinder \
+    libhwbinder.vendor
 
-# init - vendor-provided service definitions (executed by init scripts)
+# Input
 PRODUCT_COPY_FILES += \
-    $(foreach vendor_service, $(wildcard $(LOCAL_PATH)/configs/init/*.rc), \
-      $(vendor_service):$(addprefix $(TARGET_COPY_OUT_VENDOR)/etc/init/, $(notdir $(vendor_service))) )
+    $(call find-copy-subdir-files,*.kl,$(LOCAL_PATH)/configs/keylayouts/,$(TARGET_COPY_OUT_VENDOR)/usr/keylayout)
 
+# IPC router, interrupts
 PRODUCT_COPY_FILES += \
-    $(foreach vendor_hw_service, $(wildcard $(LOCAL_PATH)/configs/init/hw/*.rc), \
-      $(vendor_hw_service):$(addprefix $(TARGET_COPY_OUT_VENDOR)/etc/init/hw/, $(notdir $(vendor_hw_service))) )
-
-PRODUCT_COPY_FILES += \
-    $(foreach vendor_service_bin, $(wildcard $(LOCAL_PATH)/configs/init/bin/*.sh), \
-      $(vendor_service_bin):$(addprefix $(TARGET_COPY_OUT_VENDOR)/bin/, $(notdir $(vendor_service_bin))) )
-
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/init.recovery.qcom.rc:root/init.recovery.qcom.rc \
-    $(LOCAL_PATH)/configs/init.qcom.rc:root/init.qcom.rc \
-    $(LOCAL_PATH)/configs/fstab.qcom:$(TARGET_COPY_OUT_VENDOR)/etc/fstab.qcom \
-    $(LOCAL_PATH)/configs/ueventd.rc:$(TARGET_COPY_OUT_VENDOR)/ueventd.rc
-
-# input
-PRODUCT_COPY_FILES += $(foreach input_config, $(wildcard $(LOCAL_PATH)/configs/keylayouts/*), \
-    $(input_config):$(addprefix system/usr/keylayout/, $(notdir $(input_config))) )
-
-# IPC router config
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/sec_config:$(TARGET_COPY_OUT_VENDOR)/etc/sec_config
-
-# IRQ
-PRODUCT_COPY_FILES += $(foreach irq_config, $(wildcard $(LOCAL_PATH)/configs/irqbalance/*), \
-    $(irq_config):$(addprefix $(TARGET_COPY_OUT_VENDOR)/etc/, $(notdir $(irq_config))) )
+    $(LOCAL_PATH)/configs/sec_config:$(TARGET_COPY_OUT_VENDOR)/etc/sec_config \
+    $(call find-copy-subdir-files,*.conf,$(LOCAL_PATH)/configs/irqbalance/,$(TARGET_COPY_OUT_VENDOR)/etc)
 
 # Light: backlight and RGB LED
 PRODUCT_PACKAGES += \
-    android.hardware.light@2.0-service.x605f
+    android.hardware.light-service.x605f
 
 # Media
-PRODUCT_PACKAGES += \
-    libstagefrighthw    
-
-# Media - codecs - device-specific
-PRODUCT_COPY_FILES += $(foreach media_config, $(wildcard $(LOCAL_PATH)/configs/media/*), \
-    $(media_config):$(addprefix $(TARGET_COPY_OUT_VENDOR)/etc/, $(notdir $(media_config))) )
-
-# Media - profiles: the stock vendor file uses the "vga" quality, unknown to AOSP, and libmedia aborts on it.
-# Ship our copy in system so that it also applies on top of the stock vendor image.
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/media/media_profiles_vendor.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/media_profiles_x605f.xml
-
-# Media - codecs - standard google codecs we need
-PRODUCT_COPY_FILES += \
+    $(call find-copy-subdir-files,*.xml,$(LOCAL_PATH)/configs/media/,$(TARGET_COPY_OUT_VENDOR)/etc) \
+    frameworks/av/media/libstagefright/data/media_codecs_google_audio.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_google_audio.xml \
+    frameworks/av/media/libstagefright/data/media_codecs_google_c2.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_google_c2.xml \
+    frameworks/av/media/libstagefright/data/media_codecs_google_c2_audio.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_google_c2_audio.xml \
+    frameworks/av/media/libstagefright/data/media_codecs_google_c2_video.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_google_c2_video.xml \
     frameworks/av/media/libstagefright/data/media_codecs_google_telephony.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_google_telephony.xml \
     frameworks/av/media/libstagefright/data/media_codecs_google_video.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_google_video.xml \
     frameworks/av/media/libstagefright/data/media_codecs_google_video_le.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_google_video_le.xml
 
-# Memtrack - hidl
 PRODUCT_PACKAGES += \
-    android.hardware.memtrack@1.0-impl \
-    android.hardware.memtrack@1.0-service
+    libOmxCore \
+    libOmxVdec \
+    libOmxVenc \
+    libavservices_minijail.vendor \
+    libc2dcolorconvert \
+    libmm-omxcore \
+    libstagefrighthw
 
-# Misc
+# Network
 PRODUCT_PACKAGES += \
-    telephony-ext
+    android.system.net.netd@1.1.vendor \
+    libjson \
+    librmnetctl \
+    libxml2
 
-# Net
+# Power
 PRODUCT_PACKAGES += \
-    libandroid_net \
-    netutils-wrapper-1.0
+    android.hardware.power-service-qti \
+    android.hardware.power@1.2.vendor
 
-# Bluetooth: aptX and aptX HD encoders, loaded by the Bluetooth stack
-PRODUCT_PACKAGES += \
-    libaptX_encoder \
-    libaptXHD_encoder
+PRODUCT_COPY_FILES += \
+    system/core/libprocessgroup/profiles/cgroups_28.json:$(TARGET_COPY_OUT_VENDOR)/etc/cgroups.json \
+    system/core/libprocessgroup/profiles/task_profiles_28.json:$(TARGET_COPY_OUT_VENDOR)/etc/task_profiles.json
 
-# KernelSU Next manager: no module, so nothing in the ROM, without the 4.19 kernel (ksu-next/Android.mk)
+# Sensors
 PRODUCT_PACKAGES += \
-    x605f-ksu-next
+    android.hardware.sensors@1.0-impl \
+    android.hardware.sensors@1.0-service \
+    libsensorndkbridge
 
-# USB: port status, without it Settings greys out file transfer
+PRODUCT_COPY_FILES += \
+    $(call find-copy-subdir-files,*.conf,$(LOCAL_PATH)/configs/sensors/,$(TARGET_COPY_OUT_VENDOR)/etc/sensors)
+
+# Libraries of Android 9 that the Lenovo files look for
 PRODUCT_PACKAGES += \
-    android.hardware.usb@1.0-service.x605f
+    libprotobuf-cpp-full-3.9.1-vendorcompat
 
 # Touchscreen gestures of LineageOS
 PRODUCT_PACKAGES += \
-    vendor.lineage.touch@1.0-service.x605f
+    vendor.lineage.touch-service.x605f
 
-# Thermal: the service comes from the vendor files, the library knows the zones of both kernels
+# USB
 PRODUCT_PACKAGES += \
-    thermal.qcom
+    android.hardware.usb.gadget-service.qti \
+    android.hardware.usb@1.3-service.basic \
+    usb_compositions.conf
 
-# Permissions
+# Vibrator
+PRODUCT_PACKAGES += \
+    vendor.qti.hardware.vibrator.service
+
+# Permissions of the Qualcomm applications
 PRODUCT_COPY_FILES += \
-    frameworks/native/data/etc/android.hardware.bluetooth.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.bluetooth.xml \
-    frameworks/native/data/etc/android.hardware.bluetooth_le.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.bluetooth_le.xml \
-    frameworks/native/data/etc/android.hardware.camera.autofocus.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.camera.autofocus.xml \
-    frameworks/native/data/etc/android.hardware.camera.front.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.camera.front.xml \
-    frameworks/native/data/etc/android.hardware.location.gps.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.location.gps.xml \
-    frameworks/native/data/etc/android.hardware.opengles.aep.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.opengles.aep.xml \
-    frameworks/native/data/etc/android.hardware.sensor.accelerometer.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.sensor.accelerometer.xml \
-    frameworks/native/data/etc/android.hardware.sensor.stepcounter.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.sensor.stepcounter.xml \
-    frameworks/native/data/etc/android.hardware.sensor.stepdetector.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.sensor.stepdetector.xml \
-    frameworks/native/data/etc/android.hardware.touchscreen.multitouch.jazzhand.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.touchscreen.multitouch.jazzhand.xml \
-    frameworks/native/data/etc/android.hardware.usb.accessory.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.usb.accessory.xml \
-    frameworks/native/data/etc/android.hardware.usb.host.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.usb.host.xml \
-    frameworks/native/data/etc/android.hardware.vulkan.compute-0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.vulkan.compute-0.xml \
-    frameworks/native/data/etc/android.hardware.vulkan.level-0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.vulkan.level-0.xml \
-    frameworks/native/data/etc/android.hardware.vulkan.version-1_1.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.vulkan.version-1_1.xml \
-    frameworks/native/data/etc/android.hardware.wifi.direct.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.wifi.direct.xml \
-    frameworks/native/data/etc/android.hardware.wifi.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.wifi.xml \
-    frameworks/native/data/etc/android.software.midi.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.software.midi.xml \
-    frameworks/native/data/etc/android.software.sip.voip.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.software.sip.voip.xml \
-    frameworks/native/data/etc/handheld_core_hardware.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/handheld_core_hardware.xml \
+    $(LOCAL_PATH)/configs/privapp-permissions-qti.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/privapp-permissions-qti.xml \
+    $(LOCAL_PATH)/configs/qti_whitelist.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/sysconfig/qti_whitelist.xml
 
-# Public Libraries
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/public.libraries.txt:$(TARGET_COPY_OUT_VENDOR)/etc/public.libraries.txt
-
-# QTI
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/privapp-permissions-qti.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/privapp-permissions-qti.xml
-
-# Qualcomm dependencies
+# Wi-Fi
 PRODUCT_PACKAGES += \
-    libtinyxml \
-    libxml2
-
-# Seccomp
-PRODUCT_COPY_FILES += $(foreach seccomp_config, $(wildcard $(LOCAL_PATH)/configs/seccomp_policy/*), \
-    $(seccomp_config):$(addprefix $(TARGET_COPY_OUT_VENDOR)/etc/seccomp_policy/, $(notdir $(seccomp_config))) )
-
-# Sensors
-PRODUCT_COPY_FILES += $(foreach sensor_config, $(wildcard $(LOCAL_PATH)/configs/sensors/*), \
-    $(sensor_config):$(addprefix $(TARGET_COPY_OUT_VENDOR)/etc/sensors/, $(notdir $(sensor_config))) )
-
-# Sensors - hidl
-PRODUCT_PACKAGES += \
-    android.hardware.sensors@1.0-impl \
-    android.hardware.sensors@1.0-service
-
-# Create a link for sensors.qcom which expects the default sensor configuration at /etc/sensors
-# To be able to move this file to /vendor a link /vendor/snsc is created, which points to
-# /vendor/etc/sensors
-CREATE_SYMLINKS += \
-    /vendor/etc/sensors:/vendor/snsc
-
-# Stock libraries link to these
-PRODUCT_PACKAGES += \
-    libjson \
-    librmnetctl
-
-# Remote file system of the DSPs, served by tftp_server
-CREATE_SYMLINKS += \
-    /mnt/vendor/persist/rfs/msm/adsp:/vendor/rfs/msm/adsp/readwrite \
-    /data/vendor/tombstones/rfs/lpass:/vendor/rfs/msm/adsp/ramdumps \
-    /mnt/vendor/persist/hlos_rfs/shared:/vendor/rfs/msm/adsp/hlos \
-    /mnt/vendor/persist/rfs/shared:/vendor/rfs/msm/adsp/shared \
-    /vendor/firmware_mnt:/vendor/rfs/msm/adsp/readonly/firmware \
-    /vendor/firmware:/vendor/rfs/msm/adsp/readonly/vendor/firmware \
-    /mnt/vendor/persist/rfs/msm/cdsp:/vendor/rfs/msm/cdsp/readwrite \
-    /data/vendor/tombstones/rfs/cdsp:/vendor/rfs/msm/cdsp/ramdumps \
-    /mnt/vendor/persist/hlos_rfs/shared:/vendor/rfs/msm/cdsp/hlos \
-    /mnt/vendor/persist/rfs/shared:/vendor/rfs/msm/cdsp/shared \
-    /vendor/firmware_mnt:/vendor/rfs/msm/cdsp/readonly/firmware \
-    /vendor/firmware:/vendor/rfs/msm/cdsp/readonly/vendor/firmware \
-    /mnt/vendor/persist/rfs/msm/slpi:/vendor/rfs/msm/slpi/readwrite \
-    /data/vendor/tombstones/rfs/slpi:/vendor/rfs/msm/slpi/ramdumps \
-    /mnt/vendor/persist/hlos_rfs/shared:/vendor/rfs/msm/slpi/hlos \
-    /mnt/vendor/persist/rfs/shared:/vendor/rfs/msm/slpi/shared \
-    /vendor/firmware_mnt:/vendor/rfs/msm/slpi/readonly/firmware \
-    /vendor/firmware:/vendor/rfs/msm/slpi/readonly/vendor/firmware \
-    /mnt/vendor/persist/rfs/msm/mpss:/vendor/rfs/msm/mpss/readwrite \
-    /data/vendor/tombstones/rfs/modem:/vendor/rfs/msm/mpss/ramdumps \
-    /mnt/vendor/persist/hlos_rfs/shared:/vendor/rfs/msm/mpss/hlos \
-    /mnt/vendor/persist/rfs/shared:/vendor/rfs/msm/mpss/shared \
-    /vendor/firmware_mnt:/vendor/rfs/msm/mpss/readonly/firmware \
-    /vendor/firmware:/vendor/rfs/msm/mpss/readonly/vendor/firmware \
-    /mnt/vendor/persist/rfs/apq/gnss:/vendor/rfs/apq/gnss/readwrite \
-    /data/vendor/tombstones/rfs/modem:/vendor/rfs/apq/gnss/ramdumps \
-    /mnt/vendor/persist/hlos_rfs/shared:/vendor/rfs/apq/gnss/hlos \
-    /mnt/vendor/persist/rfs/shared:/vendor/rfs/apq/gnss/shared \
-    /vendor/firmware_mnt:/vendor/rfs/apq/gnss/readonly/firmware \
-    /vendor/firmware:/vendor/rfs/apq/gnss/readonly/vendor/firmware
-
-# Tablet settings: LED, display colours, touch, performance, battery
-PRODUCT_PACKAGES += \
-    X605FSettings
-
-# System Properties
--include $(LOCAL_PATH)/system_prop.mk
-
-# Whitelist
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/qti_whitelist.xml:system/etc/sysconfig/qti_whitelist.xml
-
-############# start wifi #############
-# Wifi
-# TODO
-PRODUCT_PACKAGES += \
-    wcnss_service \
-    libwifi-hal-qcom \
-    wpa_supplicant \
-    wificond \
+    android.hardware.wifi-service \
     hostapd \
-    libwcnss_qmi
+    libcld80211 \
+    libwcnss_qmi \
+    libwifi-hal-ctrl \
+    libwpa_client \
+    wcnss_service \
+    wificond \
+    wpa_supplicant \
+    wpa_supplicant.conf
 
-#    wifilogd \
-#    libqsap_sdk \
-#    libQWiFiSoftApCfg \
-#    wpa_supplicant.conf \
-#    libqmi_cci \
-#    libmdmdetect \
-#    libqmiservices \
+PRODUCT_COPY_FILES += \
+    $(call find-copy-subdir-files,*,$(LOCAL_PATH)/configs/wifi/,$(TARGET_COPY_OUT_VENDOR)/etc/wifi)
 
-# wifi - hidl
 PRODUCT_PACKAGES += \
-    android.hardware.wifi@1.0-service \
-    android.hardware.wifi.supplicant@1.0-service
+    firmware_WCNSS_qcom_cfg.ini_symlink \
+    firmware_WCNSS_qcom_wlan_nv.bin_symlink
 
-# /vendor/etc/wifi
-PRODUCT_COPY_FILES += $(LOCAL_PATH)/configs/wifi/p2p_supplicant_overlay.conf:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/p2p_supplicant_overlay.conf
-PRODUCT_COPY_FILES += $(LOCAL_PATH)/configs/wifi/wpa_supplicant.conf:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/wpa_supplicant.conf
-PRODUCT_COPY_FILES += $(LOCAL_PATH)/configs/wifi/wpa_supplicant_overlay.conf:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/wpa_supplicant_overlay.conf
-PRODUCT_COPY_FILES += $(LOCAL_PATH)/configs/wifi/WCNSS_qcom_cfg.ini:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/WCNSS_qcom_cfg.ini
-
-# /vendor/firmware/wlan/prima
-PRODUCT_COPY_FILES += $(LOCAL_PATH)/configs/wifi/WCNSS_qcom_wlan_nv.bin:$(TARGET_COPY_OUT_VENDOR)/firmware/wlan/prima/WCNSS_qcom_wlan_nv.bin
-PRODUCT_COPY_FILES += $(LOCAL_PATH)/configs/wifi/WCNSS_wlan_dictionary.dat:$(TARGET_COPY_OUT_VENDOR)/firmware/wlan/prima/WCNSS_wlan_dictionary.dat
-
-# /system/etc/firmware/wlan/prima  (in proprietary-files.txt)
-#PRODUCT_COPY_FILES += $(LOCAL_PATH)/configs/wifi/WCNSS_cfg.dat:system/etc/firmware/wlan/prima/WCNSS_cfg.dat
-
-# /system/etc/hostapd
-PRODUCT_COPY_FILES += $(LOCAL_PATH)/configs/wifi/hostapd_default.conf:system/etc/hostapd/hostapd_default.conf 
-
-# symlink to WCNSS_qcom_cfg.ini
-CREATE_SYMLINKS += \
-    /vendor/etc/wifi/WCNSS_qcom_cfg.ini:/vendor/firmware/wlan/prima/WCNSS_qcom_cfg.ini
-
-# symlink to iwpriv, which some modules expect in system/xbin
-CREATE_SYMLINKS += \
-    /system/bin/iwpriv:/system/xbin/iwpriv
-
-############# end wifi #############
-
-###
-# add some JARs to the BOOTCLASSPATH
-###
-PRODUCT_BOOT_JARS += \
-    qcom.fmradio 
-# TODO these are in BOOTCLASSPATH of stock M10 - do we need them pre-loaded?
-#    com.qualcomm.qti.camera \
-#    ifaa_fw \
-#    QPerformance \
-#    tcmiface \
-#    telephony-ext \
-#    UxPerformance \
-#    WfdCommon
-
-
-# init.target.rc requires the wireless extensions utility.
-PRODUCT_PACKAGES += iwpriv
+PRODUCT_PACKAGES += \
+    WifiOverlayX605F

@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+persist.x605f.              u:object_r:x605f_prop:s0
+sys.x605f.                  u:object_r:x605f_prop:s0
+persist.camera.             u:object_r:camera_prop:s0
+ro.vendor.bt.boot.macaddr   u:object_r:vendor_bluetooth_prop:s0

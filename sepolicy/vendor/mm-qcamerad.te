@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
+set_prop(mm-qcamerad, camera_prop)
+r_dir_file(mm-qcamerad, sysfs_graphics)
+allow mm-qcamerad self:qipcrtr_socket create_socket_perms_no_ioctl;

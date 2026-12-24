@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
-# Kernel 4.19 built by the CI of the kernel repository (prerelease latest-4.19), for X605F_KERNEL_4_19 := true.
+# Kernel 4.19 built by the CI of the kernel repository (prerelease latest-4.19).
 #   tools/fetch-kernel-4.19.sh [<commit>]   refuse another commit than this one
 set -euo pipefail
 cd "$(dirname "$0")/.."

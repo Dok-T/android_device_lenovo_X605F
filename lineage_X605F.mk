@@ -1,31 +1,16 @@
 #
 # Copyright (C) 2017 The LineageOS Project
 #
-# Licensed under the Apache License, Version 2.0 (the "License");
-# you may not use this file except in compliance with the License.
-# You may obtain a copy of the License at
-#
-#      http://www.apache.org/licenses/LICENSE-2.0
-#
-# Unless required by applicable law or agreed to in writing, software
-# distributed under the License is distributed on an "AS IS" BASIS,
-# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-# See the License for the specific language governing permissions and
-# limitations under the License.
+# SPDX-License-Identifier: Apache-2.0
 #
 
-# Boot animation
-TARGET_SCREEN_HEIGHT := 1200
-TARGET_SCREEN_WIDTH := 1920
-
-# Inherit 64-bit configs from AOSP
+# Inherit from those products. Most specific first.
 $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base.mk)
+$(call inherit-product, $(SRC_TARGET_DIR)/product/product_launched_with_o_mr1.mk)
 
 # Inherit some common LineageOS stuff.
 $(call inherit-product, vendor/lineage/config/common_full_tablet_wifionly.mk)
-# The same ROM runs on the 4G TB-X605L: APN list, SIM toolkit and cell broadcasts
-$(call inherit-product, vendor/lineage/config/data_only.mk)
 
 # Inherit device configuration
 $(call inherit-product, device/lenovo/X605F/device.mk)
@@ -37,13 +22,8 @@ PRODUCT_BRAND := Lenovo
 PRODUCT_MODEL := Lenovo TB-X605F
 PRODUCT_MANUFACTURER := LENOVO
 
-TARGET_OTA_ASSERT_DEVICE := X605,X605F,TB-X605F,.X605F,X605L,TB-X605L,.X605L
-
 PRODUCT_GMS_CLIENTID_BASE := android-lenovo
 
 PRODUCT_BUILD_PROP_OVERRIDES += \
-	PRIVATE_BUILD_DESC="tab5_m10_row_wifi-user 9 PKQ1.190319.001 TB-X605F_U release-keys" \
-	TARGET_DEVICE="X605F"
-
-BUILD_FINGERPRINT := Lenovo/LenovoTB-X605F/X605F:9/PKQ1.190319.001/S210126_191029_ROW:user/release-keys
-
+    BuildDesc="tab5_m10_row_wifi-user 9 PKQ1.190319.001 TB-X605F_U release-keys" \
+    BuildFingerprint=Lenovo/LenovoTB-X605F/X605F:9/PKQ1.190319.001/S210126_191029_ROW:user/release-keys
