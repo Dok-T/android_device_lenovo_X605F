@@ -277,6 +277,10 @@ PRODUCT_COPY_FILES += \
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/privapp-permissions-qti.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/privapp-permissions-qti.xml
 
+# Libraries that the software video codecs look for (vndk/Android.mk)
+PRODUCT_PACKAGES += \
+    vndk-sp
+
 # Qualcomm dependencies
 PRODUCT_PACKAGES += \
     libtinyxml \
