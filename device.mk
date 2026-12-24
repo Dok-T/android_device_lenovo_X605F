@@ -275,7 +275,8 @@ PRODUCT_COPY_FILES += \
 
 # QTI
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/privapp-permissions-qti.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/privapp-permissions-qti.xml
+    $(LOCAL_PATH)/configs/privapp-permissions-qti.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/privapp-permissions-qti.xml \
+    $(LOCAL_PATH)/configs/hidl-manager-old-name.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/hidl-manager-old-name.xml
 
 # Libraries that the software video codecs look for (vndk/Android.mk)
 PRODUCT_PACKAGES += \
