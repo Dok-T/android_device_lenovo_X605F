@@ -1,0 +1,2 @@
+# The Android 10 policy looks for it in /product
+/system/bin/dpmd                                                u:object_r:dpmd_exec:s0

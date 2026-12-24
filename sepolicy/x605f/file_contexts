@@ -5,3 +5,5 @@
 /(vendor|system/vendor)/bin/hw/android\.hardware\.usb@1\.0-service\.x605f   u:object_r:hal_usb_default_exec:s0
 /(vendor|system/vendor)/bin/hw/android\.hardware\.light@2\.0-service\.x605f   u:object_r:hal_light_default_exec:s0
 /(vendor|system/vendor)/bin/hw/vendor\.lineage\.touch@1\.0-service\.x605f        u:object_r:hal_lineage_touch_default_exec:s0
+# The Android 10 policy only names the version 1.2 of this service. The tablet has the Android 9 one
+/(vendor|system/vendor)/bin/hw/android\.hardware\.drm@1\.1-service\.widevine   u:object_r:hal_drm_widevine_exec:s0
