@@ -11,3 +11,5 @@ r_dir_file(system_app, sysfs_battery_supply)
 allow system_app { proc_net proc_x605f proc_dirty proc_dirty_ratio proc_page_cluster proc_stat }:file r_file_perms;
 # Counter that cycle_count shows
 allow system_app sysfs_battery_supply:file w_file_perms;
+# FM radio app: vendor.hw.fm.mode and vendor.hw.fm.init, read by init.qti.fm.sh
+set_prop(system_app, fm_prop)
