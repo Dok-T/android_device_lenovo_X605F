@@ -31,7 +31,7 @@ The first line of each patch is its date. Change it when you change the patch, o
 
 ### Known obstacles
 
-- **Lenovo files of Android 9.** They load on paper: every library and function that they ask for exists. How they behave on Android 15 is unknown.
+- **Lenovo files of Android 9.** On paper, those that the tablet starts find every library and function that they ask for. A few test programs do not. How they behave on Android 15 is unknown.
 - **Temperature.** No thermal service: the one of LineageOS does not know this chip. The kernel and `thermal-engine` of Lenovo still protect the tablet.
 - **Wi-Fi.** Management frame protection is off by default (`pmf=0`), as on the other phones with this driver, where the driver stops on mixed WPA2/WPA3 networks. Android still asks for it on a WPA3 network.
 - **Partitions.** The table of the tablet stays as it is: 3 GB for `system`, with `product` and `system_ext` inside, and 1 GB for `vendor`.
