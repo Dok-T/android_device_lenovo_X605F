@@ -1,7 +1,7 @@
 name: LineageOS 16.0 publish an existing build (X605F)
 
 # Publishes an earlier "LineageOS 16.0 build" run of lineage-16.0 (artifacts kept 14 days) without building again,
-# as LibreHU does: a build run with publish unticked, or one whose release was refused. Run it on lineage-16.0.
+# as LibreHU does: a build whose release was refused. Run it on lineage-16.0.
 # With the lineage-ota artifact of that run, the signed zip goes in the release and in the lineage-16.0 channel.
 on:
   workflow_dispatch:

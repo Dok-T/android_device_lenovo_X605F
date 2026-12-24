@@ -5,10 +5,6 @@ on:
     branches: [main, lineage-16.0]
   workflow_dispatch:
     inputs:
-      publish:
-        type: boolean
-        description: Publish the build (public prerelease, plus the lineage-16.0 channel with ota). Unticked, the images stay 14 days as an artifact (lineage-publish-existing.yml)
-        default: true
       ota:
         type: boolean
         description: Zip for TWRP and the updater (boot, system, vendor), signed with the X605F_SIGNING_KEYS secret. Unticked, unsigned boot.img and system.img only
@@ -321,12 +317,12 @@ jobs:
         with:
           path: /home/runner/.ccache
           key: lineage-images-ccache-${{ github.sha }}
-  # Release of the build, as LibreHU publishes its ROM builds (tools/ci/publish_release.sh): one public prerelease per
-  # build on lineage-16.0, by hand unless publish is unticked. With ota, the signed zip goes in the same release and
-  # its entry in the lineage-16.0 channel (branch ota). An earlier build: lineage-publish-existing.yml.
+  # Release of the build, as LibreHU publishes its ROM builds (tools/ci/publish_release.sh): every successful build of
+  # lineage-16.0 becomes one public prerelease, always. With ota, the signed zip goes in the same release and its entry in
+  # the lineage-16.0 channel (branch ota). If only this job failed: lineage-publish-existing.yml.
   publish:
     needs: build
-    if: ${{ !cancelled() && needs.build.result == 'success' && github.ref == 'refs/heads/lineage-16.0' && (github.event_name != 'workflow_dispatch' || inputs.publish) }}
+    if: github.ref == 'refs/heads/lineage-16.0'
     permissions:
       contents: write
     concurrency:
