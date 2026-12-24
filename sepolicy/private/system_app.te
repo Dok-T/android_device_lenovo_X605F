@@ -1,2 +1,2 @@
 # Tablet settings app. This LineageOS type is private: the vendor policy cannot name it
-allow system_app sysfs_io_sched_tuneable:file r_file_perms;
+r_dir_file(system_app, sysfs_io_sched_tuneable)
