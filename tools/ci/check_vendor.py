@@ -20,7 +20,9 @@ FILES = (
     "bin/hw/vendor.lineage.touch@1.0-service.x605f",
     "rfs/msm/adsp/readonly/firmware",
 )
-LIBRARIES = ("hw/audio.primary.msm8953.so", "hw/thermal.qcom.so", "libjson.so", "librmnetctl.so")
+# The display module of Lenovo does not load without libgpu_tonemapper.so
+LIBRARIES = ("hw/audio.primary.msm8953.so", "hw/hwcomposer.msm8953.so", "hw/thermal.qcom.so", "libgpu_tonemapper.so",
+             "libjson.so", "librmnetctl.so")
 POLICY = "etc/audio/audio_policy_configuration.xml", "etc/audio_policy_configuration.xml"
 
 

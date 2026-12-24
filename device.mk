@@ -207,6 +207,10 @@ PRODUCT_COPY_FILES += \
     frameworks/av/media/libstagefright/data/media_codecs_google_video.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_google_video.xml \
     frameworks/av/media/libstagefright/data/media_codecs_google_video_le.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_google_video_le.xml
 
+# Display: the module of Lenovo needs this library, which is built for the GraphicBuffer of Android 10
+PRODUCT_PACKAGES += \
+    libgpu_tonemapper
+
 # Memtrack - hidl
 PRODUCT_PACKAGES += \
     android.hardware.memtrack@1.0-impl \
