@@ -74,6 +74,8 @@ volume index from 0 to 100.
     <volume stream="AUDIO_STREAM_RING" deviceCategory="DEVICE_CATEGORY_HEARING_AID"
                                        ref="DEFAULT_HEARING_AID_VOLUME_CURVE"/>
  <!--zhonghongbin@wind-mobi.com modify at 20180721 start -->
+    <!-- Lenovo stops at -12 dB on headphones and -8.6 dB on the speakers, and adds gain with Dolby, which this ROM
+         does not have. Louder here: -6 dB and -3.6 dB at the highest level, unchanged under 60 %. -->
     <volume stream="AUDIO_STREAM_MUSIC" deviceCategory="DEVICE_CATEGORY_HEADSET">
         <point>1,-7500</point>
         <point>10,-7550</point>
@@ -87,25 +89,25 @@ volume index from 0 to 100.
         <point>31,-5500</point>
         <point>30,-5200</point>
         <point>60,-3300</point>
-        <point>75,-2500</point>
-        <point>80,-2250</point>
-        <point>84,-2250</point>
-        <point>85,-1900</point>
-        <point>89,-1900</point>
-        <point>90,-1550</point>
-        <point>94,-1550</point>
-        <point>95,-1200</point>
-        <point>100,-1200</point>
+        <point>75,-2200</point>
+        <point>80,-1850</point>
+        <point>84,-1850</point>
+        <point>85,-1400</point>
+        <point>89,-1400</point>
+        <point>90,-1000</point>
+        <point>94,-1000</point>
+        <point>95,-600</point>
+        <point>100,-600</point>
     </volume>
     <volume stream="AUDIO_STREAM_MUSIC" deviceCategory="DEVICE_CATEGORY_SPEAKER">
         <point>1,-5788</point>
         <point>60,-2395</point>
-        <point>70,-2000</point>
-        <point>75,-2000</point>
-        <point>85,-1600</point>
-        <point>90,-1430</point>
-        <point>95,-1230</point>
-        <point>100,-860</point>
+        <point>70,-1800</point>
+        <point>75,-1700</point>
+        <point>85,-1150</point>
+        <point>90,-900</point>
+        <point>95,-630</point>
+        <point>100,-360</point>
     </volume>
   <!--zhonghongbin@wind-mobi.com modify at 20180721 end -->
     <volume stream="AUDIO_STREAM_MUSIC" deviceCategory="DEVICE_CATEGORY_EARPIECE"
