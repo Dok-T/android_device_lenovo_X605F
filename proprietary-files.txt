@@ -2121,8 +2121,6 @@ vendor/lib64/libqtikeymaster4.so
 vendor/lib/hw/keystore.msm8953.so
 vendor/lib/vendor.qti.hardware.wifi.keystore@1.0.so
 vendor/lib64/hw/keystore.msm8953.so
-vendor/lib64/libkeystore-engine-wifi-hidl.so
-vendor/lib64/libkeystore-wifi-hidl.so
 vendor/lib64/vendor.qti.hardware.wifi.keystore@1.0.so
 
 # Latency
