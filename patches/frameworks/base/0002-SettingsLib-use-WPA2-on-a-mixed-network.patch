@@ -1,0 +1,24 @@
+Date: Thu, 24 Dec 2026 13:56:08 +0000
+Subject: [PATCH] SettingsLib: use WPA2 on a mixed WPA2 and WPA3 network
+
+Android 10 saves such a network as WPA3 as soon as the Wi-Fi driver announces
+it. Our driver does, but nothing proves that the firmware of the chip can do
+WPA3, and LineageOS turns it off on phones with the same driver. A network that
+also accepts WPA2 would then never connect. Android 11 has a setting for this,
+config_wifiSaeUpgradeEnabled. WPA3 stays available for the networks that only
+accept WPA3.
+---
+--- a/packages/SettingsLib/src/com/android/settingslib/wifi/AccessPoint.java
++++ b/packages/SettingsLib/src/com/android/settingslib/wifi/AccessPoint.java
+@@ -1710,9 +1710,8 @@
+         final boolean isOweTransition = result.capabilities.contains("OWE_TRANSITION");
+ 
+         if (isSae && isPsk) {
+-            final WifiManager wifiManager = (WifiManager)
+-                    context.getSystemService(Context.WIFI_SERVICE);
+-            return wifiManager.isWpa3SaeSupported() ? SECURITY_SAE : SECURITY_PSK;
++            // WPA2 on a mixed network: WPA3 is not proven on the Wi-Fi chip of the tablet
++            return SECURITY_PSK;
+         }
+         if (isOweTransition) {
+             final WifiManager wifiManager = (WifiManager)

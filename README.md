@@ -6,7 +6,7 @@ Experimental Wi-Fi tablet target. No boot, hardware or OTA validation yet. Do no
 
 The 4.19 kernel of the [kernel repository](https://github.com/Dok-T/android_kernel_lenovo_X605F/tree/4.19) is the default: run `bash tools/fetch-kernel-4.19.sh` in the device tree. The 3.18 source is still needed for the kernel headers of the HALs. `X605F_KERNEL_4_19 := false` builds the 3.18 kernel instead.
 
-WPA3: LineageOS 17.1 builds wpa_supplicant with `CONFIG_SAE`, the manifest declares supplicant 1.2, which Android 10 needs to ask for WPA3, and the 4.19 Wi-Fi driver advertises SAE. The support of the Wi-Fi firmware is not proven. 5 GHz is enabled. Nothing of this branch has run on the tablet.
+WPA3: LineageOS 17.1 builds wpa_supplicant with `CONFIG_SAE`, the manifest declares supplicant 1.2, which Android 10 needs to ask for WPA3, and the 4.19 Wi-Fi driver advertises SAE. The support of the Wi-Fi firmware is not proven, and LineageOS turns WPA3 off on phones with the same driver. So a network that accepts both WPA2 and WPA3 is saved as WPA2 (`patches/frameworks/base/0002`), and only a network with WPA3 alone uses it. Protected management frames are off by default (`pmf=0`) because they [stop this driver on mixed networks](https://github.com/LineageOS/android_device_fairphone_FP3/commit/fb6f72c538aaf59c31b9297256e99d8d10165ab9); Android still asks for them on a WPA3 network. 5 GHz is enabled. Nothing of this branch has run on the tablet.
 
 ### Models
 

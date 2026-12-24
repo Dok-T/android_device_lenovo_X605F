@@ -1,0 +1,19 @@
+Date: Thu, 24 Dec 2026 13:56:08 +0000
+Subject: [PATCH] audio: clear the buffer description before an Android 9 library
+
+audio_mmap_buffer_info has one more field since Android 9 was finished: flags.
+The audio library of the tablet does not fill it, so Android read what was on
+the stack and could say that applications may share the buffer.
+---
+--- a/audio/core/all-versions/default/include/core/default/Stream.h
++++ b/audio/core/all-versions/default/include/core/default/Stream.h
+@@ -157,7 +157,8 @@
+     native_handle_t* hidlHandle = nullptr;
+ 
+     if (mStream->create_mmap_buffer != NULL) {
+-        struct audio_mmap_buffer_info halInfo;
++        // An Android 9 library does not know the last field, flags, and leaves it as it is
++        struct audio_mmap_buffer_info halInfo = {};
+         retval = Stream::analyzeStatus(
+             "create_mmap_buffer", mStream->create_mmap_buffer(mStream, minSizeFrames, &halInfo));
+         if (retval == Result::OK) {
