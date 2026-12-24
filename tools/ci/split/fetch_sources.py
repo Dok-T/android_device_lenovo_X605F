@@ -13,6 +13,7 @@ import shutil
 import subprocess
 import sys
 import time
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -166,9 +167,38 @@ def main():
         os.utime(os.path.join(top, p), (DATE, DATE))
     with open(lock_path, "w") as f:
         json.dump(lock, f, indent=1, sort_keys=True)
+    repo_client(top, wanted, commits)
     print(f"{len(done)} projects, {sum(sizes.values()) / 1e9:.1f} GB, {time.time() - start:.0f} s. Largest:")
     for p in sorted(sizes, key=sizes.get, reverse=True)[:25]:
         print(f"  {sizes[p] / 1e9:6.2f} GB  {p}")
+
+
+def repo_client(top, wanted, commits):
+    """LineageOS puts the commits of its sources in the system image. The build asks the repo client for them:
+    "python3 .repo/repo/repo manifest -o - -r". There is no client here, this one gives the commits of the lock file."""
+    manifest_element, remotes = ET.Element("manifest"), {}
+    for url, _, _ in wanted.values():
+        host = "/".join(url.split("/")[:3])
+        if host not in remotes:
+            remotes[host] = urllib.parse.urlparse(host).hostname
+            ET.SubElement(manifest_element, "remote", name=remotes[host], fetch=host)
+    for path, (url, _, _) in sorted(wanted.items()):
+        host = "/".join(url.split("/")[:3])
+        ET.SubElement(manifest_element, "project", path=path, name=url[len(host) + 1:], remote=remotes[host],
+                      revision=commits[path])
+    ET.indent(manifest_element)
+    folder = os.path.join(top, ".repo", "repo")
+    os.makedirs(folder, exist_ok=True)
+    ET.ElementTree(manifest_element).write(os.path.join(top, ".repo", "manifest.xml"), "UTF-8", xml_declaration=True)
+    with open(os.path.join(folder, "repo"), "w") as f:
+        f.write("import os\n"
+                "import sys\n\n"
+                "if sys.argv[1:] != ['manifest', '-o', '-', '-r']:\n"
+                "    sys.exit('only \"manifest -o - -r\" works here')\n"
+                "with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'manifest.xml')) as f:\n"
+                "    print(f.read())\n")
+    # The new folder changed the date of the top one
+    os.utime(top, (DATE, DATE))
 
 
 def parents(path):
