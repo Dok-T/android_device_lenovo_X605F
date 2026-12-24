@@ -1,0 +1,51 @@
+Subject: [PATCH] binder: keep the Android 9 size of Parcel
+
+Android 10 added two fields to Parcel. The vendor libraries of the tablet were
+built for Android 9 and reserve the old size on their stack. The constructor of
+Android 10 writes past it: mm-pp-dpps (display colours) stops with "stack
+corruption detected" in waitForComposerInit() of libqdutils.so, and
+camera.msm8953.so, libqservice.so, libperipheral_client.so and
+libsdm-disp-vndapis.so create Parcel objects in the same way.
+
+The size is checked when libbinder is built.
+---
+--- a/libs/binder/include/binder/Parcel.h
++++ b/libs/binder/include/binder/Parcel.h
+@@ -486,14 +486,17 @@
+     size_t              mObjectsSize;
+     size_t              mObjectsCapacity;
+     mutable size_t      mNextObjectHint;
+-    mutable bool        mObjectsSorted;
+-
+-    mutable bool        mRequestHeaderPresent;
+-    mutable size_t      mWorkSourceRequestHeaderPosition;
+-
+-    mutable bool        mFdsKnown;
+-    mutable bool        mHasFds;
+-    bool                mAllowFds;
++
++    // Android 9 had four bool here. The vendor libraries of the tablet were built with that size and
++    // create Parcel objects on their stack: a larger object overwrites what follows it. These six
++    // fields therefore share the same 32 bits. The header is at the start of a Parcel, so 27 bits
++    // are more than enough for its position.
++    mutable bool        mObjectsSorted : 1;
++    mutable bool        mFdsKnown : 1;
++    mutable bool        mHasFds : 1;
++    bool                mAllowFds : 1;
++    mutable bool        mRequestHeaderPresent : 1;
++    mutable uint32_t    mWorkSourceRequestHeaderPosition : 27;
+ 
+     release_func        mOwner;
+     void*               mOwnerCookie;
+--- a/libs/binder/Parcel.cpp
++++ b/libs/binder/Parcel.cpp
+@@ -83,6 +83,9 @@
+ static size_t gParcelGlobalAllocCount = 0;
+ 
+ static size_t gMaxFds = 0;
++
++// Size in Android 9, on which the vendor libraries rely
++static_assert(sizeof(Parcel) == (sizeof(void*) == 8 ? 104 : 52), "The size of Parcel changed");
+ 
+ // Maximum size of a blob to transfer in-place.
+ static const size_t BLOB_INPLACE_LIMIT = 16 * 1024;
