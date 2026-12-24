@@ -1,0 +1,118 @@
+Date: Thu, 24 Dec 2026 15:48:55 +0000
+Subject: [PATCH] SystemUI: show the charging current and the voltage on the lock screen
+
+The charging text of the lock screen ends with the current that enters the
+battery (mA) and the voltage of the battery (V). Both are read again every 5
+seconds while the lock screen is on, except with TalkBack, which would say each
+new value. The units need no translation.
+---
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
+@@ -20,6 +20,8 @@
+ import android.animation.AnimatorListenerAdapter;
+ import android.app.admin.DevicePolicyManager;
+ import android.content.Context;
++import android.content.Intent;
++import android.content.IntentFilter;
+ import android.content.res.ColorStateList;
+ import android.content.res.Resources;
+ import android.graphics.Color;
+@@ -33,11 +35,13 @@
+ import android.os.RemoteException;
+ import android.os.ServiceManager;
+ import android.os.UserManager;
++import android.text.BidiFormatter;
+ import android.text.TextUtils;
+ import android.text.format.Formatter;
+ import android.util.Log;
+ import android.view.View;
+ import android.view.ViewGroup;
++import android.view.accessibility.AccessibilityManager;
+ 
+ import com.android.internal.annotations.VisibleForTesting;
+ import com.android.internal.app.IBatteryStats;
+@@ -68,6 +72,7 @@
+ import java.io.PrintWriter;
+ import java.text.NumberFormat;
+ import java.util.IllegalFormatConversionException;
++import java.util.Locale;
+ 
+ /**
+  * Controls the indications and error messages shown on the Keyguard
+@@ -81,6 +86,8 @@
+     private static final int MSG_HIDE_TRANSIENT = 1;
+     private static final int MSG_CLEAR_BIOMETRIC_MSG = 2;
+     private static final int MSG_SWIPE_UP_TO_UNLOCK = 3;
++    private static final int MSG_REFRESH_CHARGING_MEASURE = 4;
++    private static final long CHARGING_MEASURE_REFRESH_MS = 5000;
+     private static final long TRANSIENT_BIOMETRIC_ERROR_TIMEOUT = 1300;
+     private static final float BOUNCE_ANIMATION_FINAL_Y = 0f;
+ 
+@@ -389,7 +396,12 @@
+             mWakeLock.setAcquired(false);
+         }
+ 
++        mHandler.removeMessages(MSG_REFRESH_CHARGING_MEASURE);
+         if (mVisible) {
++            if (mPowerPluggedIn && !mDozing) {
++                mHandler.sendEmptyMessageDelayed(
++                        MSG_REFRESH_CHARGING_MEASURE, CHARGING_MEASURE_REFRESH_MS);
++            }
+             // Walk down a precedence-ordered list of what indication
+             // should be shown based on user or device state
+             if (mDozing) {
+@@ -520,6 +532,45 @@
+ 
+     @VisibleForTesting
+     String computePowerIndication() {
++        String indication = computeChargingIndication();
++        String measure = getChargingMeasure();
++        return measure == null ? indication : indication + " \u00b7 " + measure;
++    }
++
++    /**
++     * The current that enters the battery and its voltage, for example "1,292 mA, 4.21 V". The
++     * current is negative when the tablet uses more than the charger gives.
++     */
++    private String getChargingMeasure() {
++        Intent battery = mContext.registerReceiver(
++                null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
++        int milliVolts = battery == null
++                ? 0 : battery.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0);
++        int microAmps = mContext.getSystemService(BatteryManager.class)
++                .getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW);
++        if (milliVolts <= 0 || microAmps == Integer.MIN_VALUE) {
++            return null;
++        }
++        return BidiFormatter.getInstance().unicodeWrap(String.format(Locale.getDefault(),
++                "%,d mA \u00b7 %.2f V", Math.round(microAmps / 1000f), milliVolts / 1000f));
++    }
++
++    /** Read the current again, except with TalkBack, which would say each new value. */
++    private void refreshChargingMeasure() {
++        if (!mVisible || !mPowerPluggedIn || mDozing) {
++            return;
++        }
++        if (KeyguardUpdateMonitor.getInstance(mContext).isDeviceInteractive()
++                && !mContext.getSystemService(AccessibilityManager.class)
++                        .isTouchExplorationEnabled()) {
++            updateIndication(false);
++        } else {
++            mHandler.sendEmptyMessageDelayed(
++                    MSG_REFRESH_CHARGING_MEASURE, CHARGING_MEASURE_REFRESH_MS);
++        }
++    }
++
++    private String computeChargingIndication() {
+         if (mPowerCharged) {
+             return mContext.getResources().getString(R.string.keyguard_charged);
+         }
+@@ -607,6 +658,8 @@
+                 mLockIcon.setTransientBiometricsError(false);
+             } else if (msg.what == MSG_SWIPE_UP_TO_UNLOCK) {
+                 showSwipeUpToUnlock();
++            } else if (msg.what == MSG_REFRESH_CHARGING_MEASURE) {
++                refreshChargingMeasure();
+             }
+         }
+     };
