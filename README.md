@@ -14,7 +14,7 @@ SELinux policy with its `neverallow` rules, light service, touch service, libini
 Images | to do
 Start on the tablet | to do
 
-Not ported yet, the files are here but not built: `parts/` (tablet settings), `viper/`, `ksu-next/`, `bootanimation/`, `x605l/` (4G model). The empty `Android.mk` of this folder keeps the build away from them.
+Not ported yet, the files are here but not built: `parts/` (tablet settings), `viper/`, `ksu-next/`, `bootanimation/`, `x605l/` (4G model). The `Android.mk` of this folder keeps the build away from them.
 
 ### Known obstacles
 

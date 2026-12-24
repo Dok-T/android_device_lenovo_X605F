@@ -301,7 +301,7 @@ PRODUCT_PACKAGES += \
     libwcnss_qmi \
     libwifi-hal-ctrl \
     libwpa_client \
-    wcnss_service \
+    wcnss_service.x605f \
     wificond \
     wpa_supplicant \
     wpa_supplicant.conf

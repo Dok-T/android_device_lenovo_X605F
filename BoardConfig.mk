@@ -127,7 +127,7 @@ PRODUCT_FULL_TREBLE_OVERRIDE := true
 # Verified boot: the bootloader is unlocked
 BOARD_AVB_ENABLE := false
 
-# Wi-Fi: hardware/libwcnss_qmi reads the MAC address in the persist partition
+# Wi-Fi: hardware/libwcnss_qmi reads the MAC address in the persist partition, for hardware/wcnss_service
 BOARD_HAS_QCOM_WLAN := true
 BOARD_HOSTAPD_DRIVER := NL80211
 BOARD_HOSTAPD_PRIVATE_LIB := lib_driver_cmd_qcwcn
@@ -135,9 +135,6 @@ BOARD_WLAN_DEVICE := qcwcn
 BOARD_WPA_SUPPLICANT_DRIVER := NL80211
 BOARD_WPA_SUPPLICANT_PRIVATE_LIB := lib_driver_cmd_qcwcn
 PRODUCT_VENDOR_MOVE_ENABLED := true
-TARGET_PROVIDES_WCNSS_QMI := true
-TARGET_USES_QCOM_WCNSS_QMI := true
-TARGET_WCNSS_QMI_INCLUDE_DIR := $(DEVICE_PATH)/hardware/libwcnss_qmi
 WIFI_AVOID_IFACE_RESET_MAC_CHANGE := true
 WIFI_HIDL_UNIFIED_SUPPLICANT_SERVICE_RC_ENTRY := true
 WPA_SUPPLICANT_VERSION := VER_0_8_X

@@ -15,3 +15,4 @@
 /(vendor|system/vendor)/bin/hw/android\.hardware\.light-service\.x605f    u:object_r:hal_light_default_exec:s0
 /(vendor|system/vendor)/bin/hw/vendor\.lineage\.touch-service\.x605f      u:object_r:hal_lineage_touch_default_exec:s0
 /(vendor|system/vendor)/bin/init\.x605f\.persist\.sh                      u:object_r:qti_init_shell_exec:s0
+/(vendor|system/vendor)/bin/wcnss_service\.x605f                          u:object_r:wcnss_service_exec:s0
