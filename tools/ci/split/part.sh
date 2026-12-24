@@ -139,10 +139,45 @@ less_garbage() {
 	touch -d "@$date" "$file" "${file%/*}"
 }
 
+# Without debug data (CLANG_DEFAULT_DEBUG_LEVEL), clang writes no call frame data for 32-bit ARM and refuses this line of
+# bionic: "this directive must appear between .cfi_startproc and .cfi_endproc". It has no effect there without that data.
+no_frame_data() {
+	local file=$1/bionic/libc/platform/bionic/macros.h date
+	date=$(stat -c %Y "$file")
+	sed -i 's/^#define BIONIC_STOP_UNWIND asm volatile("\.cfi_undefined r14")$/#define BIONIC_STOP_UNWIND asm volatile("")/' "$file"
+	! grep -q 'cfi_undefined r14' "$file" || echo "::warning::macros.h has changed, 32-bit bionic will not compile"
+	touch -d "@$date" "$file" "${file%/*}"
+}
+
+# The device tree of this checkout, the 4.19 kernel image of its CI and the source of that image, for the kernel headers.
+# No Lenovo or Qualcomm file: the state and the logs of these jobs are public.
+# The files get the date of the commit: a state from an older commit then builds again what uses them.
+device() {
+	local src=$1 top tree kernel date
+	top=$(git -C "$here" rev-parse --show-toplevel)
+	date=$(git -C "$top" log -1 --format=%ct)
+	tree=$src/$SPLIT_DEVICE
+	kernel=$src/$(sed -n 's/^TARGET_KERNEL_SOURCE := //p' "$top/BoardConfig.mk")
+	mkdir -p "$tree" "$kernel"
+	git -C "$top" archive HEAD | tar -xf - -C "$tree"
+	# All the parts have the same kernel
+	# shellcheck disable=SC2046
+	bash "$tree/tools/fetch-kernel-4.19.sh" $(cat "$ROOT/kernel" 2>/dev/null) | tee "$LOG/kernel.txt"
+	sed -n 's/^commit=//p' "$tree/prebuilt/kernel-4.19/release.txt" > "$ROOT/kernel"
+	git -C "$kernel" init -q
+	git -C "$kernel" fetch -q --no-tags --depth=1 https://github.com/Dok-T/android_kernel_lenovo_X605F.git "$(cat "$ROOT/kernel")"
+	git -C "$kernel" checkout -q --detach FETCH_HEAD
+	rm -rf "$kernel/.git"
+	find "$kernel" -exec touch -h -d @1700000000 {} +
+	find "$tree" -exec touch -h -d "@$date" {} +
+}
+
 sources() {
 	[ -s "$ROOT/date" ] || date +%s > "$ROOT/date"
 	python3 "$here/fetch_sources.py" "$SPLIT_BRANCH" "$ROOT/src" "$ROOT/lock.json"
 	less_garbage "$ROOT/src"
+	no_frame_data "$ROOT/src"
+	[ -z "${SPLIT_DEVICE:-}" ] || device "$ROOT/src"
 	cp "$ROOT/lock.json" "$LOG/"
 	room
 }
@@ -238,7 +273,9 @@ save() {
 	drop "$ROOT/src"
 	mkdir -p "$ROOT/pack"
 	# posix format: dates in nanoseconds, which ninja compares with its log
-	tar --format=posix -C "$ROOT" -cf - out lock.json date | zstd -q -T0 -3 | split -b "${SPLIT_PIECE:-5G}" -d -a 1 - "$ROOT/pack/part${SPLIT_PART:-0}.state."
+	local files=(out lock.json date)
+	[ ! -f "$ROOT/kernel" ] || files+=(kernel)
+	tar --format=posix -C "$ROOT" -cf - "${files[@]}" | zstd -q -T0 -3 | split -b "${SPLIT_PIECE:-5G}" -d -a 1 - "$ROOT/pack/part${SPLIT_PART:-0}.state."
 	ls -l "$ROOT/pack"
 	local n
 	n=$(find "$ROOT/pack" -type f | wc -l)

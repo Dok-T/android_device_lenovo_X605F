@@ -19,6 +19,9 @@ inputs:
   goals:
     required: true
     description: What to build
+  device:
+    description: Folder of this checkout in the source tree, when it is a device tree
+    default: ""
 outputs:
   result:
     description: done, next (more to build) or failed
@@ -66,6 +69,7 @@ runs:
       shell: bash
       env:
         SPLIT_BRANCH: ${{ inputs.branch }}
+        SPLIT_DEVICE: ${{ inputs.device }}
       run: tools/ci/split/part.sh sources
     - name: Analysis
       id: analysis
@@ -101,7 +105,7 @@ runs:
         retention-days: 14
     - name: Pack the state
       id: save
-      if: contains(fromJSON('["next", "failed"]'), steps.build.outputs.result || steps.analysis.outputs.result)
+      if: contains(fromJSON('["next", "failed", "done"]'), steps.build.outputs.result || steps.analysis.outputs.result)
       shell: bash
       env:
         SPLIT_PART: ${{ inputs.part }}
@@ -112,56 +116,56 @@ runs:
         path: /mnt/split/pack/part${{ inputs.part }}.state.0
         archive: false
         if-no-files-found: error
-        retention-days: 2
+        retention-days: ${{ steps.build.outputs.result == 'done' && 14 || 2 }}
     - if: steps.save.outputs.pieces > 1
       uses: actions/upload-artifact@v7
       with:
         path: /mnt/split/pack/part${{ inputs.part }}.state.1
         archive: false
         if-no-files-found: error
-        retention-days: 2
+        retention-days: ${{ steps.build.outputs.result == 'done' && 14 || 2 }}
     - if: steps.save.outputs.pieces > 2
       uses: actions/upload-artifact@v7
       with:
         path: /mnt/split/pack/part${{ inputs.part }}.state.2
         archive: false
         if-no-files-found: error
-        retention-days: 2
+        retention-days: ${{ steps.build.outputs.result == 'done' && 14 || 2 }}
     - if: steps.save.outputs.pieces > 3
       uses: actions/upload-artifact@v7
       with:
         path: /mnt/split/pack/part${{ inputs.part }}.state.3
         archive: false
         if-no-files-found: error
-        retention-days: 2
+        retention-days: ${{ steps.build.outputs.result == 'done' && 14 || 2 }}
     - if: steps.save.outputs.pieces > 4
       uses: actions/upload-artifact@v7
       with:
         path: /mnt/split/pack/part${{ inputs.part }}.state.4
         archive: false
         if-no-files-found: error
-        retention-days: 2
+        retention-days: ${{ steps.build.outputs.result == 'done' && 14 || 2 }}
     - if: steps.save.outputs.pieces > 5
       uses: actions/upload-artifact@v7
       with:
         path: /mnt/split/pack/part${{ inputs.part }}.state.5
         archive: false
         if-no-files-found: error
-        retention-days: 2
+        retention-days: ${{ steps.build.outputs.result == 'done' && 14 || 2 }}
     - if: steps.save.outputs.pieces > 6
       uses: actions/upload-artifact@v7
       with:
         path: /mnt/split/pack/part${{ inputs.part }}.state.6
         archive: false
         if-no-files-found: error
-        retention-days: 2
+        retention-days: ${{ steps.build.outputs.result == 'done' && 14 || 2 }}
     - if: steps.save.outputs.pieces > 7
       uses: actions/upload-artifact@v7
       with:
         path: /mnt/split/pack/part${{ inputs.part }}.state.7
         archive: false
         if-no-files-found: error
-        retention-days: 2
+        retention-days: ${{ steps.build.outputs.result == 'done' && 14 || 2 }}
     - name: Stop on a build error
       if: (steps.build.outputs.result || steps.analysis.outputs.result) == 'failed'
       shell: bash

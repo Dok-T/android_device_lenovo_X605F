@@ -2,7 +2,8 @@ name: LineageOS 22.2 trial
 run-name: LineageOS 22.2 trial (Android 15, generic arm64), ${{ inputs.goals }}
 # Can GitHub's free runners compile Android 15? Up to 8 jobs of 6 hours, each one goes on where the last one stopped.
 # Nothing here can go on the TB-X605F: it is a generic system image, without Lenovo or Qualcomm files. No release, no
-# signing key, no image kept. The state between two parts is an artifact of 2 days.
+# signing key. The state between two parts is an artifact of 2 days. The state of a finished build stays 14 days: the
+# build of the tablet can go on from it.
 on:
   workflow_dispatch:
     inputs:
