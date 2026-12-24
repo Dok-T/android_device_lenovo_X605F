@@ -369,6 +369,9 @@ final class Tweak {
         if (mNeutral < 0 && getProperty().isEmpty()) {
             Preferences.get(context).edit().putString(defaultKey(), readKernel()).commit();
         }
+        if (this == CHARGE_CURRENT) {
+            Preferences.get(context).edit().putString(Preferences.CHARGE_CURRENT, value).commit();
+        }
         return write(value);
     }
 
@@ -417,6 +420,9 @@ final class Tweak {
             write(getDefault(context));
         }
         final SharedPreferences preferences = Preferences.get(context);
+        if (this == CHARGE_CURRENT) {
+            preferences.edit().remove(Preferences.CHARGE_CURRENT).commit();
+        }
         HANDLER.removeCallbacksAndMessages(mKey);
         HANDLER.postAtTime(() -> {
             setProperty(PROPERTY + mKey, "");
@@ -426,7 +432,7 @@ final class Tweak {
 
     /**
      * Before init applies the settings at boot, the kernel still has its own charging limit. It changes with the kernel
-     * that is installed, so a saved current may have become too high.
+     * that is installed, and is lower while the battery is cold: respect it, but keep the choice for the next boots.
      */
     static void checkChargeCurrent(Context context) {
         final Tweak tweak = CHARGE_CURRENT;
@@ -437,10 +443,12 @@ final class Tweak {
         if (toNumber(limit) <= 0) {
             return;
         }
-        Preferences.get(context).edit().putString(tweak.defaultKey(), limit).commit();
-        if (toNumber(tweak.getProperty()) > toNumber(limit)) {
-            tweak.write(limit);
-        }
+        final String chosen = Preferences.get(context).getString(Preferences.CHARGE_CURRENT, tweak.getProperty());
+        Preferences.get(context).edit()
+                .putString(tweak.defaultKey(), limit)
+                .putString(Preferences.CHARGE_CURRENT, chosen)
+                .commit();
+        tweak.write(toNumber(chosen) > toNumber(limit) ? limit : chosen);
     }
 
     static boolean setProperty(String property, String value) {

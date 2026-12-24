@@ -24,6 +24,8 @@ final class Preferences {
     /** Percent, 100 for a full charge. */
     static final String CHARGE_LIMIT = "charge_limit";
     static final int NO_CHARGE_LIMIT = 100;
+    /** Microamps that the user chose. The property holds what the running kernel allows of it. */
+    static final String CHARGE_CURRENT = "charge_current";
 
     private Preferences() {
     }

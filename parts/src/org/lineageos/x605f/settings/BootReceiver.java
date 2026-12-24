@@ -39,7 +39,10 @@ public class BootReceiver extends BroadcastReceiver {
         switch (action) {
             case Intent.ACTION_LOCKED_BOOT_COMPLETED:
                 PhoneApps.disableWithoutTelephony(context);
-                Tweak.checkChargeCurrent(context);
+                // When only Android restarts, the kernel already has the current of the app
+                if (SystemProperties.get(BOOT, "").isEmpty()) {
+                    Tweak.checkChargeCurrent(context);
+                }
                 if (isPaused()) {
                     notifyPaused(context);
                 } else {
