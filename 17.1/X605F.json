@@ -1,6 +1,15 @@
 {
   "response": [
     {
+      "datetime": 1798112196,
+      "filename": "lineage-17.1-20261224-UNOFFICIAL-X605F.zip",
+      "id": "e26f59fa2e4b19527b5f7626de2bf3742d5e380506ea7f691149c433bf749618",
+      "romtype": "UNOFFICIAL",
+      "size": 762080771,
+      "url": "https://github.com/Dok-T/android_device_lenovo_X605F/releases/download/lineage-17.1-20261224-1136-1eebcd7-k4.19/lineage-17.1-20261224-UNOFFICIAL-X605F.zip",
+      "version": "17.1"
+    },
+    {
       "datetime": 1798099381,
       "filename": "lineage-17.1-20261224-UNOFFICIAL-X605F.zip",
       "id": "83678aba22b24c6ba2a8f529c305cf7d6f7078f5d95cc1346aa2c43d82fd2fdd",
