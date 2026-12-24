@@ -184,16 +184,19 @@ PRODUCT_PACKAGES += \
 $(call soong_config_set_bool,libfmjni,no_fm_firmware,true)
 $(call soong_config_set,libfmjni,vendor,qcom)
 
-# Gatekeeper and Keymaster: in software until the TrustZone files of Lenovo are checked on this version
+# Gatekeeper and Keymaster: the services are Lenovo files, which use the TrustZone. The ones of Android would answer to
+# the same names.
 PRODUCT_PACKAGES += \
-    android.hardware.gatekeeper@1.0-impl \
-    android.hardware.gatekeeper@1.0-service \
     android.hardware.gatekeeper@1.0.vendor \
-    android.hardware.keymaster@3.0-impl \
-    android.hardware.keymaster@3.0-service \
     android.hardware.keymaster@3.0.vendor
 
-# GPS
+# GPS: the service is a Lenovo file
+PRODUCT_PACKAGES += \
+    android.hardware.gnss@1.0.vendor \
+    android.hardware.gnss@1.1.vendor \
+    libcurl.vendor \
+    libsqlite.vendor
+
 PRODUCT_COPY_FILES += \
     $(call find-copy-subdir-files,*,$(LOCAL_PATH)/configs/gps/,$(TARGET_COPY_OUT_VENDOR)/etc)
 
@@ -249,6 +252,7 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     android.system.net.netd@1.1.vendor \
     libjson \
+    libnetutils.vendor \
     librmnetctl \
     libxml2
 
@@ -265,14 +269,24 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     android.hardware.sensors@1.0-impl \
     android.hardware.sensors@1.0-service \
+    libpower.vendor \
     libsensorndkbridge
 
 PRODUCT_COPY_FILES += \
     $(call find-copy-subdir-files,*.conf,$(LOCAL_PATH)/configs/sensors/,$(TARGET_COPY_OUT_VENDOR)/etc/sensors)
 
-# Libraries of Android 9 that the Lenovo files look for
+# Libraries of Android 9 that the Lenovo files look for: Widevine and the modem settings use protobuf
 PRODUCT_PACKAGES += \
-    libprotobuf-cpp-full-3.9.1-vendorcompat
+    libprotobuf-cpp-full-vendorcompat \
+    libprotobuf-cpp-lite-vendorcompat
+
+# Radio of the TB-X605L. The same files are in the image of the TB-X605F, where nothing starts them.
+PRODUCT_PACKAGES += \
+    android.hardware.radio@1.2.vendor \
+    android.hardware.radio.config@1.0.vendor \
+    android.hardware.radio.deprecated@1.0.vendor \
+    android.hardware.secure_element@1.0.vendor \
+    libssl.vendor
 
 # Touchscreen gestures of LineageOS
 PRODUCT_PACKAGES += \

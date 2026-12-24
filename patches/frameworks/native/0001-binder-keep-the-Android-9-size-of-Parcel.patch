@@ -1,0 +1,88 @@
+Date: Thu, 24 Dec 2026 14:04:21 +0000
+Subject: [PATCH] binder: keep the Android 9 size of Parcel
+
+Android 15 has a larger Parcel: 120 bytes, not 104 (60, not 52, in 32 bits). The
+vendor libraries of the tablet were built for Android 9 and reserve the old size
+on their stack: camera.msm8953.so, libperipheral_client.so, libwfdmmservice.so
+and libsdm-disp-vndapis.so. The constructor would write past it. The same defect
+stopped the display service of LineageOS 17.1 on the tablet.
+
+The size is checked when libbinder is built.
+---
+diff --git a/libs/binder/Parcel.cpp b/libs/binder/Parcel.cpp
+index 7c1646a..c7685a9 100644
+--- a/libs/binder/Parcel.cpp
++++ b/libs/binder/Parcel.cpp
+@@ -101,11 +101,11 @@ using namespace android::binder::impl;
+ using binder::borrowed_fd;
+ using binder::unique_fd;
+ 
+-// many things compile this into prebuilts on the stack
++// Size in Android 9, on which the vendor libraries of the tablet rely
+ #ifdef __LP64__
+-static_assert(sizeof(Parcel) == 120);
++static_assert(sizeof(Parcel) == 104);
+ #else
+-static_assert(sizeof(Parcel) == 60);
++static_assert(sizeof(Parcel) == 52);
+ #endif
+ 
+ static std::atomic<size_t> gParcelGlobalAllocCount;
+@@ -3337,7 +3337,9 @@ void Parcel::scanForFds() const {
+     if (kernelFields == nullptr) {
+         return;
+     }
+-    status_t status = hasFileDescriptorsInRange(0, dataSize(), &kernelFields->mHasFds);
++    bool hasFds = kernelFields->mHasFds;
++    status_t status = hasFileDescriptorsInRange(0, dataSize(), &hasFds);
++    kernelFields->mHasFds = hasFds;
+     ALOGE_IF(status != NO_ERROR, "Error %d calling hasFileDescriptorsInRange()", status);
+     kernelFields->mFdsKnown = true;
+ }
+diff --git a/libs/binder/include/binder/Parcel.h b/libs/binder/include/binder/Parcel.h
+index 0c7366e..d5e7e97 100644
+--- a/libs/binder/include/binder/Parcel.h
++++ b/libs/binder/include/binder/Parcel.h
+@@ -1329,18 +1329,26 @@ private:
+ 
+     // Fields only needed when parcelling for "kernel Binder".
+     struct KernelFields {
+-        KernelFields() {}
++        KernelFields()
++              : mRequestHeaderPresent(false),
++                mObjectsSorted(false),
++                mFdsKnown(true),
++                mHasFds(false),
++                mWorkSourceRequestHeaderPosition(0) {}
+         binder_size_t* mObjects = nullptr;
+         size_t mObjectsSize = 0;
+         size_t mObjectsCapacity = 0;
+         mutable size_t mNextObjectHint = 0;
+ 
+-        mutable size_t mWorkSourceRequestHeaderPosition = 0;
+-        mutable bool mRequestHeaderPresent = false;
+-
+-        mutable bool mObjectsSorted = false;
+-        mutable bool mFdsKnown = true;
+-        mutable bool mHasFds = false;
++        // The vendor libraries of the tablet were built for Android 9 and create Parcel objects on
++        // their stack: a larger object overwrites what follows it. These five fields therefore
++        // share the same 32 bits. The header is at the start of a Parcel, so 28 bits are more than
++        // enough for its position.
++        mutable bool mRequestHeaderPresent : 1;
++        mutable bool mObjectsSorted : 1;
++        mutable bool mFdsKnown : 1;
++        mutable bool mHasFds : 1;
++        mutable uint32_t mWorkSourceRequestHeaderPosition : 28;
+     };
+     // Fields only needed when parcelling for RPC Binder.
+     struct RpcFields {
+@@ -1389,8 +1397,6 @@ private:
+ 
+     release_func        mOwner;
+ 
+-    size_t mReserved;
+-
+     class Blob {
+     public:
+         LIBBINDER_EXPORTED Blob();

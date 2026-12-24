@@ -1,0 +1,92 @@
+Date: Thu, 24 Dec 2026 14:04:21 +0000
+Subject: [PATCH] gralloc: keep the Android 9 layout of the handle
+
+The GPU driver of the tablet was built for Android 9 and reads size, base and
+gpuaddr in the buffer handle by itself (eglSubDriverAndroid.so: positions 52, 64
+and 80). Later versions put three fields before them: the driver would map
+another address. The Android 9 order is back, with consumer_usage, which only the
+Android 9 files read. libCB.so also checks the number of integers.
+
+The number of the interlace question is the one of Android 9 again: the driver
+asks it with 16 and expects one integer, not the whole metadata.
+
+The positions are checked when the header is compiled.
+---
+diff --git a/gralloc/gr_priv_handle.h b/gralloc/gr_priv_handle.h
+index 61c8585..026c1fa 100644
+--- a/gralloc/gr_priv_handle.h
++++ b/gralloc/gr_priv_handle.h
+@@ -88,16 +88,19 @@ struct private_handle_t {
+   int unaligned_height;  // holds height client asked to allocate
+   int format;
+   int buffer_type;
+-  unsigned int layer_count;
+-  uint64_t id;
+-  uint64_t usage;
+ 
++  // Order of Android 9. The GPU driver and the camera of the tablet were built for it: the driver reads
++  // size, base and gpuaddr by itself.
+   unsigned int size;
+   unsigned int offset;
+   unsigned int offset_metadata;
+   uint64_t base;
+   uint64_t base_metadata;
+   uint64_t gpuaddr;
++  uint64_t id;
++  uint64_t usage;           // producer_usage in Android 9
++  uint64_t consumer_usage;  // same value as usage, for the Android 9 files only
++  unsigned int layer_count;
+ #ifdef GRALLOC_HANDLE_HAS_RESERVED_SIZE
+   unsigned int reserved_size;
+ #endif
+@@ -128,15 +131,16 @@ struct private_handle_t {
+         unaligned_height(uh),
+         format(format),
+         buffer_type(buf_type),
+-        layer_count(1),
+-        id(0),
+-        usage(usage),
+         size(size),
+         offset(0),
+         offset_metadata(0),
+         base(0),
+         base_metadata(0),
+-        gpuaddr(0)
++        gpuaddr(0),
++        id(0),
++        usage(usage),
++        consumer_usage(usage),
++        layer_count(1)
+ #ifdef GRALLOC_HANDLE_HAS_RESERVED_SIZE
+         ,reserved_size(0)
+ #endif
+@@ -213,4 +217,12 @@ struct private_handle_t {
+ };
+ #pragma pack(pop)
+ 
++#ifdef __cplusplus
++// Positions that the Android 9 GPU driver reads
++static_assert(__builtin_offsetof(private_handle_t, size) == 52, "size moved");
++static_assert(__builtin_offsetof(private_handle_t, base) == 64, "base moved");
++static_assert(__builtin_offsetof(private_handle_t, gpuaddr) == 80, "gpuaddr moved");
++static_assert(sizeof(private_handle_t) == 116, "The size of private_handle_t changed");
++#endif
++
+ #endif  // __GR_PRIV_HANDLE_H__
+diff --git a/gralloc/gralloc_priv.h b/gralloc/gralloc_priv.h
+index cf47b4d..7efaa02 100644
+--- a/gralloc/gralloc_priv.h
++++ b/gralloc/gralloc_priv.h
+@@ -111,8 +111,10 @@ inline size_t roundUpToPageSize(size_t x) {
+ #define GRALLOC_MODULE_PERFORM_SET_IGC 12
+ #define GRALLOC_MODULE_PERFORM_SET_SINGLE_BUFFER_MODE 13
+ #define GRALLOC1_MODULE_PERFORM_GET_BUFFER_SIZE_AND_DIMENSIONS 14
+-#define GRALLOC1_MODULE_PERFORM_GET_INTERLACE_FLAG 15
+-#define GRALLOC_MODULE_PERFORM_GET_GRAPHICS_METADATA 16
++// 16 asks for the interlace flag in Android 9, and the GPU driver of the tablet uses that number. With the metadata
++// there, the answer would be written over an int.
++#define GRALLOC_MODULE_PERFORM_GET_GRAPHICS_METADATA 15
++#define GRALLOC1_MODULE_PERFORM_GET_INTERLACE_FLAG 16
+ 
+ /* possible values for inverse gamma correction */
+ #define HAL_IGC_NOT_SPECIFIED 0

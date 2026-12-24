@@ -151,7 +151,8 @@ no_frame_data() {
 
 # The device tree of this checkout, the 4.19 kernel image of its CI and the source of that image, for the kernel headers.
 # No Lenovo or Qualcomm file: the state and the logs of these jobs are public.
-# The files get the date of the commit: a state from an older commit then builds again what uses them.
+# The files get the date of the commit: a state from an older commit then builds again what uses them. The patches of the
+# Android sources have their own dates.
 device() {
 	local src=$1 top tree kernel date
 	top=$(git -C "$here" rev-parse --show-toplevel)
@@ -170,6 +171,7 @@ device() {
 	rm -rf "$kernel/.git"
 	find "$kernel" -exec touch -h -d @1700000000 {} +
 	find "$tree" -exec touch -h -d "@$date" {} +
+	bash "$tree/tools/apply-patches.sh" "$src"
 }
 
 sources() {

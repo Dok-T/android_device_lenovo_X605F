@@ -1,0 +1,21 @@
+Date: Thu, 24 Dec 2026 14:04:21 +0000
+Subject: [PATCH] libcutils: give set_sched_policy to the GPS library
+
+libgps.utils.so of Lenovo needs set_sched_policy(), which Android 10 moved from
+libcutils to libprocessgroup. Nothing it loads brings libprocessgroup in Android
+15, so the GPS service could not start. The vendor libcutils now loads it.
+---
+diff --git a/libcutils/Android.bp b/libcutils/Android.bp
+index ec9b754..9950217 100644
+--- a/libcutils/Android.bp
++++ b/libcutils/Android.bp
+@@ -205,6 +205,9 @@ cc_library {
+             exclude_srcs: [
+                 "qtaguid.cpp",
+             ],
++            // set_sched_policy() was in libcutils until Android 9, and the GPS library of the
++            // tablet still looks for it there
++            shared_libs: ["libprocessgroup"],
+             header_abi_checker: {
+                 enabled: true,
+                 ref_dump_dirs: ["abi-dumps"],

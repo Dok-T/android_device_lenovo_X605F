@@ -29,6 +29,16 @@ while read -r f; do [ -f "rootdir/$f" ] || error "rootdir/Android.bp: $f is miss
 	< <(sed -n 's/^ *src: "\(.*\)",$/\1/p' rootdir/Android.bp)
 for f in rootdir/bin/*.sh; do grep -q "\"${f#rootdir/}\"" rootdir/Android.bp || error "$f has no module"; done
 
+# Patches of the Android sources: without its date, a patched file is not compiled again from an older state
+while read -r f; do
+	sed -n 1p "$f" | grep -qE '^Date: .+[0-9]{4}' && date -d "$(sed -n '1s/^Date: //p' "$f")" > /dev/null || error "$f: no date on the first line"
+	grep -q '^--- a/' "$f" || error "$f changes nothing"
+done < <(find patches -name '*.patch')
+
+# A service that is twice in the manifest stops the build
+d=$(sed -n 's/^ *<name>\(.*\)<\/name>$/\1/p' manifest.xml | sort | uniq -d)
+[ -z "$d" ] || error "manifest.xml, twice: $d"
+
 # Without the counted phone, com.android.phone crashes in a loop on the Wi-Fi model
 grep -q '"config_sms_capable">true<' overlay/frameworks/base/core/res/res/values/config.xml || error "config_sms_capable"
 

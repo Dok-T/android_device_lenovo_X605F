@@ -1,0 +1,69 @@
+Date: Thu, 24 Dec 2026 14:04:21 +0000
+Subject: [PATCH] Accept the interfaces of Android 9
+
+The interface libraries of the Lenovo services register their constructors in
+gBnConstructorMap and gBsConstructorMap, which Android 11 removed: 139 files
+could not be loaded, with Bluetooth, GPS, display colours, performance, alarm,
+Soter and tui_comm. Both maps are back, and libhidlbase looks in them when its
+own ones do not know an interface, as Android 10 did.
+
+libhidlbase_shim of LineageOS also gives gBnConstructorMap, but nothing reads its
+map: the file loads, then the service stops when it is registered.
+---
+diff --git a/transport/HidlBinderSupport.cpp b/transport/HidlBinderSupport.cpp
+index 8b36f1f..cbed9c3 100644
+--- a/transport/HidlBinderSupport.cpp
++++ b/transport/HidlBinderSupport.cpp
+@@ -254,6 +254,9 @@ sp<IBinder> getOrCreateCachedBinder(::android::hidl::base::V1_0::IBase* ifacePtr
+ 
+     if (sBnObj == nullptr) {
+         auto func = details::getBnConstructorMap().get(descriptor, nullptr);
++        if (func == nullptr) {
++            func = details::gBnConstructorMap->get(descriptor, nullptr);
++        }
+         LOG_ALWAYS_FATAL_IF(func == nullptr, "%s getBnConstructorMap returned null for %s",
+                             __func__, descriptor.c_str());
+ 
+diff --git a/transport/HidlPassthroughSupport.cpp b/transport/HidlPassthroughSupport.cpp
+index e059b4d..dda8fcc 100644
+--- a/transport/HidlPassthroughSupport.cpp
++++ b/transport/HidlPassthroughSupport.cpp
+@@ -29,6 +29,9 @@ namespace details {
+ 
+ static sp<IBase> tryWrap(const std::string& descriptor, sp<IBase> iface) {
+     auto func = getBsConstructorMap().get(descriptor, nullptr);
++    if (!func) {
++        func = gBsConstructorMap->get(descriptor, nullptr);
++    }
+     if (func) {
+         return func(static_cast<void*>(iface.get()));
+     }
+diff --git a/transport/InternalStatic.h b/transport/InternalStatic.h
+index a0d1c2d..7a9b8af 100644
+--- a/transport/InternalStatic.h
++++ b/transport/InternalStatic.h
+@@ -27,6 +27,10 @@ namespace android {
+ namespace hardware {
+ namespace details {
+ 
++// Where the interface libraries built for Android 9 register their constructors. Android 10 still had both.
++extern DoNotDestruct<BnConstructorMap> gBnConstructorMap;
++extern DoNotDestruct<BsConstructorMap> gBsConstructorMap;
++
+ // TODO(b/69122224): remove this once no prebuilts reference it
+ extern DoNotDestruct<ConcurrentMap<wp<::android::hidl::base::V1_0::IBase>, SchedPrio>>
+         gServicePrioMap;
+diff --git a/transport/Static.cpp b/transport/Static.cpp
+index fe7c0f0..6c9333a 100644
+--- a/transport/Static.cpp
++++ b/transport/Static.cpp
+@@ -27,6 +27,9 @@ namespace android {
+ namespace hardware {
+ namespace details {
+ 
++DoNotDestruct<BnConstructorMap> gBnConstructorMap{};
++DoNotDestruct<BsConstructorMap> gBsConstructorMap{};
++
+ DoNotDestruct<ConcurrentMap<const ::android::hidl::base::V1_0::IBase*,
+                             wp<::android::hardware::BHwBinder>>>
+         gBnMap{};

@@ -16,15 +16,31 @@ Start on the tablet | to do
 
 Not ported yet, the files are here but not built: `parts/` (tablet settings), `viper/`, `ksu-next/`, `bootanimation/`, `x605l/` (4G model). The `Android.mk` of this folder keeps the build away from them.
 
+### Changes of the Android sources
+
+The camera, GPS, Bluetooth, DRM and GPU files come from the stock ROM, Android 9. `tools/apply-patches.sh` applies `patches/` so that they load on Android 15:
+
+project | change | without it
+:-------|:-------|:----------
+`vendor/qcom/opensource/commonsys-intf/display` | the graphics buffers keep the layout of Android 9 | the GPU driver maps a wrong address
+`frameworks/native` | `Parcel` keeps the size of Android 9 | memory of the camera service overwritten
+`system/libhidl` | the constructor tables of Android 9 are back | 16 services do not start, with Bluetooth, GPS and display colours
+`system/core` | the vendor `libcutils` loads `libprocessgroup` | the GPS service does not start
+
+The first line of each patch is its date. Change it when you change the patch, otherwise a build that goes on from an older state does not compile the file again.
+
 ### Known obstacles
 
-- **Lenovo files of Android 9.** Camera, sound, GPS, Bluetooth and DRM come from the stock ROM. How they behave on Android 15 is unknown.
+- **Lenovo files of Android 9.** They load on paper: every library and function that they ask for exists. How they behave on Android 15 is unknown.
+- **Temperature.** No thermal service: the one of LineageOS does not know this chip. The kernel and `thermal-engine` of Lenovo still protect the tablet.
+- **Wi-Fi.** Management frame protection is off by default (`pmf=0`), as on the other phones with this driver, where the driver stops on mixed WPA2/WPA3 networks. Android still asks for it on a WPA3 network.
 - **Partitions.** The table of the tablet stays as it is: 3 GB for `system`, with `product` and `system_ext` inside, and 1 GB for `vendor`.
 - **Data.** `/data` must be formatted. It is not encrypted: there is no `metadata` partition.
 
 ### Build
 
 - Device tree in `device/lenovo/X605F`, then `bash tools/fetch-kernel-4.19.sh` there: it downloads the kernel image and checks it.
+- `bash device/lenovo/X605F/tools/apply-patches.sh .` from the top of the Android sources, once.
 - [Kernel source](https://github.com/Dok-T/android_kernel_lenovo_X605F/tree/4.19) in `kernel/lenovo/X605F`, for the headers only.
 - Lenovo files in `vendor/lenovo/X605F`. The tree is analysed without them, but the result cannot start.
 - `source build/envsetup.sh && lunch lineage_X605F-bp1a-userdebug`
