@@ -1,0 +1,785 @@
+Subject: [PATCH] fmapp2: turn with the tablet
+
+The main screen was locked in portrait. The landscape layouts are older than
+the portrait one: they have no fm_seeker view, so a station search would stop
+the application. Remove them, the portrait layout also fits a tablet in
+landscape. The dial computes its gaps again when its width changes.
+---
+--- a/fmapp2/AndroidManifest.xml
++++ b/fmapp2/AndroidManifest.xml
+@@ -61,7 +61,6 @@
+             android:name=".FMRadio"
+             android:label="@string/app_name"
+             android:clearTaskOnLaunch="true"
+-            android:screenOrientation="portrait"
+             android:allowTaskReparenting="true"
+             android:launchMode="singleTask"
+             android:theme="@style/FMTheme"
+--- a/fmapp2/res/layout-land-finger/fmradio.xml
++++ /dev/null
+@@ -1,190 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!--
+- * Copyright (c) 2009, 2012, The Linux Foundation. All rights reserved.
+- *
+- * Redistribution and use in source and binary forms, with or without
+- * modification, are permitted provided that the following conditions are met:
+- *    * Redistributions of source code must retain the above copyright
+- *      notice, this list of conditions and the following disclaimer.
+- *    * Redistributions in binary form must reproduce the above copyright
+- *      notice, this list of conditions and the following disclaimer in the
+- *      documentation and/or other materials provided with the distribution.
+- *    * Neither the name of The Linux Foundation nor
+- *      the names of its contributors may be used to endorse or promote
+- *      products derived from this software without specific prior written
+- *      permission.
+- *
+- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+- * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+- * IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+- * NON-INFRINGEMENT ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT OWNER OR
+- * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+- * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+- * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS;
+- * OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+- * WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
+- * OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
+- * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+--->
+-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+-    android:id="@+id/fmradio"
+-    android:background="@drawable/bg_landscape"
+-    android:layout_width="fill_parent"
+-    android:layout_height="fill_parent"
+-    android:orientation="vertical">
+-
+-    <RelativeLayout android:id="@+id/layout_on_off"
+-        android:layout_width="fill_parent"
+-        android:layout_height="wrap_content"
+-        android:layout_alignParentTop="true">
+-
+-        <ImageView android:id="@+id/btn_onoff"
+-            android:src="@drawable/btn_onoff"
+-            android:layout_alignParentLeft="true"
+-            android:layout_marginLeft="15dp"
+-            android:layout_width="wrap_content"
+-            android:layout_height="wrap_content" />
+-
+-        <TextView android:id="@+id/record_msg_tv"
+-            android:textAppearance="?android:attr/textAppearanceMedium"
+-            android:layout_width="wrap_content"
+-            android:layout_height="wrap_content"
+-            android:drawableLeft="@drawable/recorder_start"
+-            android:layout_marginLeft="2dp"
+-            android:layout_toRightOf="@+id/btn_onoff"
+-            android:textSize="14sp"
+-            android:textStyle="bold"
+-            android:clickable="true"
+-            android:focusable="true"
+-            android:visibility="invisible"
+-            android:text="@string/default_blank"/>
+-
+-        <TextView android:id="@+id/prog_service_tv"
+-            android:textAppearance="?android:attr/textAppearanceMedium"
+-            android:layout_width="wrap_content"
+-            android:layout_height="wrap_content"
+-            android:gravity="center"
+-            android:layout_toRightOf="@+id/record_msg_tv"
+-            android:layout_toLeftOf="@+id/btn_silent"
+-            android:textSize="16sp"
+-            android:singleLine="true"
+-            android:textStyle="bold"
+-            android:text="@string/default_blank"/>
+-
+-        <ImageView android:id="@+id/btn_silent"
+-            android:src="@drawable/ic_silent_mode_off"
+-            android:layout_toLeftOf="@+id/btn_speaker_earphone"
+-            android:layout_width="wrap_content"
+-            android:layout_marginRight="10dp"
+-            android:clickable="true"
+-            android:focusable="true"
+-            android:layout_height="wrap_content" />
+-
+-        <ImageView android:id="@+id/btn_speaker_earphone"
+-            android:src="@drawable/btn_earphone"
+-            android:layout_alignParentRight="true"
+-            android:layout_marginRight="15dp"
+-            android:clickable="true"
+-            android:focusable="true"
+-            android:layout_width="wrap_content"
+-            android:layout_height="wrap_content" />
+-
+-    </RelativeLayout>
+-
+-    <RelativeLayout android:id="@+id/stationinfo_layout"
+-        android:layout_width="fill_parent"
+-        android:layout_height="wrap_content"
+-        android:layout_marginTop="1dp"
+-        android:layout_below="@+id/layout_on_off">
+-
+-        <!-- This included layout contains Station Information to display -->
+-        <include layout="@layout/station_info" />
+-
+-    </RelativeLayout>
+-
+-    <com.caf.fmradio.HorizontalNumberPicker
+-        android:id="@+id/fm_picker"
+-        android:layout_width="fill_parent"
+-        android:layout_height="175dp"
+-        android:layout_marginBottom="50dp"
+-        android:layout_below="@+id/stationinfo_layout"/>
+-
+-    <HorizontalScrollView
+-        android:layout_width="fill_parent"
+-        android:layout_height="50dp"
+-        android:layout_alignParentBottom="true"
+-        android:scrollbars="none">
+-
+-        <LinearLayout android:id="@+id/favorite_list"
+-            android:layout_width="fill_parent"
+-            android:layout_height="wrap_content"
+-            android:orientation="horizontal">
+-
+-            <Button android:id="@+id/presets_button_1"
+-                style="@style/ButtonStripLeft"
+-                android:text="@string/add_station"
+-                android:textAppearance="?android:attr/textAppearanceMedium"
+-                android:textSize="12sp"
+-                android:singleLine="true"
+-                android:layout_width="85dp"
+-                android:layout_height="wrap_content"/>
+-
+-            <Button android:id="@+id/presets_button_2"
+-                style="@style/ButtonStripMiddle"
+-                android:text="@string/add_station"
+-                android:textAppearance="?android:attr/textAppearanceMedium"
+-                android:textSize="12sp"
+-                android:singleLine="true"
+-                android:layout_width="85dp"
+-                android:layout_height="wrap_content"/>
+-
+-            <Button android:id="@+id/presets_button_3"
+-                style="@style/ButtonStripMiddle"
+-                android:text="@string/add_station"
+-                android:textAppearance="?android:attr/textAppearanceMedium"
+-                android:textSize="12sp"
+-                android:singleLine="true"
+-                android:layout_width="85dp"
+-                android:layout_height="wrap_content"/>
+-
+-            <Button android:id="@+id/presets_button_4"
+-                style="@style/ButtonStripMiddle"
+-                android:text="@string/add_station"
+-                android:textAppearance="?android:attr/textAppearanceMedium"
+-                android:textSize="12sp"
+-                android:singleLine="true"
+-                android:layout_width="85dp"
+-                android:layout_height="wrap_content"/>
+-
+-            <Button android:id="@+id/presets_button_5"
+-                style="@style/ButtonStripMiddle"
+-                android:text="@string/add_station"
+-                android:textAppearance="?android:attr/textAppearanceMedium"
+-                android:textSize="12sp"
+-                android:singleLine="true"
+-                android:layout_width="85dp"
+-                android:layout_height="wrap_content"/>
+-
+-            <Button android:id="@+id/presets_button_6"
+-                style="@style/ButtonStripMiddle"
+-                android:text="@string/add_station"
+-                android:textAppearance="?android:attr/textAppearanceMedium"
+-                android:textSize="12sp"
+-                android:singleLine="true"
+-                android:layout_width="85dp"
+-                android:layout_height="wrap_content"/>
+-
+-            <Button android:id="@+id/presets_button_7"
+-                style="@style/ButtonStripRight"
+-                android:text="@string/add_station"
+-                android:textAppearance="?android:attr/textAppearanceMedium"
+-                android:textSize="12sp"
+-                android:singleLine="true"
+-                android:layout_width="85dp"
+-                android:layout_height="wrap_content"/>
+-
+-        </LinearLayout>
+-
+-    </HorizontalScrollView>
+-
+-</RelativeLayout>
+--- a/fmapp2/res/layout-land-finger/station_info.xml
++++ /dev/null
+@@ -1,172 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!--
+- * Copyright (c) 2009, 2012, The Linux Foundation. All rights reserved.
+- *
+- * Redistribution and use in source and binary forms, with or without
+- * modification, are permitted provided that the following conditions are met:
+- *    * Redistributions of source code must retain the above copyright
+- *      notice, this list of conditions and the following disclaimer.
+- *    * Redistributions in binary form must reproduce the above copyright
+- *      notice, this list of conditions and the following disclaimer in the
+- *      documentation and/or other materials provided with the distribution.
+- *    * Neither the name of The Linux Foundation nor
+- *      the names of its contributors may be used to endorse or promote
+- *      products derived from this software without specific prior written
+- *      permission.
+- *
+- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+- * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+- * IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+- * NON-INFRINGEMENT ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT OWNER OR
+- * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+- * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+- * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS;
+- * OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+- * WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
+- * OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
+- * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+--->
+-<merge xmlns:android="http://schemas.android.com/apk/res/android">
+-
+-    <RelativeLayout android:id="@+id/station_info"
+-        android:layout_width="fill_parent"
+-        android:layout_height="wrap_content"
+-        android:orientation="vertical">
+-
+-        <RelativeLayout android:id="@+id/top_most"
+-            android:layout_width="fill_parent"
+-            android:layout_height="wrap_content">
+-
+-            <ImageView android:id="@+id/signal_level"
+-                android:src="@drawable/ic_signal_2"
+-                android:layout_width="wrap_content"
+-                android:layout_height="wrap_content"
+-                android:paddingLeft="5dp"
+-                android:layout_alignParentTop="true"
+-                android:layout_alignParentLeft="true"
+-                android:visibility="gone" />
+-
+-            <TextView android:id="@+id/sleep_msg_tv"
+-                android:textAppearance="?android:attr/textAppearanceMedium"
+-                android:layout_width="wrap_content"
+-                android:layout_height="wrap_content"
+-                android:drawableLeft="@drawable/count_down"
+-                android:textSize="14sp"
+-                android:layout_marginLeft="25dp"
+-                android:textStyle="bold"
+-                android:visibility="invisible"
+-                android:text="@string/default_blank" />
+-
+-            <TextView android:id="@+id/eradio_text_tv"
+-                android:layout_width="wrap_content"
+-                android:layout_height="wrap_content"
+-                android:textAppearance="?android:attr/textAppearanceMedium"
+-                android:textSize="15sp"
+-                android:singleLine="true"
+-                android:textStyle="bold"
+-                android:paddingLeft="5dp"
+-                android:paddingRight="5dp"
+-                android:layout_toRightOf="@+id/sleep_msg_tv"
+-                android:layout_toLeftOf="@+id/stereo_text_tv"
+-                android:layout_centerInParent="true"
+-                android:text="@string/default_blank"/>
+-
+-            <TextView android:id="@+id/stereo_text_tv"
+-                android:textAppearance="?android:attr/textAppearanceSmall"
+-                android:layout_width="wrap_content"
+-                android:layout_height="wrap_content"
+-                android:paddingRight="16dp"
+-                android:layout_alignParentTop="true"
+-                android:layout_alignParentRight="true"
+-                android:layout_alignBaseline="@id/signal_level"
+-                android:textSize="13sp"
+-                android:text="@string/default_blank"/>
+-
+-        </RelativeLayout>
+-
+-        <RelativeLayout android:id="@+id/station_frequency_row"
+-            android:layout_width="fill_parent"
+-            android:layout_height="wrap_content"
+-            android:paddingTop="1dp"
+-            android:paddingBottom="1dp"
+-            android:layout_below="@+id/top_most"
+-            android:layout_alignWithParentIfMissing="true">
+-
+-            <TextView android:id="@+id/call_sign_tv"
+-                android:textAppearance="?android:attr/textAppearanceMedium"
+-                android:layout_width="wrap_content"
+-                android:layout_height="wrap_content"
+-                android:textSize="14sp"
+-                android:layout_alignParentTop="true"
+-                android:layout_alignParentLeft="true"
+-                android:paddingLeft="16dp"
+-                android:text="@string/default_blank" />
+-
+-            <TextView android:id="@+id/radio_text_tv"
+-                android:layout_width="wrap_content"
+-                android:layout_height="wrap_content"
+-                android:textAppearance="?android:attr/textAppearanceMedium"
+-                android:textSize="15sp"
+-                android:singleLine="true"
+-                android:textStyle="bold"
+-                android:layout_centerInParent="true"
+-                android:text="@string/default_blank"/>
+-
+-            <TextView android:id="@+id/pty_tv"
+-                android:textAppearance="?android:attr/textAppearanceMedium"
+-                android:layout_width="wrap_content"
+-                android:layout_height="wrap_content"
+-                android:textSize="14sp"
+-                android:layout_alignParentTop="true"
+-                android:layout_alignParentRight="true"
+-                android:paddingRight="16dp"
+-                android:text="@string/default_blank" />
+-
+-        </RelativeLayout>
+-
+-        <RelativeLayout android:id="@+id/second_layout"
+-                android:layout_width="fill_parent"
+-                android:layout_height="wrap_content"
+-                android:layout_marginTop="1dp"
+-                android:layout_marginBottom="1dp"
+-                android:layout_marginLeft="2dp"
+-                android:layout_below="@+id/station_frequency_row"
+-                android:layout_marginRight="2dp">
+-
+-                <TextView android:id="@+id/prog_frequency_tv"
+-                     android:textAppearance="?android:attr/textAppearanceLarge"
+-                     android:layout_width="wrap_content"
+-                     android:layout_height="wrap_content"
+-                     android:textSize="25dp"
+-                     android:gravity="center"
+-                     android:layout_toLeftOf="@+id/btn_forward"
+-                     android:layout_toRightOf="@+id/btn_back"
+-                     android:text="@string/default_blank"/>
+-
+-                <ImageView android:id="@+id/btn_back"
+-                     android:clickable="true"
+-                     android:focusable="true"
+-                     android:layout_width="wrap_content"
+-                     android:layout_height="wrap_content"
+-                     android:paddingLeft="15dp"
+-                     android:layout_alignParentLeft="true"
+-                     android:visibility="visible"
+-                     android:layout_alignWithParentIfMissing="true"
+-                     android:src="@drawable/btn_arrow_left"/>
+-
+-                <ImageView android:id="@+id/btn_forward"
+-                     android:clickable="true"
+-                     android:focusable="true"
+-                     android:layout_width="wrap_content"
+-                     android:layout_height="wrap_content"
+-                     android:paddingRight="15dp"
+-                     android:layout_alignParentRight="true"
+-                     android:visibility="visible"
+-                     android:layout_alignWithParentIfMissing="true"
+-                     android:src="@drawable/btn_arrow_right"/>
+-
+-         </RelativeLayout>
+-
+-    </RelativeLayout>
+-
+-</merge>
+--- a/fmapp2/res/layout-land-finger-800x480/fmradio.xml
++++ /dev/null
+@@ -1,201 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!--
+- * Copyright (c) 2009, 2012-2013, The Linux Foundation. All rights reserved.
+- *
+- * Redistribution and use in source and binary forms, with or without
+- * modification, are permitted provided that the following conditions are met:
+- *    * Redistributions of source code must retain the above copyright
+- *      notice, this list of conditions and the following disclaimer.
+- *    * Redistributions in binary form must reproduce the above copyright
+- *      notice, this list of conditions and the following disclaimer in the
+- *      documentation and/or other materials provided with the distribution.
+- *    * Neither the name of The Linux Foundation nor
+- *      the names of its contributors may be used to endorse or promote
+- *      products derived from this software without specific prior written
+- *      permission.
+- *
+- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+- * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+- * IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+- * NON-INFRINGEMENT ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT OWNER OR
+- * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+- * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+- * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS;
+- * OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+- * WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
+- * OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
+- * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+--->
+-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+-    android:id="@+id/fmradio"
+-    android:background="@drawable/bg_landscape"
+-    android:layout_width="fill_parent"
+-    android:layout_height="fill_parent"
+-    android:orientation="vertical">
+-
+-    <RelativeLayout android:id="@+id/layout_on_off"
+-        android:layout_width="fill_parent"
+-        android:layout_height="wrap_content"
+-        android:layout_alignParentTop="true">
+-
+-        <ImageView android:id="@+id/btn_onoff"
+-            android:src="@drawable/btn_onoff"
+-            android:layout_alignParentLeft="true"
+-            android:layout_marginLeft="15dp"
+-            android:layout_width="wrap_content"
+-            android:clickable="true"
+-            android:focusable="true"
+-            android:layout_height="wrap_content" />
+-
+-        <TextView android:id="@+id/record_msg_tv"
+-            android:textAppearance="?android:attr/textAppearanceMedium"
+-            android:layout_width="wrap_content"
+-            android:layout_height="wrap_content"
+-            android:drawableLeft="@drawable/recorder_start"
+-            android:layout_marginLeft="25dp"
+-            android:layout_toRightOf="@+id/btn_onoff"
+-            android:textSize="14sp"
+-            android:textStyle="bold"
+-            android:textColor="@android:color/white"
+-            android:clickable="true"
+-            android:focusable="true"
+-            android:visibility="invisible"
+-            android:text="@string/default_blank"/>
+-
+-        <TextView android:id="@+id/prog_service_tv"
+-            android:textAppearance="?android:attr/textAppearanceMedium"
+-            android:layout_width="wrap_content"
+-            android:layout_height="wrap_content"
+-            android:gravity="center"
+-            android:layout_toRightOf="@+id/record_msg_tv"
+-            android:layout_toLeftOf="@+id/btn_silent"
+-            android:textSize="16sp"
+-            android:textColor="@android:color/white"
+-            android:singleLine="true"
+-            android:textStyle="bold"
+-            android:text="@string/default_blank"/>
+-
+-        <ImageView android:id="@+id/btn_silent"
+-            android:src="@drawable/ic_silent_mode_off"
+-            android:layout_toLeftOf="@+id/btn_speaker_earphone"
+-            android:layout_width="wrap_content"
+-            android:layout_marginRight="10dp"
+-            android:clickable="true"
+-            android:focusable="true"
+-            android:layout_height="wrap_content" />
+-
+-        <ImageView android:id="@+id/btn_speaker_earphone"
+-            android:src="@drawable/btn_earphone"
+-            android:layout_alignParentRight="true"
+-            android:layout_marginRight="15dp"
+-            android:clickable="true"
+-            android:focusable="true"
+-            android:layout_width="wrap_content"
+-            android:layout_height="wrap_content" />
+-
+-    </RelativeLayout>
+-
+-    <RelativeLayout android:id="@+id/stationinfo_layout"
+-        android:layout_width="fill_parent"
+-        android:layout_height="wrap_content"
+-        android:layout_below="@+id/layout_on_off">
+-
+-        <!-- This included layout contains Station Information to display -->
+-        <include layout="@layout/station_info" />
+-
+-    </RelativeLayout>
+-
+-    <com.caf.fmradio.HorizontalNumberPicker
+-        android:id="@+id/fm_picker"
+-        android:layout_width="fill_parent"
+-        android:layout_height="175dp"
+-        android:layout_marginBottom="50dp"
+-        android:layout_below="@+id/stationinfo_layout"/>
+-
+-    <HorizontalScrollView
+-        android:layout_width="fill_parent"
+-        android:layout_height="50dp"
+-        android:fillViewport="true"
+-        android:layout_alignParentBottom="true"
+-        android:scrollbars="none">
+-
+-        <LinearLayout android:id="@+id/favorite_list"
+-            android:layout_width="fill_parent"
+-            android:layout_height="wrap_content"
+-            android:orientation="horizontal">
+-
+-            <Button android:id="@+id/presets_button_1"
+-                style="@style/ButtonStripLeft"
+-                android:text="@string/add_station"
+-                android:textAppearance="?android:attr/textAppearanceMedium"
+-                android:textSize="12sp"
+-                android:singleLine="true"
+-                android:layout_weight="1"
+-                android:layout_width="85dp"
+-                android:layout_height="wrap_content"/>
+-
+-            <Button android:id="@+id/presets_button_2"
+-                style="@style/ButtonStripMiddle"
+-                android:text="@string/add_station"
+-                android:textAppearance="?android:attr/textAppearanceMedium"
+-                android:textSize="12sp"
+-                android:singleLine="true"
+-                android:layout_weight="1"
+-                android:layout_width="85dp"
+-                android:layout_height="wrap_content"/>
+-
+-            <Button android:id="@+id/presets_button_3"
+-                style="@style/ButtonStripMiddle"
+-                android:text="@string/add_station"
+-                android:textAppearance="?android:attr/textAppearanceMedium"
+-                android:textSize="12sp"
+-                android:singleLine="true"
+-                android:layout_weight="1"
+-                android:layout_width="85dp"
+-                android:layout_height="wrap_content"/>
+-
+-            <Button android:id="@+id/presets_button_4"
+-                style="@style/ButtonStripMiddle"
+-                android:text="@string/add_station"
+-                android:textAppearance="?android:attr/textAppearanceMedium"
+-                android:textSize="12sp"
+-                android:singleLine="true"
+-                android:layout_weight="1"
+-                android:layout_width="85dp"
+-                android:layout_height="wrap_content"/>
+-
+-            <Button android:id="@+id/presets_button_5"
+-                style="@style/ButtonStripMiddle"
+-                android:text="@string/add_station"
+-                android:textAppearance="?android:attr/textAppearanceMedium"
+-                android:textSize="12sp"
+-                android:singleLine="true"
+-                android:layout_weight="1"
+-                android:layout_width="85dp"
+-                android:layout_height="wrap_content"/>
+-
+-            <Button android:id="@+id/presets_button_6"
+-                style="@style/ButtonStripMiddle"
+-                android:text="@string/add_station"
+-                android:textAppearance="?android:attr/textAppearanceMedium"
+-                android:textSize="12sp"
+-                android:singleLine="true"
+-                android:layout_weight="1"
+-                android:layout_width="85dp"
+-                android:layout_height="wrap_content"/>
+-
+-            <Button android:id="@+id/presets_button_7"
+-                style="@style/ButtonStripMiddle"
+-                android:text="@string/add_station"
+-                android:textAppearance="?android:attr/textAppearanceMedium"
+-                android:textSize="12sp"
+-                android:singleLine="true"
+-                android:layout_weight="1"
+-                android:layout_width="85dp"
+-                android:layout_height="wrap_content"/>
+-
+-        </LinearLayout>
+-
+-    </HorizontalScrollView>
+-
+-</RelativeLayout>
+--- a/fmapp2/res/layout-land-finger-800x480/station_info.xml
++++ /dev/null
+@@ -1,181 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!--
+- * Copyright (c) 2009, 2012, The Linux Foundation. All rights reserved.
+- *
+- * Redistribution and use in source and binary forms, with or without
+- * modification, are permitted provided that the following conditions are met:
+- *    * Redistributions of source code must retain the above copyright
+- *      notice, this list of conditions and the following disclaimer.
+- *    * Redistributions in binary form must reproduce the above copyright
+- *      notice, this list of conditions and the following disclaimer in the
+- *      documentation and/or other materials provided with the distribution.
+- *    * Neither the name of The Linux Foundation nor
+- *      the names of its contributors may be used to endorse or promote
+- *      products derived from this software without specific prior written
+- *      permission.
+- *
+- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+- * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+- * IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+- * NON-INFRINGEMENT ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT OWNER OR
+- * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+- * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+- * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS;
+- * OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+- * WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
+- * OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
+- * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+--->
+-<merge xmlns:android="http://schemas.android.com/apk/res/android">
+-
+-    <RelativeLayout android:id="@+id/station_info"
+-        android:layout_width="fill_parent"
+-        android:layout_height="wrap_content"
+-        android:orientation="vertical">
+-
+-        <RelativeLayout android:id="@+id/top_most"
+-            android:layout_width="fill_parent"
+-            android:layout_height="wrap_content">
+-
+-            <ImageView android:id="@+id/signal_level"
+-                android:src="@drawable/ic_signal_2"
+-                android:layout_width="wrap_content"
+-                android:layout_height="wrap_content"
+-                android:paddingLeft="5dp"
+-                android:layout_alignParentTop="true"
+-                android:layout_alignParentLeft="true"
+-                android:visibility="gone" />
+-
+-            <TextView android:id="@+id/sleep_msg_tv"
+-                android:textAppearance="?android:attr/textAppearanceMedium"
+-                android:layout_width="wrap_content"
+-                android:layout_height="wrap_content"
+-                android:drawableLeft="@drawable/count_down"
+-                android:textSize="14sp"
+-                android:textColor="@android:color/white"
+-                android:layout_marginLeft="25dp"
+-                android:textStyle="bold"
+-                android:visibility="invisible"
+-                android:text="@string/default_blank" />
+-
+-            <TextView android:id="@+id/eradio_text_tv"
+-                android:layout_width="wrap_content"
+-                android:layout_height="wrap_content"
+-                android:textAppearance="?android:attr/textAppearanceMedium"
+-                android:textSize="15sp"
+-                android:singleLine="true"
+-                android:textStyle="bold"
+-                android:textColor="@android:color/white"
+-                android:paddingLeft="5dp"
+-                android:paddingRight="5dp"
+-                android:layout_toLeftOf="@+id/sleep_msg_tv"
+-                android:layout_toRightOf="@+id/stereo_text_tv"
+-                android:layout_centerInParent="true"
+-                android:text="@string/default_blank"/>
+-
+-            <TextView android:id="@+id/stereo_text_tv"
+-                android:textAppearance="?android:attr/textAppearanceSmall"
+-                android:layout_width="wrap_content"
+-                android:layout_height="wrap_content"
+-                android:paddingRight="16dp"
+-                android:layout_alignParentTop="true"
+-                android:layout_alignParentRight="true"
+-                android:layout_alignBaseline="@id/signal_level"
+-                android:textSize="13sp"
+-                android:textColor="@android:color/white"
+-                android:text="@string/default_blank"/>
+-
+-        </RelativeLayout>
+-
+-        <RelativeLayout android:id="@+id/station_frequency_row"
+-            android:layout_width="fill_parent"
+-            android:layout_height="wrap_content"
+-            android:paddingTop="1dp"
+-            android:paddingBottom="1dp"
+-            android:layout_below="@+id/top_most"
+-            android:layout_alignWithParentIfMissing="true">
+-
+-            <TextView android:id="@+id/call_sign_tv"
+-                android:textAppearance="?android:attr/textAppearanceMedium"
+-                android:layout_width="wrap_content"
+-                android:layout_height="wrap_content"
+-                android:textSize="14sp"
+-                android:textColor="@android:color/white"
+-                android:layout_alignParentTop="true"
+-                android:layout_alignParentLeft="true"
+-                android:paddingLeft="16dp"
+-                android:text="@string/default_blank" />
+-
+-            <TextView android:id="@+id/radio_text_tv"
+-                android:layout_width="wrap_content"
+-                android:layout_height="wrap_content"
+-                android:textAppearance="?android:attr/textAppearanceMedium"
+-                android:textSize="15sp"
+-                android:textColor="@android:color/white"
+-                android:singleLine="true"
+-                android:textStyle="bold"
+-                android:layout_centerInParent="true"
+-                android:text="@string/default_blank"/>
+-
+-            <TextView android:id="@+id/pty_tv"
+-                android:textAppearance="?android:attr/textAppearanceMedium"
+-                android:layout_width="wrap_content"
+-                android:layout_height="wrap_content"
+-                android:textSize="14sp"
+-                android:textColor="@android:color/white"
+-                android:layout_alignParentTop="true"
+-                android:layout_alignParentRight="true"
+-                android:paddingRight="16dp"
+-                android:text="@string/default_blank" />
+-
+-        </RelativeLayout>
+-
+-        <RelativeLayout android:id="@+id/second_layout"
+-                android:layout_width="fill_parent"
+-                android:layout_height="wrap_content"
+-                android:layout_marginTop="1dp"
+-                android:layout_marginBottom="1dp"
+-                android:layout_marginLeft="2dp"
+-                android:layout_below="@+id/station_frequency_row"
+-                android:layout_marginRight="2dp">
+-
+-                <TextView android:id="@+id/prog_frequency_tv"
+-                     android:textAppearance="?android:attr/textAppearanceLarge"
+-                     android:layout_width="wrap_content"
+-                     android:layout_height="wrap_content"
+-                     android:textSize="25dp"
+-                     android:textColor="@android:color/white"
+-                     android:gravity="center"
+-                     android:clickable="true"
+-                     android:focusable="true"
+-                     android:layout_toLeftOf="@+id/btn_forward"
+-                     android:layout_toRightOf="@+id/btn_back"
+-                     android:text="@string/default_blank"/>
+-
+-                <ImageView android:id="@+id/btn_back"
+-                     android:clickable="true"
+-                     android:focusable="true"
+-                     android:layout_width="wrap_content"
+-                     android:layout_height="wrap_content"
+-                     android:paddingLeft="15dp"
+-                     android:layout_alignParentLeft="true"
+-                     android:visibility="visible"
+-                     android:layout_alignWithParentIfMissing="true"
+-                     android:src="@drawable/btn_arrow_left"/>
+-
+-                <ImageView android:id="@+id/btn_forward"
+-                     android:clickable="true"
+-                     android:focusable="true"
+-                     android:layout_width="wrap_content"
+-                     android:layout_height="wrap_content"
+-                     android:paddingRight="15dp"
+-                     android:layout_alignParentRight="true"
+-                     android:visibility="visible"
+-                     android:layout_alignWithParentIfMissing="true"
+-                     android:src="@drawable/btn_arrow_right"/>
+-
+-         </RelativeLayout>
+-
+-    </RelativeLayout>
+-
+-</merge>
+--- a/fmapp2/src/com/caf/fmradio/HorizontalNumberPicker.java
++++ b/fmapp2/src/com/caf/fmradio/HorizontalNumberPicker.java
+@@ -693,7 +693,8 @@
+         final int msrdWdth = getMeasuredWidth();
+         final int msrdHght = getMeasuredHeight();
+ 
+-        if (!mScrollWheelAndFadingEdgesInitialized) {
++        // The gap between the numbers depends on the width, which changes with the orientation
++        if (changed || !mScrollWheelAndFadingEdgesInitialized) {
+             mScrollWheelAndFadingEdgesInitialized = true;
+             // need to do all this when we know our size
+             initializeSelectorWheel();
