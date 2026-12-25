@@ -106,7 +106,7 @@ Battery | capacity, cycles, current, voltage, temperature, charge limit, charge 
 
 ## Face unlock
 
-`faceunlock/` adds "Face unlock" to Settings > Security. It works on the tablet only, without Google services: no network permission, no picture kept, only 128 numbers for each sample of the face.
+`faceunlock/` adds "Face unlock" to Settings > Security, and a patch of the Settings app lists it with the pattern, the PIN and the password. It works on the tablet only, without Google services: no network permission, no picture kept, only 128 numbers for each sample of the face.
 
 part | role
 ----:|:----

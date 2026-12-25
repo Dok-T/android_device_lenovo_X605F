@@ -1,0 +1,86 @@
+Subject: [PATCH] Settings: list the face unlock with the screen locks
+
+The face unlock of the X605FFaceUnlock app was only on the security page.
+Show it under the pattern, the PIN and the password too. The entry opens
+the page of the app, which asks to choose a code first when there is none.
+---
+--- a/src/com/android/settings/password/ChooseLockGeneric.java
++++ b/src/com/android/settings/password/ChooseLockGeneric.java
+@@ -28,8 +28,11 @@
+ import android.app.Fragment;
+ import android.app.FragmentManager;
+ import android.app.admin.DevicePolicyManager;
++import android.content.ComponentName;
+ import android.content.Context;
+ import android.content.Intent;
++import android.content.pm.ActivityInfo;
++import android.content.pm.PackageManager;
+ import android.content.pm.UserInfo;
+ import android.hardware.fingerprint.Fingerprint;
+ import android.hardware.fingerprint.FingerprintManager;
+@@ -99,6 +102,10 @@
+         private static final String TAG = "ChooseLockGenericFragment";
+         private static final int MIN_PASSWORD_LENGTH = 4;
+         private static final String KEY_SKIP_FINGERPRINT = "unlock_skip_fingerprint";
++        private static final String KEY_FACE_UNLOCK = "unlock_set_face";
++        private static final ComponentName FACE_UNLOCK_SETTINGS = new ComponentName(
++                "org.lineageos.x605f.faceunlock",
++                "org.lineageos.x605f.faceunlock.FaceSettingsActivity");
+         private static final String PASSWORD_CONFIRMED = "password_confirmed";
+         private static final String WAITING_FOR_CONFIRMATION = "waiting_for_confirmation";
+         public static final String MINIMUM_QUALITY_KEY = "minimum_quality";
+@@ -272,6 +279,10 @@
+         public boolean onPreferenceTreeClick(Preference preference) {
+             final String key = preference.getKey();
+ 
++            if (KEY_FACE_UNLOCK.equals(key)) {
++                startActivity(preference.getIntent());
++                return true;
++            }
+             if (!isUnlockMethodSecure(key) && mLockPatternUtils.isSecure(mUserId)) {
+                 // Show the disabling FRP warning only when the user is switching from a secure
+                 // unlock method to an insecure one
+@@ -436,10 +447,43 @@
+                 updatePreferenceText();
+                 updateCurrentPreference();
+                 updatePreferenceSummaryIfNeeded();
++                addFaceUnlock();
+             } else if (!isRecreatingActivity) {
+                 // Don't start the activity again if we are recreated for configuration change
+                 updateUnlockMethodAndFinish(quality, false, true /* chooseLockSkipped */);
+             }
++        }
++
++        /**
++         * Add the face unlock of the X605FFaceUnlock app to the list. It works next to a pattern, a
++         * PIN or a password, so only the plain list of the screen locks shows it, not the setup
++         * wizard or an app that asks for a new lock.
++         */
++        private void addFaceUnlock() {
++            final Activity activity = getActivity();
++            if (mUserId != UserHandle.myUserId() || mForFingerprint || mIsSetNewPassword
++                    || activity.getIntent().hasExtra(MINIMUM_QUALITY_KEY)
++                    || !Utils.isDeviceProvisioned(activity)) {
++                return;
++            }
++            final PackageManager pm = activity.getPackageManager();
++            final ActivityInfo info;
++            try {
++                info = pm.getActivityInfo(FACE_UNLOCK_SETTINGS, PackageManager.GET_META_DATA);
++            } catch (PackageManager.NameNotFoundException e) {
++                return;
++            }
++            final Preference face = new Preference(getPrefContext());
++            face.setKey(KEY_FACE_UNLOCK);
++            face.setPersistent(false);
++            face.setTitle(info.loadLabel(pm));
++            if (info.metaData != null) {
++                face.setSummary(pm.getText(info.packageName,
++                        info.metaData.getInt("com.android.settings.summary"),
++                        info.applicationInfo));
++            }
++            face.setIntent(new Intent().setComponent(FACE_UNLOCK_SETTINGS));
++            getPreferenceScreen().addPreference(face);
+         }
+ 
+         protected void addPreferences() {
