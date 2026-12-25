@@ -20,6 +20,11 @@
     <string name="no_lock_summary">Odemknutí obličejem vyžaduje gesto, PIN nebo heslo</string>
     <string name="camera_needed">Odemknutí obličejem potřebuje oprávnění k fotoaparátu</string>
     <string name="not_recognized">Obličej nebyl rozpoznán</string>
+    <string name="recognized">Obličej rozpoznán</string>
+    <string name="no_face">Obličej nenalezen</string>
+    <string name="try_again">Zkusit znovu</string>
+    <string name="enter_code">Zadejte kód</string>
+    <string name="camera_busy">Fotoaparát používá jiná aplikace</string>
     <string name="preview">Obraz přední kamery</string>
     <string name="hint_look">Podívejte se na tablet</string>
     <string name="hint_turn">Pomalu otočte hlavu na obě strany</string>

@@ -1,0 +1,96 @@
+Subject: [PATCH] Offer the face unlock of the X605FFaceUnlock app
+
+BiometricActivity only shows for a face or fingerprint sensor that
+Android knows. The TB-X605F has none: its face unlock is a trust agent
+that uses the front camera. Show the page when this app is installed: its
+button opens the app, which asks for the screen lock, then for the face.
+The screen lock page that follows skips itself once there is a lock.
+
+Add the texts that are missing in hi, th, uk and pt-BR.
+---
+--- /dev/null
++++ b/res/values-hi/face_unlock.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="face_setup_title">चेहरे का सेटअप</string>
++    <string name="face_setup_summary">अपने चेहरे से स्क्रीन अनलॉक करने के लिए, आपको यह करना होगा:</string>
++    <string name="face_setup_add_face">अपना चेहरा जोड़ें</string>
++</resources>
+--- /dev/null
++++ b/res/values-pt-rBR/face_unlock.xml
+@@ -0,0 +1,5 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="face_setup_title">Configuração do rosto</string>
++    <string name="face_setup_summary">Para usar o rosto para desbloquear a tela, você vai precisar de:</string>
++</resources>
+--- /dev/null
++++ b/res/values-th/face_unlock.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="face_setup_title">การตั้งค่าใบหน้า</string>
++    <string name="face_setup_summary">ในการใช้ใบหน้าเพื่อปลดล็อคหน้าจอ คุณต้อง:</string>
++    <string name="face_setup_add_face">เพิ่มใบหน้าของคุณ</string>
++</resources>
+--- /dev/null
++++ b/res/values-uk/face_unlock.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="face_setup_title">Налаштування обличчя</string>
++    <string name="face_setup_summary">Щоб розблоковувати екран за допомогою обличчя, ви маєте:</string>
++    <string name="face_setup_add_face">Додати ваше обличчя</string>
++</resources>
+--- a/src/org/lineageos/setupwizard/BiometricActivity.java
++++ b/src/org/lineageos/setupwizard/BiometricActivity.java
+@@ -26,6 +26,8 @@
+ import static org.lineageos.setupwizard.SetupWizardApp.EXTRA_THEME;
+ import static org.lineageos.setupwizard.SetupWizardApp.EXTRA_TITLE;
+ import static org.lineageos.setupwizard.SetupWizardApp.EXTRA_USE_IMMERSIVE;
++import static org.lineageos.setupwizard.SetupWizardApp.FACE_UNLOCK_PACKAGE;
++import static org.lineageos.setupwizard.SetupWizardApp.FACE_UNLOCK_SETUP;
+ import static org.lineageos.setupwizard.SetupWizardApp.REQUEST_CODE_SETUP_BIOMETRIC;
+ 
+ import android.content.Intent;
+@@ -84,6 +86,9 @@
+ 
+     private void launchBiometricSetup() {
+         Intent intent = new Intent(ACTION_SETUP_BIOMETRIC);
++        if (SetupWizardUtils.hasFaceUnlockApp(this)) {
++            intent.setClassName(FACE_UNLOCK_PACKAGE, FACE_UNLOCK_SETUP);
++        }
+         intent.putExtra(EXTRA_FIRST_RUN, true);
+         intent.putExtra(EXTRA_ALLOW_SKIP, true);
+         intent.putExtra(EXTRA_USE_IMMERSIVE, true);
+--- a/src/org/lineageos/setupwizard/SetupWizardApp.java
++++ b/src/org/lineageos/setupwizard/SetupWizardApp.java
+@@ -46,6 +46,9 @@
+     public static final String ACTION_LOAD = "com.android.wizard.LOAD";
+ 
+ 
++    public static final String FACE_UNLOCK_PACKAGE = "org.lineageos.x605f.faceunlock";
++    public static final String FACE_UNLOCK_SETUP = FACE_UNLOCK_PACKAGE + ".SetupActivity";
++
+     public static final String EXTRA_FIRST_RUN = "firstRun";
+     public static final String EXTRA_ALLOW_SKIP = "allowSkip";
+     public static final String EXTRA_AUTO_FINISH = "wifi_auto_finish_on_connect";
+--- a/src/org/lineageos/setupwizard/util/SetupWizardUtils.java
++++ b/src/org/lineageos/setupwizard/util/SetupWizardUtils.java
+@@ -243,7 +243,15 @@
+         }
+     }
+ 
++    /** The X605FFaceUnlock app needs no face sensor, only the front camera. */
++    public static boolean hasFaceUnlockApp(Context context) {
++        return isPackageInstalled(context, SetupWizardApp.FACE_UNLOCK_PACKAGE);
++    }
++
+     public static boolean hasFace(Context context) {
++        if (hasFaceUnlockApp(context)) {
++            return true;
++        }
+         PackageManager packageManager = context.getPackageManager();
+         if (packageManager.hasSystemFeature(PackageManager.FEATURE_FACE)) {
+             FaceManager faceManager = (FaceManager)

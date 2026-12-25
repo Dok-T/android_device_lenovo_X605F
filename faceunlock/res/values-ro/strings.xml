@@ -20,6 +20,11 @@
     <string name="no_lock_summary">Deblocarea facială are nevoie de un model, un PIN sau o parolă</string>
     <string name="camera_needed">Deblocarea facială are nevoie de permisiunea pentru cameră</string>
     <string name="not_recognized">Față nerecunoscută</string>
+    <string name="recognized">Față recunoscută</string>
+    <string name="no_face">Nu s-a găsit nicio față</string>
+    <string name="try_again">Încearcă din nou</string>
+    <string name="enter_code">Introdu codul</string>
+    <string name="camera_busy">Altă aplicație folosește camera</string>
     <string name="preview">Imaginea camerei frontale</string>
     <string name="hint_look">Privește spre tabletă</string>
     <string name="hint_turn">Întoarce capul încet în fiecare parte</string>

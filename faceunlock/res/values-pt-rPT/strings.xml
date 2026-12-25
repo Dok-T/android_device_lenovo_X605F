@@ -20,6 +20,11 @@
     <string name="no_lock_summary">O desbloqueio facial precisa de um padrão, um PIN ou uma palavra-passe</string>
     <string name="camera_needed">O desbloqueio facial precisa da autorização da câmara</string>
     <string name="not_recognized">Rosto não reconhecido</string>
+    <string name="recognized">Rosto reconhecido</string>
+    <string name="no_face">Nenhum rosto encontrado</string>
+    <string name="try_again">Tentar novamente</string>
+    <string name="enter_code">Introduza o seu código</string>
+    <string name="camera_busy">Outra aplicação está a usar a câmara</string>
     <string name="preview">Imagem da câmara frontal</string>
     <string name="hint_look">Olhe para o tablet</string>
     <string name="hint_turn">Vire a cabeça devagar para cada lado</string>

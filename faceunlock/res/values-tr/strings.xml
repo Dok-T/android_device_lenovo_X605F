@@ -20,6 +20,11 @@
     <string name="no_lock_summary">Yüzle kilit açma için desen, PIN veya şifre gerekir</string>
     <string name="camera_needed">Yüzle kilit açma için kamera izni gerekir</string>
     <string name="not_recognized">Yüz tanınmadı</string>
+    <string name="recognized">Yüz tanındı</string>
+    <string name="no_face">Yüz bulunamadı</string>
+    <string name="try_again">Tekrar dene</string>
+    <string name="enter_code">Kodunuzu girin</string>
+    <string name="camera_busy">Kamerayı başka bir uygulama kullanıyor</string>
     <string name="preview">Ön kameranın görüntüsü</string>
     <string name="hint_look">Tablete bakın</string>
     <string name="hint_turn">Başınızı yavaşça iki yana çevirin</string>

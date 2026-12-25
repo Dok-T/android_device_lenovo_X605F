@@ -20,6 +20,11 @@
     <string name="no_lock_summary">人脸解锁需要图案、PIN 码或密码</string>
     <string name="camera_needed">人脸解锁需要相机权限</string>
     <string name="not_recognized">无法识别面部</string>
+    <string name="recognized">已识别面部</string>
+    <string name="no_face">未找到面部</string>
+    <string name="try_again">重试</string>
+    <string name="enter_code">请输入密码</string>
+    <string name="camera_busy">其他应用正在使用相机</string>
     <string name="preview">前置摄像头画面</string>
     <string name="hint_look">请注视平板电脑</string>
     <string name="hint_turn">请慢慢向两侧转头</string>

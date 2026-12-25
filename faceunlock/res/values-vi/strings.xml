@@ -20,6 +20,11 @@
     <string name="no_lock_summary">Mở khóa bằng khuôn mặt cần có hình mở khóa, mã PIN hoặc mật khẩu</string>
     <string name="camera_needed">Mở khóa bằng khuôn mặt cần quyền truy cập camera</string>
     <string name="not_recognized">Không nhận ra khuôn mặt</string>
+    <string name="recognized">Đã nhận ra khuôn mặt</string>
+    <string name="no_face">Không tìm thấy khuôn mặt</string>
+    <string name="try_again">Thử lại</string>
+    <string name="enter_code">Nhập mã của bạn</string>
+    <string name="camera_busy">Ứng dụng khác đang dùng máy ảnh</string>
     <string name="preview">Hình ảnh từ camera trước</string>
     <string name="hint_look">Nhìn vào máy tính bảng</string>
     <string name="hint_turn">Từ từ quay đầu sang từng bên</string>

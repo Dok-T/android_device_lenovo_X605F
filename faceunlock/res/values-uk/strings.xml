@@ -20,6 +20,11 @@
     <string name="no_lock_summary">Для розблокування обличчям потрібен ключ, PIN-код або пароль</string>
     <string name="camera_needed">Для розблокування обличчям потрібен доступ до камери</string>
     <string name="not_recognized">Обличчя не розпізнано</string>
+    <string name="recognized">Обличчя розпізнано</string>
+    <string name="no_face">Обличчя не знайдено</string>
+    <string name="try_again">Повторити</string>
+    <string name="enter_code">Введіть код</string>
+    <string name="camera_busy">Камеру використовує інший додаток</string>
     <string name="preview">Зображення передньої камери</string>
     <string name="hint_look">Подивіться на планшет</string>
     <string name="hint_turn">Повільно поверніть голову в обидва боки</string>
