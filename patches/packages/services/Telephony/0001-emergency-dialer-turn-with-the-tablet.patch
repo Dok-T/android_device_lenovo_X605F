@@ -1,0 +1,16 @@
+Date: Fri, 25 Dec 2026 04:05:13 +0000
+Subject: [PATCH] EmergencyDialer: turn with the tablet
+
+The emergency dialer only opened in portrait and turned the whole screen of a
+tablet held in landscape. Same change as on lineage-17.1.
+---
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -216,7 +216,6 @@
+         <activity android:name="EmergencyDialer"
+             android:label="@string/emergencyDialerIconLabel"
+             android:theme="@style/EmergencyDialerTheme"
+-            android:screenOrientation="portrait"
+             android:showWhenLocked="true"
+             android:exported="true"
+             android:resizeableActivity="false">
