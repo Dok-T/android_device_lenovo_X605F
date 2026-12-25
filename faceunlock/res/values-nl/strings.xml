@@ -20,6 +20,11 @@
     <string name="no_lock_summary">Gezichtsontgrendeling heeft een patroon, pincode of wachtwoord nodig</string>
     <string name="camera_needed">Gezichtsontgrendeling heeft toegang tot de camera nodig</string>
     <string name="not_recognized">Gezicht niet herkend</string>
+    <string name="recognized">Gezicht herkend</string>
+    <string name="no_face">Geen gezicht gevonden</string>
+    <string name="try_again">Opnieuw proberen</string>
+    <string name="enter_code">Voer je code in</string>
+    <string name="camera_busy">Een andere app gebruikt de camera</string>
     <string name="preview">Beeld van de camera aan de voorkant</string>
     <string name="hint_look">Kijk naar de tablet</string>
     <string name="hint_turn">Draai je hoofd langzaam naar beide kanten</string>

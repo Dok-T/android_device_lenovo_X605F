@@ -20,6 +20,11 @@
     <string name="no_lock_summary">การปลดล็อกด้วยใบหน้าต้องใช้รูปแบบ PIN หรือรหัสผ่าน</string>
     <string name="camera_needed">การปลดล็อกด้วยใบหน้าต้องได้รับสิทธิ์เข้าถึงกล้อง</string>
     <string name="not_recognized">ไม่รู้จักใบหน้านี้</string>
+    <string name="recognized">จดจำใบหน้าได้แล้ว</string>
+    <string name="no_face">ไม่พบใบหน้า</string>
+    <string name="try_again">ลองอีกครั้ง</string>
+    <string name="enter_code">ป้อนรหัสของคุณ</string>
+    <string name="camera_busy">แอปอื่นกำลังใช้กล้อง</string>
     <string name="preview">ภาพจากกล้องหน้า</string>
     <string name="hint_look">มองที่แท็บเล็ต</string>
     <string name="hint_turn">หันศีรษะช้าๆ ไปแต่ละด้าน</string>

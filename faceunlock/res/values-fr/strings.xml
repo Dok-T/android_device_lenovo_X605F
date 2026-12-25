@@ -20,6 +20,11 @@
     <string name="no_lock_summary">Le déverrouillage par le visage demande un schéma, un code ou un mot de passe</string>
     <string name="camera_needed">Le déverrouillage par le visage a besoin de l’autorisation de la caméra</string>
     <string name="not_recognized">Visage non reconnu</string>
+    <string name="recognized">Visage reconnu</string>
+    <string name="no_face">Aucun visage trouvé</string>
+    <string name="try_again">Réessayer</string>
+    <string name="enter_code">Entrez votre code</string>
+    <string name="camera_busy">Une autre application utilise la caméra</string>
     <string name="preview">Image de la caméra avant</string>
     <string name="hint_look">Regardez la tablette</string>
     <string name="hint_turn">Tournez lentement la tête de chaque côté</string>

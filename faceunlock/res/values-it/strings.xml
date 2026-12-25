@@ -20,6 +20,11 @@
     <string name="no_lock_summary">Lo sblocco con il volto richiede una sequenza, un PIN o una password</string>
     <string name="camera_needed">Lo sblocco con il volto richiede l’autorizzazione per la fotocamera</string>
     <string name="not_recognized">Volto non riconosciuto</string>
+    <string name="recognized">Volto riconosciuto</string>
+    <string name="no_face">Nessun volto trovato</string>
+    <string name="try_again">Riprova</string>
+    <string name="enter_code">Inserisci il codice</string>
+    <string name="camera_busy">Un’altra app usa la fotocamera</string>
     <string name="preview">Immagine della fotocamera anteriore</string>
     <string name="hint_look">Guarda il tablet</string>
     <string name="hint_turn">Gira lentamente la testa da ogni lato</string>

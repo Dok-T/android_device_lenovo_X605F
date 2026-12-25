@@ -54,6 +54,10 @@ public class FaceTrustService extends TrustAgentService {
         @Override
         public void onCameraUnavailable(String id) {
             mBusyCameras.add(id);
+            if (mCheck == null) {
+                // The camera app may be open over the lock screen
+                mHint.hide();
+            }
         }
     };
     private final BroadcastReceiver mReceiver = new BroadcastReceiver() {
@@ -65,10 +69,12 @@ public class FaceTrustService extends TrustAgentService {
                     break;
                 case Intent.ACTION_SCREEN_OFF:
                     stopLooking();
+                    mHint.hide();
                     endTrust();
                     break;
                 case Intent.ACTION_USER_PRESENT:
                     stopLooking();
+                    mHint.hide();
                     mRefusals = 0;
                     // The tablet is open: the next lock needs the face or the code again. With "lock when trust is
                     // lost", the end of the trust would lock it now: wait for the screen to turn off.
@@ -89,6 +95,7 @@ public class FaceTrustService extends TrustAgentService {
     private HandlerThread mThread;
     private Handler mWorker;
     private FaceCheck mCheck;
+    private LockHint mHint;
     private boolean mEnrolled;
     private boolean mTrusted;
     /** The last check found a camera in use. */
@@ -99,6 +106,7 @@ public class FaceTrustService extends TrustAgentService {
     public void onCreate() {
         super.onCreate();
         mData = new FaceData(this);
+        mHint = new LockHint(this, this::look);
         mThread = new HandlerThread("face");
         mThread.start();
         mWorker = new Handler(mThread.getLooper());
@@ -114,6 +122,7 @@ public class FaceTrustService extends TrustAgentService {
     @Override
     public void onDestroy() {
         stopLooking();
+        mHint.hide();
         mData.getPreferences().unregisterOnSharedPreferenceChangeListener(mPreferenceListener);
         getSystemService(CameraManager.class).unregisterAvailabilityCallback(mCameraCallback);
         unregisterReceiver(mReceiver);
@@ -127,6 +136,7 @@ public class FaceTrustService extends TrustAgentService {
             Agent.allowUnlock(this);
         } else {
             stopLooking();
+            mHint.hide();
             endTrust();
         }
         setManagingTrust(mEnrolled);
@@ -139,28 +149,35 @@ public class FaceTrustService extends TrustAgentService {
 
     @Override
     public void onDeviceUnlocked() {
+        // The hint may still say that the face is recognized
         stopLooking();
     }
 
     private void look() {
         mWaiting = false;
         final int user = UserHandle.myUserId();
-        if (mCheck != null || mTrusted || !mEnrolled || mRefusals >= MAX_REFUSALS
+        if (mCheck != null || mTrusted || !mEnrolled
                 || !getSystemService(PowerManager.class).isInteractive()
                 || !getSystemService(KeyguardManager.class).isDeviceLocked()
                 || ActivityManager.getCurrentUser() != user
-                || !new LockPatternUtils(this).isTrustAllowedForUser(user)
                 || checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            return;
+        }
+        if (mRefusals >= MAX_REFUSALS || !new LockPatternUtils(this).isTrustAllowedForUser(user)) {
+            Log.i(TAG, "the code is needed, refusals: " + mRefusals);
+            mHint.show(R.string.enter_code, false);
             return;
         }
         // Never take the camera from a dashcam or a call
         if (!mBusyCameras.isEmpty()) {
             Log.i(TAG, "camera in use: the face check waits");
             mWaiting = true;
+            mHint.show(R.string.camera_busy, false);
             return;
         }
         mCheck = new FaceCheck(this, mWorker, mData, (check, result) -> mMain.post(() -> onResult(check, result)));
         mCheck.start();
+        mHint.showLooking();
     }
 
     private void stopLooking() {
@@ -179,6 +196,7 @@ public class FaceTrustService extends TrustAgentService {
         Log.i(TAG, "face check: " + result);
         switch (result) {
             case OWNER:
+                mHint.show(R.string.recognized, false);
                 if (getSystemService(PowerManager.class).isInteractive()) {
                     mTrusted = true;
                     grantTrust(getString(R.string.app_name), 0,
@@ -187,10 +205,14 @@ public class FaceTrustService extends TrustAgentService {
                 break;
             case OTHER_FACE:
             case PHOTO:
-                mRefusals++;
-                showKeyguardErrorMessage(getString(R.string.not_recognized));
+                if (++mRefusals < MAX_REFUSALS) {
+                    mHint.show(R.string.not_recognized, true);
+                } else {
+                    mHint.show(R.string.enter_code, false);
+                }
                 break;
             case NOBODY:
+                mHint.show(R.string.no_face, true);
                 break;
         }
     }

@@ -20,6 +20,11 @@
     <string name="no_lock_summary">Для разблокировки по лицу нужен графический ключ, PIN-код или пароль</string>
     <string name="camera_needed">Для разблокировки по лицу нужен доступ к камере</string>
     <string name="not_recognized">Лицо не распознано</string>
+    <string name="recognized">Лицо распознано</string>
+    <string name="no_face">Лицо не найдено</string>
+    <string name="try_again">Повторить</string>
+    <string name="enter_code">Введите код</string>
+    <string name="camera_busy">Камеру использует другое приложение</string>
     <string name="preview">Изображение передней камеры</string>
     <string name="hint_look">Посмотрите на планшет</string>
     <string name="hint_turn">Медленно поверните голову в обе стороны</string>

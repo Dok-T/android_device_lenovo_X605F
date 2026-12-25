@@ -20,6 +20,11 @@
     <string name="no_lock_summary">Face unlock needs a pattern, a PIN or a password</string>
     <string name="camera_needed">Face unlock needs the camera permission</string>
     <string name="not_recognized">Face not recognized</string>
+    <string name="recognized">Face recognized</string>
+    <string name="no_face">No face found</string>
+    <string name="try_again">Try again</string>
+    <string name="enter_code">Enter your code</string>
+    <string name="camera_busy">Another app uses the camera</string>
     <string name="preview">Picture of the front camera</string>
     <string name="hint_look">Look at the tablet</string>
     <string name="hint_turn">Turn your head slowly to each side</string>

@@ -1,0 +1,349 @@
+Subject: [PATCH] Offer the face unlock of the X605FFaceUnlock app
+
+FingerprintActivity only shows for a face or fingerprint sensor that
+Android knows. The TB-X605F has none: its face unlock is a trust agent
+that uses the front camera. Show the page when this app is installed: its
+button opens the app, which asks for the screen lock, then for the face.
+The screen lock page that follows skips itself once there is a lock.
+
+Android 9 has no text for a face here: the texts and the icon come from
+the setup wizard of LineageOS 17.1, except hi, th, uk and a part of pt-BR.
+---
+--- /dev/null
++++ b/res/drawable/ic_face.xml
+@@ -0,0 +1,29 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++  ~ Copyright (C) 2019 The Android Open Source Project
++  ~
++  ~ Licensed under the Apache License, Version 2.0 (the "License");
++  ~ you may not use this file except in compliance with the License.
++  ~ You may obtain a copy of the License at
++  ~
++  ~      http://www.apache.org/licenses/LICENSE-2.0
++  ~
++  ~ Unless required by applicable law or agreed to in writing, software
++  ~ distributed under the License is distributed on an "AS IS" BASIS,
++  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++  ~ See the License for the specific language governing permissions and
++  ~ limitations under the License
++  -->
++
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++        android:width="24dp"
++        android:height="24dp"
++        android:viewportWidth="24"
++        android:viewportHeight="24">
++
++    <path
++        android:fillColor="@color/black"
++        android:pathData="M10.25,13c0,0.69-0.56,1.25-1.25,1.25S7.75,13.69,7.75,13S8.31,11.75,9,11.75S10.25,12.31,10.25,13z M15,11.75 c-0.69,0-1.25,0.56-1.25,1.25s0.56,1.25,1.25,1.25s1.25-0.56,1.25-1.25S15.69,11.75,15,11.75z M22,12c0,5.52-4.48,10-10,10 S2,17.52,2,12S6.48,2,12,2S22,6.48,22,12z M20,12c0-0.78-0.12-1.53-0.33-2.24C18.97,9.91,18.25,10,17.5,10 c-3.13,0-5.92-1.44-7.76-3.69c-1.05,2.56-3.14,4.57-5.74,5.55C4.01,11.9,4,11.95,4,12c0,4.41,3.59,8,8,8S20,16.41,20,12z" />
++    <path
++        android:pathData="M0,0h24v24H0V0z" />
++</vector>
+--- a/res/layout/setup_fingerprint.xml
++++ b/res/layout/setup_fingerprint.xml
+@@ -39,6 +39,7 @@
+                 style="@style/PageContent">
+ 
+                 <TextView
++                    android:id="@+id/setup_summary"
+                     android:layout_width="match_parent"
+                     android:layout_height="wrap_content"
+                     style="@style/PageSummaryText"
+@@ -62,6 +63,7 @@
+                     android:text="@string/fingerprint_setup_backup_lock_method"/>
+ 
+                 <TextView
++                    android:id="@+id/setup_add"
+                     android:layout_width="match_parent"
+                     android:layout_height="wrap_content"
+                     android:layout_marginBottom="24dp"
+--- /dev/null
++++ b/res/values/face_unlock.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="face_setup_title">Face setup</string>
++    <string name="face_setup_summary">To use your face to unlock your screen, you\'ll need to:</string>
++    <string name="face_setup_add_face">Add your face</string>
++</resources>
+--- /dev/null
++++ b/res/values-cs/face_unlock.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="face_setup_title">Nastavení obličeje</string>
++    <string name="face_setup_summary">Chcete‑li k\u00a0odemknutí obrazovky použít obličej, budete muset:</string>
++    <string name="face_setup_add_face">Přidat svůj obličej</string>
++</resources>
+--- /dev/null
++++ b/res/values-es/face_unlock.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="face_setup_title">Configuración facial</string>
++    <string name="face_setup_summary">Para utilizar su cara para desbloquear la pantalla, necesitarás:</string>
++    <string name="face_setup_add_face">Añadir su cara</string>
++</resources>
+--- /dev/null
++++ b/res/values-fr/face_unlock.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="face_setup_title">Configuration du visage</string>
++    <string name="face_setup_summary">Pour utiliser votre visage afin de déverrouiller votre écran, vous devrez :</string>
++    <string name="face_setup_add_face">Ajouter votre visage</string>
++</resources>
+--- /dev/null
++++ b/res/values-hi/face_unlock.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="face_setup_title">चेहरे का सेटअप</string>
++    <string name="face_setup_summary">अपने चेहरे से स्क्रीन अनलॉक करने के लिए, आपको यह करना होगा:</string>
++    <string name="face_setup_add_face">अपना चेहरा जोड़ें</string>
++</resources>
+--- /dev/null
++++ b/res/values-in/face_unlock.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="face_setup_title">Penyiapan wajah</string>
++    <string name="face_setup_summary">Untuk membuka kunci layar dengan wajah Anda, Anda perlu:</string>
++    <string name="face_setup_add_face">Tambahkan wajah Anda</string>
++</resources>
+--- /dev/null
++++ b/res/values-it/face_unlock.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="face_setup_title">Configurazione volto</string>
++    <string name="face_setup_summary">Per utilizzare il tuo volto per sbloccare lo schermo, avrai bisogno di:</string>
++    <string name="face_setup_add_face">Registrare il tuo volto</string>
++</resources>
+--- /dev/null
++++ b/res/values-ka/face_unlock.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="face_setup_title">სახის ამოცნობა</string>
++    <string name="face_setup_summary">სახის ამოცნობით ეკრანის გასახსნელად დაგჭირდებათ:</string>
++    <string name="face_setup_add_face">სახის დამატება</string>
++</resources>
+--- /dev/null
++++ b/res/values-ko/face_unlock.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="face_setup_title">얼굴 인식 설정</string>
++    <string name="face_setup_summary">얼굴 인식을 사용하여 화면 잠금을 해제하기 위해서는 아래의 설정을 완료해야 합니다.</string>
++    <string name="face_setup_add_face">얼굴 추가</string>
++</resources>
+--- /dev/null
++++ b/res/values-nl/face_unlock.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="face_setup_title">Gezicht instellen</string>
++    <string name="face_setup_summary">Om met je gezicht te ontgrendelen moet je het volgende doen:</string>
++    <string name="face_setup_add_face">Voeg je gezicht toe</string>
++</resources>
+--- /dev/null
++++ b/res/values-pt-rBR/face_unlock.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="face_setup_title">Configuração do rosto</string>
++    <string name="face_setup_summary">Para usar o rosto para desbloquear a tela, você vai precisar de:</string>
++    <string name="face_setup_add_face">Adicionar o seu rosto</string>
++</resources>
+--- /dev/null
++++ b/res/values-pt-rPT/face_unlock.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="face_setup_title">Configurar reconhecimento facial</string>
++    <string name="face_setup_summary">Para desbloquear o ecrã com o rosto, será necessário:</string>
++    <string name="face_setup_add_face">Adicionar o seu rosto</string>
++</resources>
+--- /dev/null
++++ b/res/values-ro/face_unlock.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="face_setup_title">Configurare față</string>
++    <string name="face_setup_summary">Pentru a vă folosi fața pentru a debloca ecranul trebuie să:</string>
++    <string name="face_setup_add_face">Adăugați-vă fața</string>
++</resources>
+--- /dev/null
++++ b/res/values-ru/face_unlock.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="face_setup_title">Разблокировка по лицу</string>
++    <string name="face_setup_summary">Чтобы использовать ваше лицо для разблокировки экрана, необходимо:</string>
++    <string name="face_setup_add_face">Добавить ваше лицо</string>
++</resources>
+--- /dev/null
++++ b/res/values-th/face_unlock.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="face_setup_title">การตั้งค่าใบหน้า</string>
++    <string name="face_setup_summary">ในการใช้ใบหน้าเพื่อปลดล็อคหน้าจอ คุณต้อง:</string>
++    <string name="face_setup_add_face">เพิ่มใบหน้าของคุณ</string>
++</resources>
+--- /dev/null
++++ b/res/values-tr/face_unlock.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="face_setup_title">Yüz kurulumu</string>
++    <string name="face_setup_summary">Ekranınızın kilidini açmak üzere yüzünüzü kullanmak için yapmanız gerekenler:</string>
++    <string name="face_setup_add_face">Yüzünü ekleyin</string>
++</resources>
+--- /dev/null
++++ b/res/values-uk/face_unlock.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="face_setup_title">Налаштування обличчя</string>
++    <string name="face_setup_summary">Щоб розблоковувати екран за допомогою обличчя, ви маєте:</string>
++    <string name="face_setup_add_face">Додати ваше обличчя</string>
++</resources>
+--- /dev/null
++++ b/res/values-vi/face_unlock.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="face_setup_title">Thiết lập khuôn mặt</string>
++    <string name="face_setup_summary">Để sử dụng mở khóa bằng khuôn mặt, bạn cần phải:</string>
++    <string name="face_setup_add_face">Thêm khuôn mặt của bạn</string>
++</resources>
+--- /dev/null
++++ b/res/values-zh-rCN/face_unlock.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="face_setup_title">人脸识别设置</string>
++    <string name="face_setup_summary">要使用您的脸来解锁您的屏幕，您需要：</string>
++    <string name="face_setup_add_face">添加您的脸</string>
++</resources>
+--- /dev/null
++++ b/res/values-zh-rTW/face_unlock.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="face_setup_title">臉部辨識設定</string>
++    <string name="face_setup_summary">若要使用臉部辨識來解鎖螢幕，您需要：</string>
++    <string name="face_setup_add_face">新增您的臉部</string>
++</resources>
+--- a/src/org/lineageos/setupwizard/FingerprintActivity.java
++++ b/src/org/lineageos/setupwizard/FingerprintActivity.java
+@@ -26,16 +26,31 @@
+ import static org.lineageos.setupwizard.SetupWizardApp.EXTRA_THEME;
+ import static org.lineageos.setupwizard.SetupWizardApp.EXTRA_TITLE;
+ import static org.lineageos.setupwizard.SetupWizardApp.EXTRA_USE_IMMERSIVE;
++import static org.lineageos.setupwizard.SetupWizardApp.FACE_UNLOCK_PACKAGE;
++import static org.lineageos.setupwizard.SetupWizardApp.FACE_UNLOCK_SETUP;
+ import static org.lineageos.setupwizard.SetupWizardApp.REQUEST_CODE_SETUP_FINGERPRINT;
+ 
+ import android.content.Intent;
++import android.os.Bundle;
+ import android.view.View;
++import android.widget.TextView;
++
++import org.lineageos.setupwizard.util.SetupWizardUtils;
+ 
+ public class FingerprintActivity extends SubBaseActivity {
+ 
+     public static final String TAG = FingerprintActivity.class.getSimpleName();
+ 
+     @Override
++    protected void onCreate(Bundle savedInstanceState) {
++        super.onCreate(savedInstanceState);
++        if (SetupWizardUtils.hasFaceUnlockApp(this)) {
++            this.<TextView>findViewById(R.id.setup_summary).setText(R.string.face_setup_summary);
++            this.<TextView>findViewById(R.id.setup_add).setText(R.string.face_setup_add_face);
++        }
++    }
++
++    @Override
+     protected void onStartSubactivity() {
+         setNextAllowed(true);
+         findViewById(R.id.setup_fingerprint).setOnClickListener(view -> launchFingerprintSetup());
+@@ -48,16 +63,21 @@
+ 
+     @Override
+     protected int getTitleResId() {
+-        return R.string.fingerprint_setup_title;
++        return SetupWizardUtils.hasFaceUnlockApp(this)
++                ? R.string.face_setup_title : R.string.fingerprint_setup_title;
+     }
+ 
+     @Override
+     protected int getIconResId() {
+-        return R.drawable.ic_fingerprint;
++        return SetupWizardUtils.hasFaceUnlockApp(this)
++                ? R.drawable.ic_face : R.drawable.ic_fingerprint;
+     }
+ 
+     private void launchFingerprintSetup() {
+         Intent intent = new Intent(ACTION_SETUP_FINGERPRINT);
++        if (SetupWizardUtils.hasFaceUnlockApp(this)) {
++            intent.setClassName(FACE_UNLOCK_PACKAGE, FACE_UNLOCK_SETUP);
++        }
+         intent.putExtra(EXTRA_FIRST_RUN, true);
+         intent.putExtra(EXTRA_ALLOW_SKIP, true);
+         intent.putExtra(EXTRA_USE_IMMERSIVE, true);
+@@ -72,6 +92,14 @@
+     }
+ 
+     @Override
++    protected void onSubactivityResult(int requestCode, int resultCode, Intent data) {
++        // Without a face, stay on this page, which has a button to skip it
++        if (resultCode != RESULT_CANCELED || !SetupWizardUtils.hasFaceUnlockApp(this)) {
++            super.onSubactivityResult(requestCode, resultCode, data);
++        }
++    }
++
++    @Override
+     protected int getSubactivityNextTransition() {
+         return TRANSITION_ID_SLIDE;
+     }
+--- a/src/org/lineageos/setupwizard/SetupWizardApp.java
++++ b/src/org/lineageos/setupwizard/SetupWizardApp.java
+@@ -44,6 +44,9 @@
+     public static final String ACTION_LOAD = "com.android.wizard.LOAD";
+ 
+ 
++    public static final String FACE_UNLOCK_PACKAGE = "org.lineageos.x605f.faceunlock";
++    public static final String FACE_UNLOCK_SETUP = FACE_UNLOCK_PACKAGE + ".SetupActivity";
++
+     public static final String EXTRA_FIRST_RUN = "firstRun";
+     public static final String EXTRA_ALLOW_SKIP = "allowSkip";
+     public static final String EXTRA_AUTO_FINISH = "wifi_auto_finish_on_connect";
+--- a/src/org/lineageos/setupwizard/util/SetupWizardUtils.java
++++ b/src/org/lineageos/setupwizard/util/SetupWizardUtils.java
+@@ -227,6 +227,11 @@
+         return packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK);
+     }
+ 
++    /** The X605FFaceUnlock app needs no face sensor, only the front camera. */
++    public static boolean hasFaceUnlockApp(Context context) {
++        return isPackageInstalled(context, SetupWizardApp.FACE_UNLOCK_PACKAGE);
++    }
++
+     public static boolean hasFingerprint(Context context) {
+         PackageManager packageManager = context.getPackageManager();
+         if (packageManager.hasSystemFeature(PackageManager.FEATURE_FINGERPRINT)) {
+@@ -246,7 +251,7 @@
+         if (!hasLeanback(context)) {
+             disableComponent(context, BluetoothSetupActivity.class);
+         }
+-        if (!hasFingerprint(context)) {
++        if (!hasFingerprint(context) && !hasFaceUnlockApp(context)) {
+             disableComponent(context, FingerprintActivity.class);
+         }
+         if (!hasTelephony(context)) {

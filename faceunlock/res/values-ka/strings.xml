@@ -20,6 +20,11 @@
     <string name="no_lock_summary">სახით განბლოკვას სჭირდება ნიმუში, PIN-კოდი ან პაროლი</string>
     <string name="camera_needed">სახით განბლოკვას სჭირდება კამერის ნებართვა</string>
     <string name="not_recognized">სახე ვერ ამოიცნო</string>
+    <string name="recognized">სახე ამოცნობილია</string>
+    <string name="no_face">სახე ვერ მოიძებნა</string>
+    <string name="try_again">ხელახლა ცდა</string>
+    <string name="enter_code">შეიყვანეთ კოდი</string>
+    <string name="camera_busy">კამერას სხვა აპი იყენებს</string>
     <string name="preview">წინა კამერის გამოსახულება</string>
     <string name="hint_look">შეხედეთ ტაბლეტს</string>
     <string name="hint_turn">ნელა მიაბრუნეთ თავი ორივე მხარეს</string>

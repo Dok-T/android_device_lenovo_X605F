@@ -20,6 +20,11 @@
     <string name="no_lock_summary">चेहरे से अनलॉक के लिए पैटर्न, पिन या पासवर्ड ज़रूरी है</string>
     <string name="camera_needed">चेहरे से अनलॉक के लिए कैमरे की अनुमति ज़रूरी है</string>
     <string name="not_recognized">चेहरा नहीं पहचाना गया</string>
+    <string name="recognized">चेहरा पहचान लिया गया</string>
+    <string name="no_face">कोई चेहरा नहीं मिला</string>
+    <string name="try_again">फिर से कोशिश करें</string>
+    <string name="enter_code">अपना कोड डालें</string>
+    <string name="camera_busy">कोई दूसरा ऐप्लिकेशन कैमरा इस्तेमाल कर रहा है</string>
     <string name="preview">सामने वाले कैमरे की तस्वीर</string>
     <string name="hint_look">टैबलेट की ओर देखें</string>
     <string name="hint_turn">अपना सिर धीरे-धीरे दोनों तरफ़ घुमाएं</string>

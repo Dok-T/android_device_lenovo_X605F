@@ -20,6 +20,11 @@
     <string name="no_lock_summary">Buka kunci dengan wajah memerlukan pola, PIN, atau sandi</string>
     <string name="camera_needed">Buka kunci dengan wajah memerlukan izin kamera</string>
     <string name="not_recognized">Wajah tidak dikenali</string>
+    <string name="recognized">Wajah dikenali</string>
+    <string name="no_face">Wajah tidak ditemukan</string>
+    <string name="try_again">Coba lagi</string>
+    <string name="enter_code">Masukkan kode Anda</string>
+    <string name="camera_busy">Aplikasi lain sedang memakai kamera</string>
     <string name="preview">Gambar kamera depan</string>
     <string name="hint_look">Lihat ke tablet</string>
     <string name="hint_turn">Putar kepala perlahan ke setiap sisi</string>

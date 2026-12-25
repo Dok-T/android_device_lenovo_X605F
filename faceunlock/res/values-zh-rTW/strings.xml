@@ -20,6 +20,11 @@
     <string name="no_lock_summary">臉部解鎖需要圖案、PIN 碼或密碼</string>
     <string name="camera_needed">臉部解鎖需要相機權限</string>
     <string name="not_recognized">無法辨識臉部</string>
+    <string name="recognized">已辨識臉部</string>
+    <string name="no_face">找不到臉部</string>
+    <string name="try_again">再試一次</string>
+    <string name="enter_code">請輸入密碼</string>
+    <string name="camera_busy">其他應用程式正在使用相機</string>
     <string name="preview">前置鏡頭畫面</string>
     <string name="hint_look">請注視平板電腦</string>
     <string name="hint_turn">請慢慢向兩側轉頭</string>

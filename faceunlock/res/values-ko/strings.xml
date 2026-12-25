@@ -20,6 +20,11 @@
     <string name="no_lock_summary">얼굴 인식 잠금 해제에는 패턴, PIN 또는 비밀번호가 필요합니다</string>
     <string name="camera_needed">얼굴 인식 잠금 해제에는 카메라 권한이 필요합니다</string>
     <string name="not_recognized">얼굴을 인식할 수 없음</string>
+    <string name="recognized">얼굴이 인식됨</string>
+    <string name="no_face">얼굴을 찾을 수 없음</string>
+    <string name="try_again">다시 시도</string>
+    <string name="enter_code">코드를 입력하세요</string>
+    <string name="camera_busy">다른 앱이 카메라를 사용 중입니다</string>
     <string name="preview">전면 카메라 화면</string>
     <string name="hint_look">태블릿을 바라보세요</string>
     <string name="hint_turn">고개를 양쪽으로 천천히 돌리세요</string>
