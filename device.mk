@@ -304,6 +304,7 @@ PRODUCT_PACKAGES += \
 
 # Permissions of the Qualcomm applications
 PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/hidl-manager-old-name.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/hidl-manager-old-name.xml \
     $(LOCAL_PATH)/configs/privapp-permissions-qti.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/privapp-permissions-qti.xml \
     $(LOCAL_PATH)/configs/qti_whitelist.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/sysconfig/qti_whitelist.xml
 

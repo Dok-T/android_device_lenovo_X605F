@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Qualcomm app com.qualcomm.qcrilmsgtunnel of Android 9 asks for this library by the name it had then. Since Android
+     10, only android.hidl.manager-V1.0-java is declared (platform.xml), so the app stopped at every start on LineageOS
+     17.1. Same file, both names. -->
+<permissions>
+    <library name="android.hidl.manager@1.0-java"
+            file="/system/framework/android.hidl.manager-V1.0-java.jar"
+            dependency="android.hidl.base-V1.0-java" />
+</permissions>
