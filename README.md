@@ -114,12 +114,14 @@ part | role
 ----:|:----
 `jni/` | small engine for the models: YuNet finds the face, SFace measures it, MiniFASNet looks for the signs of a photo or a screen
 `FaceTrustService` | Android trust agent: looks for the owner for 8 seconds when the screen turns on, never when another app uses a camera
+`AppCheckService` | one check for an app that asks Android for a biometric, through `AppFaceDaemon` in the face service of Android (`patches/frameworks/base`). Off until "Use in other apps" is on
 `LockHint` | says on the lock screen what happens: looking, not recognized, camera in use, code needed. A tap tries again
 `SetupActivity` | the step of the setup wizard: asks for a screen lock, or its code, then opens `EnrollActivity`
 `EnrollActivity` | takes 10 samples, up to three looks (glasses, beard, other light)
 `tools/convert_models.py` | writes `assets/` from the ONNX files, whose SHA-256 it checks
 
 - Less safe than a code: the front camera has no depth sensor. A photo, a look-alike or a sleeping owner can open the tablet. The photo check only makes it harder, and turns itself off at the enrolment when it does not work with the face and the camera.
+- "Use in other apps" is for the apps that only ask who is there. Apps with keys that need a biometric, like many banks, refuse the face: nothing runs in the secure hardware, so Android gets no proof to open these keys. Compiled and simulated on a PC, not tested on the tablet.
 - Android asks for the code after a restart: until it is typed once, Android runs no trust agent, so the lock screen shows nothing about the face. It also asks for it after 5 refused faces, and by its own rules: 72 hours at most, and 4 hours after a face unlock on Android 10.
 - On Android 10 the app sets `trust_agents_extend_unlock` to 0, without which a trust agent cannot open a locked tablet. It gives the old value back when face unlock is turned off.
 - The setup step is only in the setup wizard of LineageOS. With a GApps package that brings Google's own wizard, use Settings > Security.
