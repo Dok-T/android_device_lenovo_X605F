@@ -3,6 +3,8 @@
     <string name="app_name">Odemknutí obličejem</string>
     <string name="app_summary">Otevření tabletu obličejem</string>
     <string name="use">Odemykat obličejem</string>
+    <string name="use_in_apps">Používat v jiných aplikacích</string>
+    <string name="use_in_apps_summary">Pro aplikace, které se Androidu ptají, kdo jste. Aplikace vyžadující silnou biometrii, například mnoho bank, váš obličej dál odmítnou.</string>
     <string name="add_face">Přidat obličej</string>
     <string name="add_face_summary">Několik sekund se dívejte do přední kamery</string>
     <string name="improve">Zlepšit rozpoznávání</string>

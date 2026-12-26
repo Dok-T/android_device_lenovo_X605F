@@ -3,6 +3,8 @@
     <string name="app_name">Desbloqueo facial</string>
     <string name="app_summary">Abrir la tableta con la cara</string>
     <string name="use">Desbloquear con la cara</string>
+    <string name="use_in_apps">Usar en otras aplicaciones</string>
+    <string name="use_in_apps_summary">Para las aplicaciones que preguntan a Android quién eres. Las que exigen una biometría segura, como muchos bancos, seguirán rechazando tu cara.</string>
     <string name="add_face">Añadir tu cara</string>
     <string name="add_face_summary">Mira a la cámara delantera unos segundos</string>
     <string name="improve">Mejorar el reconocimiento</string>

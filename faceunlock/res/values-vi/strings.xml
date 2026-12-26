@@ -3,6 +3,8 @@
     <string name="app_name">Mở khóa bằng khuôn mặt</string>
     <string name="app_summary">Mở máy tính bảng bằng khuôn mặt</string>
     <string name="use">Mở khóa bằng khuôn mặt của bạn</string>
+    <string name="use_in_apps">Dùng trong ứng dụng khác</string>
+    <string name="use_in_apps_summary">Dành cho ứng dụng hỏi Android bạn là ai. Các ứng dụng cần sinh trắc học mạnh, như nhiều ngân hàng, vẫn sẽ từ chối khuôn mặt của bạn.</string>
     <string name="add_face">Thêm khuôn mặt của bạn</string>
     <string name="add_face_summary">Nhìn vào camera trước trong vài giây</string>
     <string name="improve">Cải thiện nhận dạng</string>

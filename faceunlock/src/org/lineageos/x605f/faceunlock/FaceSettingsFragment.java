@@ -25,6 +25,7 @@ public class FaceSettingsFragment extends PreferenceFragment {
     private FaceData mData;
     private Preference mNoLock;
     private SwitchPreference mUse;
+    private SwitchPreference mUseInApps;
     private Preference mAdd;
     private SwitchPreference mOpenDirectly;
     private SwitchPreference mRefusePhotos;
@@ -37,6 +38,7 @@ public class FaceSettingsFragment extends PreferenceFragment {
         addPreferencesFromResource(R.xml.face);
         mNoLock = findPreference("no_lock");
         mUse = (SwitchPreference) findPreference("use");
+        mUseInApps = (SwitchPreference) findPreference("use_in_apps");
         mAdd = findPreference("add");
         mOpenDirectly = (SwitchPreference) findPreference("open_directly");
         mRefusePhotos = (SwitchPreference) findPreference("refuse_photos");
@@ -49,6 +51,15 @@ public class FaceSettingsFragment extends PreferenceFragment {
         mUse.setOnPreferenceChangeListener((preference, value) -> {
             Agent.setEnabled(getActivity(), (Boolean) value);
             return true;
+        });
+        if (!AppUse.isAvailable(getActivity())) {
+            getPreferenceScreen().removePreference(mUseInApps);
+        }
+        mUseInApps.setOnPreferenceChangeListener((preference, value) -> {
+            mUseInApps.setEnabled(false);
+            AppUse.setEnabled(getActivity(), (Boolean) value, this::updateIfShown);
+            // Android answers later
+            return false;
         });
         mAdd.setOnPreferenceClickListener(preference -> {
             addFace();
@@ -69,6 +80,7 @@ public class FaceSettingsFragment extends PreferenceFragment {
                     .setNegativeButton(android.R.string.cancel, null)
                     .setPositiveButton(R.string.delete_button, (dialog, which) -> {
                         Agent.setEnabled(getActivity(), false);
+                        AppUse.setEnabled(getActivity(), false, this::updateIfShown);
                         mData.delete();
                         update();
                     })
@@ -83,6 +95,12 @@ public class FaceSettingsFragment extends PreferenceFragment {
         update();
     }
 
+    private void updateIfShown() {
+        if (isResumed()) {
+            update();
+        }
+    }
+
     private void update() {
         final boolean secure = getActivity().getSystemService(KeyguardManager.class).isDeviceSecure();
         final boolean enrolled = secure && mData.isEnrolled();
@@ -93,6 +111,8 @@ public class FaceSettingsFragment extends PreferenceFragment {
         }
         mUse.setEnabled(enrolled);
         mUse.setChecked(enrolled && Agent.isEnabled(getActivity()));
+        mUseInApps.setEnabled(enrolled);
+        mUseInApps.setChecked(enrolled && AppUse.isEnabled(getActivity()));
         mAdd.setEnabled(secure);
         mAdd.setTitle(enrolled ? R.string.improve : R.string.add_face);
         mAdd.setSummary(enrolled ? R.string.improve_summary : R.string.add_face_summary);

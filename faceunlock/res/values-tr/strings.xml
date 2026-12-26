@@ -3,6 +3,8 @@
     <string name="app_name">Yüzle kilit açma</string>
     <string name="app_summary">Tableti yüzünüzle açın</string>
     <string name="use">Yüzünüzle kilidi açın</string>
+    <string name="use_in_apps">Diğer uygulamalarda kullan</string>
+    <string name="use_in_apps_summary">Android’e kim olduğunuzu soran uygulamalar için. Birçok banka gibi güçlü biyometri isteyen uygulamalar yüzünüzü yine reddeder.</string>
     <string name="add_face">Yüzünüzü ekleyin</string>
     <string name="add_face_summary">Birkaç saniye ön kameraya bakın</string>
     <string name="improve">Tanımayı iyileştir</string>

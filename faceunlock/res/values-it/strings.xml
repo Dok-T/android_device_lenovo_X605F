@@ -3,6 +3,8 @@
     <string name="app_name">Sblocco con il volto</string>
     <string name="app_summary">Apri il tablet con il volto</string>
     <string name="use">Sblocca con il volto</string>
+    <string name="use_in_apps">Usa in altre app</string>
+    <string name="use_in_apps_summary">Per le app che chiedono ad Android chi sei. Quelle che richiedono una biometria forte, come molte banche, rifiuteranno comunque il tuo volto.</string>
     <string name="add_face">Aggiungi il tuo volto</string>
     <string name="add_face_summary">Guarda la fotocamera anteriore per qualche secondo</string>
     <string name="improve">Migliora il riconoscimento</string>

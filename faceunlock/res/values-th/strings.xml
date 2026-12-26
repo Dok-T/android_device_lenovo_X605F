@@ -3,6 +3,8 @@
     <string name="app_name">ปลดล็อกด้วยใบหน้า</string>
     <string name="app_summary">เปิดแท็บเล็ตด้วยใบหน้าของคุณ</string>
     <string name="use">ปลดล็อกด้วยใบหน้าของคุณ</string>
+    <string name="use_in_apps">ใช้ในแอปอื่น</string>
+    <string name="use_in_apps_summary">สำหรับแอปที่ถาม Android ว่าคุณคือใคร แอปที่ต้องใช้ไบโอเมตริกที่มีความปลอดภัยสูง เช่น แอปธนาคารจำนวนมาก จะยังไม่ยอมรับใบหน้าของคุณ</string>
     <string name="add_face">เพิ่มใบหน้าของคุณ</string>
     <string name="add_face_summary">มองกล้องหน้าสักครู่</string>
     <string name="improve">ปรับปรุงการจดจำ</string>

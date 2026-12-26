@@ -3,6 +3,8 @@
     <string name="app_name">臉部解鎖</string>
     <string name="app_summary">用臉部開啟平板電腦</string>
     <string name="use">使用臉部解鎖</string>
+    <string name="use_in_apps">在其他應用程式中使用</string>
+    <string name="use_in_apps_summary">用於向 Android 確認您身分的應用程式。需要高強度生物辨識的應用程式（例如許多銀行）仍會拒絕您的臉孔。</string>
     <string name="add_face">新增你的臉部</string>
     <string name="add_face_summary">注視前置鏡頭幾秒鐘</string>
     <string name="improve">提高辨識率</string>

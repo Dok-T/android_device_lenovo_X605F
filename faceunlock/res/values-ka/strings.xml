@@ -3,6 +3,8 @@
     <string name="app_name">სახით განბლოკვა</string>
     <string name="app_summary">გახსენით ტაბლეტი სახით</string>
     <string name="use">სახით განბლოკვა</string>
+    <string name="use_in_apps">სხვა აპებში გამოყენება</string>
+    <string name="use_in_apps_summary">აპებისთვის, რომლებიც Android-ს ეკითხებიან, ვინ ხართ. აპები, რომლებსაც ძლიერი ბიომეტრია სჭირდება, მაგალითად ბევრი ბანკი, თქვენს სახეს კვლავ არ მიიღებენ.</string>
     <string name="add_face">თქვენი სახის დამატება</string>
     <string name="add_face_summary">რამდენიმე წამს უყურეთ წინა კამერას</string>
     <string name="improve">ამოცნობის გაუმჯობესება</string>

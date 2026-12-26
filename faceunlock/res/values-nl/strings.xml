@@ -3,6 +3,8 @@
     <string name="app_name">Gezichtsontgrendeling</string>
     <string name="app_summary">Open de tablet met je gezicht</string>
     <string name="use">Ontgrendelen met je gezicht</string>
+    <string name="use_in_apps">Gebruiken in andere apps</string>
+    <string name="use_in_apps_summary">Voor apps die Android vragen wie je bent. Apps die sterke biometrie nodig hebben, zoals veel banken, blijven je gezicht weigeren.</string>
     <string name="add_face">Je gezicht toevoegen</string>
     <string name="add_face_summary">Kijk een paar seconden naar de camera aan de voorkant</string>
     <string name="improve">Herkenning verbeteren</string>

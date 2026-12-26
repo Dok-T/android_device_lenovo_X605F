@@ -1,0 +1,78 @@
+From: DokT <11333193+Dok-T@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 23:33:42 +0000
+Subject: [PATCH] Settings: leave the face to the X605FFaceUnlock app
+
+The tablet now has a face service, for BiometricPrompt. The face pages of
+Settings are for a real face sensor, so do not show them: the app has its own
+entry, and the request of an app to add a biometric opens it.
+
+The app asks for the screen lock before it adds a face. Do not accept a face
+there.
+---
+--- a/src/com/android/settings/biometrics/BiometricEnrollActivity.java
++++ b/src/com/android/settings/biometrics/BiometricEnrollActivity.java
+@@ -23,7 +23,6 @@
+ import android.os.UserHandle;
+ 
+ import com.android.settings.SetupWizardUtils;
+-import com.android.settings.biometrics.face.FaceEnrollIntroduction;
+ import com.android.settings.biometrics.fingerprint.FingerprintEnrollFindSensor;
+ import com.android.settings.biometrics.fingerprint.FingerprintEnrollIntroduction;
+ import com.android.settings.biometrics.fingerprint.SetupFingerprintEnrollIntroduction;
+@@ -102,7 +101,9 @@
+     }
+ 
+     private Intent getFaceIntroIntent() {
+-        Intent intent = new Intent(this, FaceEnrollIntroduction.class);
++        // The X605FFaceUnlock app adds the face
++        Intent intent = new Intent().setClassName("org.lineageos.x605f.faceunlock",
++                "org.lineageos.x605f.faceunlock.FaceSettingsActivity");
+         WizardManagerHelper.copyWizardManagerExtras(getIntent(), intent);
+         return intent;
+     }
+--- a/src/com/android/settings/biometrics/face/FaceStatusPreferenceController.java
++++ b/src/com/android/settings/biometrics/face/FaceStatusPreferenceController.java
+@@ -41,7 +41,8 @@
+ 
+     @Override
+     protected boolean isDeviceSupported() {
+-        return mFaceManager != null && mFaceManager.isHardwareDetected();
++        // The X605FFaceUnlock app has its own entry: the pages here are for a real face sensor
++        return false;
+     }
+ 
+     @Override
+--- a/src/com/android/settings/password/ConfirmDeviceCredentialActivity.java
++++ b/src/com/android/settings/password/ConfirmDeviceCredentialActivity.java
+@@ -59,6 +59,8 @@
+ 
+     private static final String TAG_BIOMETRIC_FRAGMENT = "fragment";
+ 
++    private static final String FACE_UNLOCK_PACKAGE = "org.lineageos.x605f.faceunlock";
++
+     public static class InternalActivity extends ConfirmDeviceCredentialActivity {
+     }
+ 
+@@ -285,7 +287,9 @@
+     }
+ 
+     private boolean isBiometricAllowed(int effectiveUserId, int realUserId) {
+-        return !isStrongAuthRequired(effectiveUserId)
++        // A face must not be enough to add another face
++        return !FACE_UNLOCK_PACKAGE.equals(getCallingPackage())
++                && !isStrongAuthRequired(effectiveUserId)
+                 && !isBiometricDisabledByAdmin(effectiveUserId)
+                 && !mLockPatternUtils.hasPendingEscrowToken(realUserId);
+     }
+--- a/src/com/android/settings/password/SetNewPasswordController.java
++++ b/src/com/android/settings/password/SetNewPasswordController.java
+@@ -83,7 +83,8 @@
+         }
+         // Create a wrapper of FingerprintManager for testing, see IFingerPrintManager for details.
+         final FingerprintManager fingerprintManager = Utils.getFingerprintManagerOrNull(context);
+-        final FaceManager faceManager = Utils.getFaceManagerOrNull(context);
++        // The X605FFaceUnlock app adds the face, after the new screen lock
++        final FaceManager faceManager = null;
+         return new SetNewPasswordController(userId,
+                 context.getPackageManager(),
+                 fingerprintManager, faceManager,

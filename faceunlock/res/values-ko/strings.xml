@@ -3,6 +3,8 @@
     <string name="app_name">얼굴 인식 잠금 해제</string>
     <string name="app_summary">얼굴로 태블릿 열기</string>
     <string name="use">얼굴로 잠금 해제</string>
+    <string name="use_in_apps">다른 앱에서 사용</string>
+    <string name="use_in_apps_summary">Android에 사용자 확인을 요청하는 앱에서 사용합니다. 많은 은행 앱처럼 강력한 생체 인식이 필요한 앱은 계속 얼굴을 거부합니다.</string>
     <string name="add_face">얼굴 추가</string>
     <string name="add_face_summary">몇 초 동안 전면 카메라를 바라보세요</string>
     <string name="improve">인식률 높이기</string>

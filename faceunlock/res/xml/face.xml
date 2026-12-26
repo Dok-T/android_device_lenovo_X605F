@@ -15,15 +15,22 @@
         android:persistent="false"
         android:title="@string/use" />
 
+    <SwitchPreference
+        android:key="use_in_apps"
+        android:order="2"
+        android:persistent="false"
+        android:summary="@string/use_in_apps_summary"
+        android:title="@string/use_in_apps" />
+
     <Preference
         android:key="add"
-        android:order="2"
+        android:order="3"
         android:persistent="false"
         android:title="@string/add_face" />
 
     <SwitchPreference
         android:key="open_directly"
-        android:order="3"
+        android:order="4"
         android:persistent="false"
         android:summaryOff="@string/open_directly_off"
         android:summaryOn="@string/open_directly_on"
@@ -31,21 +38,21 @@
 
     <SwitchPreference
         android:key="refuse_photos"
-        android:order="4"
+        android:order="5"
         android:persistent="false"
         android:summary="@string/refuse_photos_summary"
         android:title="@string/refuse_photos" />
 
     <Preference
         android:key="delete"
-        android:order="5"
+        android:order="6"
         android:persistent="false"
         android:title="@string/delete" />
 
     <Preference
         android:key="info"
         android:icon="@drawable/ic_info"
-        android:order="6"
+        android:order="7"
         android:persistent="false"
         android:selectable="false"
         android:summary="@string/info" />

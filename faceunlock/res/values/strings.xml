@@ -3,6 +3,8 @@
     <string name="app_name">Face unlock</string>
     <string name="app_summary">Open the tablet with your face</string>
     <string name="use">Unlock with your face</string>
+    <string name="use_in_apps">Use in other apps</string>
+    <string name="use_in_apps_summary">For apps that ask Android who you are. Apps that need a strong biometric, like many banks, will still refuse your face.</string>
     <string name="add_face">Add your face</string>
     <string name="add_face_summary">Look at the front camera for a few seconds</string>
     <string name="improve">Improve recognition</string>

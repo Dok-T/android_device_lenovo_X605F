@@ -3,6 +3,8 @@
     <string name="app_name">Buka kunci dengan wajah</string>
     <string name="app_summary">Buka tablet dengan wajah Anda</string>
     <string name="use">Buka kunci dengan wajah Anda</string>
+    <string name="use_in_apps">Gunakan di aplikasi lain</string>
+    <string name="use_in_apps_summary">Untuk aplikasi yang menanyakan identitas Anda ke Android. Aplikasi yang memerlukan biometrik kuat, seperti banyak bank, tetap akan menolak wajah Anda.</string>
     <string name="add_face">Tambahkan wajah Anda</string>
     <string name="add_face_summary">Lihat kamera depan selama beberapa detik</string>
     <string name="improve">Tingkatkan pengenalan</string>

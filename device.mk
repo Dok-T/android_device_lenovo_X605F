@@ -352,6 +352,11 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     X605FFaceUnlock
 
+# Starts the face service of Android, which asks X605FFaceUnlock for the apps that want a biometric: see AppFaceDaemon
+# in patches/frameworks/base
+PRODUCT_COPY_FILES += \
+    frameworks/native/data/etc/android.hardware.biometrics.face.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.biometrics.face.xml
+
 # System Properties
 -include $(LOCAL_PATH)/system_prop.mk
 
