@@ -1,12 +1,14 @@
 # TB-X605F · LineageOS 17.1 bring-up
 
-Experimental Wi-Fi tablet target. No boot, hardware or OTA validation yet. Do not flash a Xiaomi kernel or a TB-X605FC image. The source tree follows [Yahoo-Mike's LineageOS 16.0 work](https://github.com/Yahoo-Mike/android_device_lenovo_X605F/tree/9e23ad352689905fffd448006658bbdf7d745527) with its original copyright and licensing. The inherited fingerprint is different from the September 2019 test unit.
+Experimental ROM for the Wi-Fi tablet. It starts and is used on one TB-X605F with the 4.19 kernel; several features are only tested on a PC. **[Technical documentation](docs/README.md)**: state of each feature, how it works, build, problems and causes.
+
+Do not flash a Xiaomi kernel or a TB-X605FC image. The source tree follows [Yahoo-Mike's LineageOS 16.0 work](https://github.com/Yahoo-Mike/android_device_lenovo_X605F/tree/9e23ad352689905fffd448006658bbdf7d745527) with its original copyright and licensing. The inherited fingerprint is different from the September 2019 test unit.
 
 ### Kernel and Wi-Fi
 
 The 4.19 kernel of the [kernel repository](https://github.com/Dok-T/android_kernel_lenovo_X605F/tree/4.19) is the default: run `bash tools/fetch-kernel-4.19.sh` in the device tree. The 3.18 source is still needed for the kernel headers of the HALs. `X605F_KERNEL_4_19 := false` builds the 3.18 kernel instead.
 
-WPA3: LineageOS 17.1 builds wpa_supplicant with `CONFIG_SAE`, the manifest declares supplicant 1.2, which Android 10 needs to ask for WPA3, and the 4.19 Wi-Fi driver advertises SAE. The support of the Wi-Fi firmware is not proven, and LineageOS turns WPA3 off on phones with the same driver. So a network that accepts both WPA2 and WPA3 is saved as WPA2 (`patches/frameworks/base/0002`), and only a network with WPA3 alone uses it. Protected management frames are off by default (`pmf=0`) because they [stop this driver on mixed networks](https://github.com/LineageOS/android_device_fairphone_FP3/commit/fb6f72c538aaf59c31b9297256e99d8d10165ab9); Android still asks for them on a WPA3 network. 5 GHz is enabled. Nothing of this branch has run on the tablet.
+WPA3: LineageOS 17.1 builds wpa_supplicant with `CONFIG_SAE`, the manifest declares supplicant 1.2, which Android 10 needs to ask for WPA3, and the 4.19 Wi-Fi driver advertises SAE. The support of the Wi-Fi firmware is not proven, and LineageOS turns WPA3 off on phones with the same driver. So a network that accepts both WPA2 and WPA3 is saved as WPA2 (`patches/frameworks/base/0002`), and only a network with WPA3 alone uses it. Protected management frames are off by default (`pmf=0`) because they [stop this driver on mixed networks](https://github.com/LineageOS/android_device_fairphone_FP3/commit/fb6f72c538aaf59c31b9297256e99d8d10165ab9); Android still asks for them on a WPA3 network. 5 GHz is enabled.
 
 ### Models
 
@@ -108,6 +110,8 @@ Battery | capacity, cycles, current, voltage, temperature, charge limit, charge 
 
 ## USB
 
+Details: [docs/usb-tools.md](docs/usb-tools.md), [docs/usb-network.md](docs/usb-network.md).
+
 `usbtools/` adds "USB tools" to the apps and to the connected devices of the Android settings. The tablet becomes one of these for a PC:
 
 - a keyboard and a mouse, with the US, UK, French, German and Spanish layouts;
@@ -121,6 +125,8 @@ With the 4.19 kernel, USB Wi-Fi adapters get a `wlanusb0` interface. Android 9 a
 Tested on a PC only: the app with Robolectric on Android 9 and 10, the daemon with the 4.19 kernel in QEMU against a virtual computer (keyboard, mouse, CD drive, USB drive, webcam). Not tested on the tablet.
 
 ## CDs and DVDs
+
+Details: [docs/cd-dvd.md](docs/cd-dvd.md).
 
 A USB CD or DVD drive on the OTG port, often with its own power supply or a powered hub:
 
