@@ -24,5 +24,15 @@
     <string name="camera_needed">La webcam richiede l\'autorizzazione per la fotocamera</string>
     <string name="left_click">Sinistro</string>
     <string name="right_click">Destro</string>
+    <string name="trackpad">Touchpad</string>
+    <string name="tablet">Tavoletta grafica</string>
+    <string name="keys">Tastiera</string>
+    <string name="place">Posizione</string>
+    <string name="wheel">Rotella del mouse</string>
+    <string name="pen_move">Solo sposta</string>
+    <string name="rubber">Gomma</string>
+    <string name="undo">Annulla</string>
+    <string name="pressure">Pressione</string>
+    <string name="tablet_summary">Disegna sul PC con un dito o uno stilo</string>
     <string name="info">Il trasferimento di file e il debug USB si interrompono mentre una di queste funzioni è attiva.</string>
 </resources>

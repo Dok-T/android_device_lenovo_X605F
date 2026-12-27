@@ -24,5 +24,15 @@
     <string name="camera_needed">La webcam a besoin de l\'autorisation de l\'appareil photo</string>
     <string name="left_click">Gauche</string>
     <string name="right_click">Droite</string>
+    <string name="trackpad">Pavé tactile</string>
+    <string name="tablet">Tablette graphique</string>
+    <string name="keys">Clavier</string>
+    <string name="place">Position</string>
+    <string name="wheel">Molette</string>
+    <string name="pen_move">Déplacer</string>
+    <string name="rubber">Gomme</string>
+    <string name="undo">Annuler</string>
+    <string name="pressure">Pression</string>
+    <string name="tablet_summary">Dessiner sur le PC au doigt ou au stylet</string>
     <string name="info">Le transfert de fichiers et le débogage USB s\'arrêtent tant qu\'une de ces fonctions est active.</string>
 </resources>

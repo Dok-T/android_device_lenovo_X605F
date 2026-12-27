@@ -24,5 +24,15 @@
     <string name="camera_needed">De webcam heeft de cameramachtiging nodig</string>
     <string name="left_click">Links</string>
     <string name="right_click">Rechts</string>
+    <string name="trackpad">Touchpad</string>
+    <string name="tablet">Grafisch tablet</string>
+    <string name="keys">Toetsenbord</string>
+    <string name="place">Positie</string>
+    <string name="wheel">Muiswiel</string>
+    <string name="pen_move">Alleen bewegen</string>
+    <string name="rubber">Gum</string>
+    <string name="undo">Ongedaan maken</string>
+    <string name="pressure">Druk</string>
+    <string name="tablet_summary">Teken op de pc met een vinger of stylus</string>
     <string name="info">Bestandsoverdracht en USB-foutopsporing stoppen zolang een van deze functies aanstaat.</string>
 </resources>

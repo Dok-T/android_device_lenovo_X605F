@@ -24,5 +24,15 @@
     <string name="camera_needed">La cámara web necesita el permiso de cámara</string>
     <string name="left_click">Izquierdo</string>
     <string name="right_click">Derecho</string>
+    <string name="trackpad">Panel táctil</string>
+    <string name="tablet">Tableta gráfica</string>
+    <string name="keys">Teclado</string>
+    <string name="place">Posición</string>
+    <string name="wheel">Rueda del ratón</string>
+    <string name="pen_move">Solo mover</string>
+    <string name="rubber">Goma</string>
+    <string name="undo">Deshacer</string>
+    <string name="pressure">Presión</string>
+    <string name="tablet_summary">Dibuja en el PC con un dedo o un lápiz</string>
     <string name="info">La transferencia de archivos y la depuración USB se detienen mientras una de estas funciones está activada.</string>
 </resources>

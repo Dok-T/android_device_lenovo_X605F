@@ -24,5 +24,15 @@
     <string name="camera_needed">Webcam cần quyền truy cập máy ảnh</string>
     <string name="left_click">Trái</string>
     <string name="right_click">Phải</string>
+    <string name="trackpad">Bàn di chuột</string>
+    <string name="tablet">Bảng vẽ</string>
+    <string name="keys">Bàn phím</string>
+    <string name="place">Vị trí</string>
+    <string name="wheel">Con lăn chuột</string>
+    <string name="pen_move">Chỉ di chuyển</string>
+    <string name="rubber">Tẩy</string>
+    <string name="undo">Hoàn tác</string>
+    <string name="pressure">Lực nhấn</string>
+    <string name="tablet_summary">Vẽ trên PC bằng ngón tay hoặc bút cảm ứng</string>
     <string name="info">Tính năng truyền tệp và gỡ lỗi USB sẽ dừng khi một trong các chức năng này đang bật.</string>
 </resources>

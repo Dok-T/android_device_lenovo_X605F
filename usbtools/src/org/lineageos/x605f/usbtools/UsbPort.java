@@ -32,6 +32,9 @@ final class UsbPort {
 
         void onLights(int lights);
 
+        /** True when the PC wants the fingers, false when it only knows a mouse. */
+        void onTouchpad(boolean precise);
+
         /** All 0 when the PC closes the webcam. */
         void onWebcam(int width, int height, int speed);
 
@@ -70,6 +73,9 @@ final class UsbPort {
                     case 'L':
                         listener.onLights(data[0]);
                         break;
+                    case 'T':
+                        listener.onTouchpad(data[0] != 0);
+                        break;
                     case 'R':
                         listener.onWebcam(get16(data, 0), get16(data, 2), get16(data, 4));
                         break;
@@ -93,8 +99,9 @@ final class UsbPort {
         return (data[at] & 0xff) << 8 | (data[at + 1] & 0xff);
     }
 
-    void startKeyboard() {
-        send('H', new byte[0], 0, null);
+    /** The keyboard comes with a touchpad and a mouse, or with the pen of a graphics tablet. */
+    void startKeyboard(boolean tablet) {
+        send(tablet ? 'B' : 'H', new byte[0], 0, null);
     }
 
     /** The daemon keeps its own copy of the file. */
@@ -110,8 +117,17 @@ final class UsbPort {
         send('K', report, report.length, null);
     }
 
-    void sendMouse(int buttons, int x, int y, int wheel) {
-        send('M', new byte[] {(byte) buttons, (byte) x, (byte) y, (byte) wheel}, 4, null);
+    void sendMouse(int buttons, int x, int y, int wheel, int sideways) {
+        send('M', new byte[] {(byte) buttons, (byte) x, (byte) y, (byte) wheel, (byte) sideways}, 5, null);
+    }
+
+    void sendFingers(byte[] fingers) {
+        send('P', fingers, fingers.length, null);
+    }
+
+    void sendPen(int state, int x, int y, int pressure) {
+        send('G', new byte[] {(byte) state, (byte) x, (byte) (x >> 8), (byte) y, (byte) (y >> 8), (byte) pressure,
+                (byte) (pressure >> 8)}, 7, null);
     }
 
     void sendPicture(byte[] jpeg, int length) {

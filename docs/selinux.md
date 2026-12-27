@@ -17,7 +17,7 @@ A device is under `/devices/soc/` with the 3.18 kernel and under `/devices/platf
 
 domain | may | who may connect
 ------:|:----|:---------------
-`x605f_usbd` | write in `configfs`, use `/dev/hidg*` and `/dev/video*`, read the state of the USB controller, read the file that the application opened | `platform_app`
+`x605f_usbd` | write in `configfs`, use `/dev/hidg*`, `/dev/video*` and the FunctionFS files of the touchpad, read the state of the USB controller, read the file that the application opened | `platform_app`
 `x605f_cdd` | read `/dev/block/sr*` (`cdrom_device`), `net_admin` for a large socket buffer | `platform_app`
 
 Their sockets have the mode 0666, but SELinux only lets `platform_app` in: both applications are signed with the platform key.

@@ -13,10 +13,13 @@ allow x605f_usbd configfs:lnk_file create_file_perms;
 # Name and state of the USB controller. Its label is in the vendor policy, which this one cannot name
 r_dir_file(x605f_usbd, sysfs_type)
 
-# The keyboard, the mouse and the webcam
+# The keyboard, the mouse, the graphics tablet and the webcam
 allow x605f_usbd device:dir r_dir_perms;
 allow x605f_usbd hidg_device:chr_file rw_file_perms;
 allow x605f_usbd video_device:chr_file rw_file_perms;
+# The touchpad. init makes and mounts it (x605f_usbd.rc)
+allow x605f_usbd functionfs:dir search;
+allow x605f_usbd functionfs:file rw_file_perms;
 
 # The app chooses what to start, and opens the file of the drive. SELinux keeps the other apps out
 unix_socket_connect(platform_app, x605f_usbd, x605f_usbd)

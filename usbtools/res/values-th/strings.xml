@@ -24,5 +24,15 @@
     <string name="camera_needed">เว็บแคมต้องได้รับสิทธิ์ใช้กล้อง</string>
     <string name="left_click">ซ้าย</string>
     <string name="right_click">ขวา</string>
+    <string name="trackpad">ทัชแพด</string>
+    <string name="tablet">แท็บเล็ตกราฟิก</string>
+    <string name="keys">แป้นพิมพ์</string>
+    <string name="place">ตำแหน่ง</string>
+    <string name="wheel">ล้อเมาส์</string>
+    <string name="pen_move">ย้ายเท่านั้น</string>
+    <string name="rubber">ยางลบ</string>
+    <string name="undo">เลิกทำ</string>
+    <string name="pressure">แรงกด</string>
+    <string name="tablet_summary">วาดบนพีซีด้วยนิ้วหรือสไตลัส</string>
     <string name="info">การโอนไฟล์และการแก้ไขข้อบกพร่อง USB จะหยุดเมื่อเปิดฟังก์ชันเหล่านี้</string>
 </resources>

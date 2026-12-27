@@ -24,5 +24,15 @@
     <string name="camera_needed">Webkamera potřebuje oprávnění k fotoaparátu</string>
     <string name="left_click">Levé</string>
     <string name="right_click">Pravé</string>
+    <string name="trackpad">Touchpad</string>
+    <string name="tablet">Grafický tablet</string>
+    <string name="keys">Klávesnice</string>
+    <string name="place">Umístění</string>
+    <string name="wheel">Kolečko myši</string>
+    <string name="pen_move">Jen pohyb</string>
+    <string name="rubber">Guma</string>
+    <string name="undo">Zpět</string>
+    <string name="pressure">Přítlak</string>
+    <string name="tablet_summary">Kreslete na PC prstem nebo stylusem</string>
     <string name="info">Když je některá funkce zapnutá, přenos souborů a ladění USB nefungují.</string>
 </resources>

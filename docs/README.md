@@ -4,7 +4,7 @@ These pages describe what this device tree adds to LineageOS 16.0 (Android 9) an
 
 page | content
 ----:|:-------
-[usb-tools.md](usb-tools.md) | the tablet as a keyboard, a mouse, a drive or a webcam for a PC: daemon, protocol, USB gadget
+[usb-tools.md](usb-tools.md) | the tablet as a keyboard, a touchpad, a graphics tablet, a drive or a webcam for a PC: daemon, protocol, USB gadget
 [cd-dvd.md](cd-dvd.md) | CDs and DVDs in a USB drive: changes of `vold`, audio daemon, player
 [usb-network.md](usb-network.md) | USB Wi-Fi and Ethernet adapters: chips, firmware files, limits
 [system.md](system.md) | restart to EDL, KSM, Wi-Fi country, camera flash, LED, sound, face unlock

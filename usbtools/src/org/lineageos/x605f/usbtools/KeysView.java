@@ -23,7 +23,9 @@ final class KeysView extends View {
         void onKeys(byte[] report);
     }
 
-    private static final float ROW_WIDTH = 16;
+    static final int COLUMNS = 16;
+    static final int ROWS = 6;
+    private static final float ROW_WIDTH = COLUMNS;
 
     private final Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF mArea = new RectF();
@@ -50,6 +52,11 @@ final class KeysView extends View {
         mFingers.clear();
         mState.clear();
         send();
+    }
+
+    /** What the PC must see now. */
+    byte[] getReport() {
+        return mState.getReport();
     }
 
     private void send() {
@@ -120,7 +127,8 @@ final class KeysView extends View {
         canvas.drawRoundRect(mArea, 3 * mGap, 3 * mGap, mPaint);
         mPaint.setColor(0xffffffff);
         mPaint.setTextAlign(Paint.Align.CENTER);
-        final float size = mArea.height();
+        // In a narrow and high key, the words must stay inside
+        final float size = Math.min(mArea.height(), 1.3f * getWidth() / ROW_WIDTH);
         if (!key.isCharacter()) {
             mPaint.setTextSize(size * 0.26f);
             canvas.drawText(key.label, mArea.centerX(), mArea.centerY() + size * 0.1f, mPaint);
