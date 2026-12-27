@@ -30,4 +30,8 @@ vendor.mm.enable.qcom_parser=4194303
 # Navigation bar: the tablet has no keys
 qemu.hw.mainkeys=0
 
-# The updater of LineageOS has no channel for this version: nothing is published
+# Update channel of this version: branch "ota" of the device repository, written by the publish job of the build
+lineage.updater.uri=https://raw.githubusercontent.com/Dok-T/android_device_lenovo_X605F/ota/22.2/{device}.json
+
+# The lock screen turns with the tablet
+lockscreen.rot_override=true

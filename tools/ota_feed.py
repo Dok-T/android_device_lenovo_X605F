@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""LineageOS 17.1 Updater feed for X605F: one JSON file per LineageOS version.
+"""LineageOS Updater feed for X605F: one JSON file per LineageOS version.
 
   ota_feed.py entry --build-prop build.prop --zip OTA.zip --url-base URL > entry.json
-  ota_feed.py path --entry entry.json --device X605F       -> 17.1/X605F.json
+  ota_feed.py path --entry entry.json --device X605F       -> 22.2/X605F.json
   ota_feed.py add --feed FEED.json --entry entry.json
 
-The fields are the ones packages/apps/Updater (lineage-17.1) reads:
+The fields are the ones packages/apps/Updater (lineage-22.2) reads:
 datetime, filename, id, romtype, size, url, version.
 """
 import argparse
