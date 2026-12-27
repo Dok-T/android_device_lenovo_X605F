@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="app_name">Cd-speler</string>
+    <string name="track">Nummer %1$d</string>
+    <string name="no_drive">Sluit een cd- of dvd-station aan</string>
+    <string name="no_disc">Plaats een audio-cd</string>
+    <string name="starting">Schijf lezen…</string>
+    <string name="files">Deze schijf bevat bestanden, geen muzieknummers. Ze staan in de app Bestanden</string>
+    <string name="open_files">Bestanden openen</string>
+    <string name="play_error">Het station stopte tijdens het afspelen</string>
+    <string name="eject">Uitwerpen</string>
+    <string name="eject_busy">Android gebruikt de bestanden op deze schijf. Werp de schijf uit via de melding of de opslaginstellingen</string>
+    <string name="eject_error">Het station heeft de schijf niet uitgeworpen</string>
+    <string name="play">Afspelen</string>
+    <string name="pause">Pauzeren</string>
+    <string name="previous">Vorige</string>
+    <string name="next">Volgende</string>
+    <string name="stop">Stoppen</string>
+    <string name="position">Positie in het nummer</string>
+</resources>

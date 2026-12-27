@@ -1,0 +1,3 @@
+# Drive and disc status, eject. Android 10 lists the ioctls that vold can use: 0x5309 CDROMEJECT,
+# 0x5326 CDROM_DRIVE_STATUS, 0x5327 CDROM_DISC_STATUS
+allowxperm vold vold_device:blk_file ioctl { 0x5309 0x5326 0x5327 };

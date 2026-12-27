@@ -1,0 +1,18 @@
+# Audio CD daemon of the X605FCdPlayer app (cdplayer/): tracks, sound and tray of a USB CD drive
+type x605f_cdd, domain, coredomain, mlstrustedsubject;
+type x605f_cdd_exec, exec_type, file_type;
+type x605f_cdd_socket, file_type, coredomain_socket, mlstrustedobject;
+type cdrom_device, dev_type;
+
+init_daemon_domain(x605f_cdd)
+
+allow x605f_cdd block_device:dir search;
+allow x605f_cdd cdrom_device:blk_file r_file_perms;
+# Keeps some seconds of sound in the socket: SO_SNDBUFFORCE
+allow x605f_cdd self:capability net_admin;
+
+# SELinux keeps the other apps out
+unix_socket_connect(platform_app, x605f_cdd, x605f_cdd)
+# Android 10 lists the ioctls of the disks: 0x5305 CDROMREADTOCHDR, 0x5306 CDROMREADTOCENTRY, 0x5309 CDROMEJECT,
+# 0x530e CDROMREADAUDIO, 0x5322 CDROM_SELECT_SPEED, 0x5326 CDROM_DRIVE_STATUS
+allowxperm x605f_cdd cdrom_device:blk_file ioctl { 0x5305 0x5306 0x5309 0x530e 0x5322 0x5326 };

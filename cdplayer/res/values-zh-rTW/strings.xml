@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="app_name">CD 播放器</string>
+    <string name="track">曲目 %1$d</string>
+    <string name="no_drive">請連接 CD 或 DVD 光碟機</string>
+    <string name="no_disc">請放入音樂 CD</string>
+    <string name="starting">正在讀取光碟…</string>
+    <string name="files">這張光碟包含的是檔案，不是音樂曲目。請在「檔案」應用程式中查看</string>
+    <string name="open_files">開啟「檔案」</string>
+    <string name="play_error">光碟機在播放時停止了</string>
+    <string name="eject">退出</string>
+    <string name="eject_busy">Android 正在使用這張光碟中的檔案。請從通知或儲存空間設定中退出</string>
+    <string name="eject_error">光碟機未能退出光碟</string>
+    <string name="play">播放</string>
+    <string name="pause">暫停</string>
+    <string name="previous">上一首</string>
+    <string name="next">下一首</string>
+    <string name="stop">停止</string>
+    <string name="position">曲目中的位置</string>
+</resources>

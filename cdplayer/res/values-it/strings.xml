@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="app_name">Lettore CD</string>
+    <string name="track">Traccia %1$d</string>
+    <string name="no_drive">Collega un lettore CD o DVD</string>
+    <string name="no_disc">Inserisci un CD audio</string>
+    <string name="starting">Lettura del disco…</string>
+    <string name="files">Questo disco contiene file, non tracce audio. Si trovano nell\'app File</string>
+    <string name="open_files">Apri File</string>
+    <string name="play_error">Il lettore si è fermato durante la riproduzione</string>
+    <string name="eject">Espelli</string>
+    <string name="eject_busy">Android sta usando i file di questo disco. Espellilo dalla notifica o dalle impostazioni di archiviazione</string>
+    <string name="eject_error">Il lettore non ha espulso il disco</string>
+    <string name="play">Riproduci</string>
+    <string name="pause">Pausa</string>
+    <string name="previous">Precedente</string>
+    <string name="next">Successiva</string>
+    <string name="stop">Ferma</string>
+    <string name="position">Posizione nella traccia</string>
+</resources>

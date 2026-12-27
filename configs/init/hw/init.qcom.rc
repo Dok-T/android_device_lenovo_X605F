@@ -501,6 +501,9 @@ on property:sys.boot_completed=1
     write /sys/kernel/mm/ksm/pages_to_scan 100
     write /sys/kernel/mm/ksm/sleep_millisecs 200
     write /sys/kernel/mm/ksm/run 1
+
+    # Look for a new disc in the USB CD and DVD drives every 2 seconds. Other disks do not need it
+    write /sys/module/block/parameters/events_dfl_poll_msecs 2000
     #Reset read ahead for dm-0 and dm-1 to 512kb
     write /sys/block/dm-0/queue/read_ahead_kb 512
     write /sys/block/dm-1/queue/read_ahead_kb 512

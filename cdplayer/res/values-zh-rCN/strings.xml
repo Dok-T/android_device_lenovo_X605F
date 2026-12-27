@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="app_name">CD 播放器</string>
+    <string name="track">曲目 %1$d</string>
+    <string name="no_drive">请连接 CD 或 DVD 光驱</string>
+    <string name="no_disc">请插入音乐 CD</string>
+    <string name="starting">正在读取光盘…</string>
+    <string name="files">此光盘包含的是文件，而不是音乐曲目。请在“文件”应用中查看</string>
+    <string name="open_files">打开“文件”</string>
+    <string name="play_error">光驱在播放时停止了</string>
+    <string name="eject">弹出</string>
+    <string name="eject_busy">Android 正在使用此光盘中的文件。请从通知或存储设置中弹出</string>
+    <string name="eject_error">光驱未能弹出光盘</string>
+    <string name="play">播放</string>
+    <string name="pause">暂停</string>
+    <string name="previous">上一首</string>
+    <string name="next">下一首</string>
+    <string name="stop">停止</string>
+    <string name="position">曲目中的位置</string>
+</resources>

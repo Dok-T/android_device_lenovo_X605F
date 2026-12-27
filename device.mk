@@ -353,6 +353,11 @@ PRODUCT_PACKAGES += \
     X605FUsbTools \
     x605f_usbd
 
+# Audio CDs in a USB drive. vold mounts the discs with files (patches/system/vold)
+PRODUCT_PACKAGES += \
+    X605FCdPlayer \
+    x605f_cdd
+
 # Firmware of USB Wi-Fi and Ethernet adapters
 PRODUCT_COPY_FILES += \
     $(call find-copy-subdir-files,*,$(LOCAL_PATH)/prebuilt/usb-wifi-firmware,$(TARGET_COPY_OUT_VENDOR)/firmware)

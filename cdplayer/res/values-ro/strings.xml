@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="app_name">CD player</string>
+    <string name="track">Piesa %1$d</string>
+    <string name="no_drive">Conectați o unitate CD sau DVD</string>
+    <string name="no_disc">Introduceți un CD audio</string>
+    <string name="starting">Se citește discul…</string>
+    <string name="files">Acest disc conține fișiere, nu piese audio. Le găsiți în aplicația Fișiere</string>
+    <string name="open_files">Deschideți Fișiere</string>
+    <string name="play_error">Unitatea s-a oprit în timpul redării</string>
+    <string name="eject">Scoateți</string>
+    <string name="eject_busy">Android folosește fișierele de pe acest disc. Scoateți-l din notificare sau din setările de stocare</string>
+    <string name="eject_error">Unitatea nu a scos discul</string>
+    <string name="play">Redați</string>
+    <string name="pause">Întrerupeți</string>
+    <string name="previous">Înapoi</string>
+    <string name="next">Înainte</string>
+    <string name="stop">Opriți</string>
+    <string name="position">Poziția în piesă</string>
+</resources>

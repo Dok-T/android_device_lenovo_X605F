@@ -1,0 +1,29 @@
+Discs of USB CD and DVD drives are visible to apps
+
+Android shows the files of USB disks in the Files app only, and those of SD
+cards to all the apps with the storage permission. Do the same for discs, so
+that video players find the films. vold mounts discs read-only.
+
+--- a/services/core/java/com/android/server/StorageManagerService.java
++++ b/services/core/java/com/android/server/StorageManagerService.java
+@@ -1286,7 +1286,7 @@
+             // public API requirement of being in a stable location.
+             if (vol.disk.isAdoptable()) {
+                 vol.mountFlags |= VolumeInfo.MOUNT_FLAG_VISIBLE;
+-            } else if (vol.disk.isSd()) {
++            } else if (vol.disk.isSd() || isOpticalDrive(vol.disk)) {
+                 vol.mountFlags |= VolumeInfo.MOUNT_FLAG_VISIBLE;
+             }
+ 
+@@ -1304,6 +1304,11 @@
+         }
+     }
+ 
++    /** Read-only discs of USB CD and DVD drives. */
++    private static boolean isOpticalDrive(DiskInfo disk) {
++        return disk.sysPath != null && disk.sysPath.contains("/block/sr");
++    }
++
+     private boolean isBroadcastWorthy(VolumeInfo vol) {
+         switch (vol.getType()) {
+             case VolumeInfo.TYPE_PRIVATE:

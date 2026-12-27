@@ -120,6 +120,16 @@ With the 4.19 kernel, USB Wi-Fi adapters get a `wlanusb0` interface. Android 9 a
 
 Tested on a PC only: the app with Robolectric on Android 9 and 10, the daemon with the 4.19 kernel in QEMU against a virtual computer (keyboard, mouse, CD drive, USB drive, webcam). Not tested on the tablet.
 
+## CDs and DVDs
+
+A USB CD or DVD drive on the OTG port, often with its own power supply or a powered hub:
+
+- discs with files are in the Files app, read-only, and visible to the apps. A patch of `vold` mounts them (ISO 9660, Joliet, Rock Ridge, UDF). Android has no player for the menus of DVD video and none is included; nothing here removes a copy protection;
+- `cdplayer/` adds "CD player" to the apps, for audio CDs: tracks, pause, seek, eject, sound with the screen off. The `x605f_cdd` daemon reads the sound from the drive;
+- the button of the drive unmounts the disc and opens the tray. Files on a CD that starts with music (CD-Extra) are not shown.
+
+Tested on a PC only: the changed `vold` code of both Android versions and the daemon with the 4.19 kernel in QEMU against a virtual USB drive (CD, DVD video, UDF, audio CD with a scratch, eject button, cable pulled out), the app with Robolectric on Android 9 and 10. Not tested on the tablet, nor with a real drive.
+
 ## Face unlock
 
 `faceunlock/` adds "Face unlock" to Settings > Security, and a patch of the Settings app lists it with the pattern, the PIN and the password. A patch of the setup wizard offers it at the first start: screen lock, then face. It works on the tablet only, without Google services: no network permission, no picture kept, only 128 numbers for each sample of the face.

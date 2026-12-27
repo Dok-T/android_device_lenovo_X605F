@@ -5,3 +5,7 @@
 /system/bin/x605f_usbd          u:object_r:x605f_usbd_exec:s0
 /dev/socket/x605f_usbd          u:object_r:x605f_usbd_socket:s0
 /dev/hidg[0-9]*                 u:object_r:hidg_device:s0
+# Audio CD daemon of the X605FCdPlayer app
+/system/bin/x605f_cdd           u:object_r:x605f_cdd_exec:s0
+/dev/socket/x605f_cdd           u:object_r:x605f_cdd_socket:s0
+/dev/block/sr[0-9]*             u:object_r:cdrom_device:s0

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="app_name">CD-програвач</string>
+    <string name="track">Доріжка %1$d</string>
+    <string name="no_drive">Підключіть привід CD або DVD</string>
+    <string name="no_disc">Вставте аудіо-CD</string>
+    <string name="starting">Читання диска…</string>
+    <string name="files">На цьому диску файли, а не музичні доріжки. Вони доступні в додатку «Файли»</string>
+    <string name="open_files">Відкрити «Файли»</string>
+    <string name="play_error">Привід зупинився під час відтворення</string>
+    <string name="eject">Вийняти</string>
+    <string name="eject_busy">Android використовує файли цього диска. Вийміть його через сповіщення або налаштування пам\'яті</string>
+    <string name="eject_error">Привід не вийняв диск</string>
+    <string name="play">Відтворити</string>
+    <string name="pause">Пауза</string>
+    <string name="previous">Назад</string>
+    <string name="next">Вперед</string>
+    <string name="stop">Зупинити</string>
+    <string name="position">Позиція в доріжці</string>
+</resources>
