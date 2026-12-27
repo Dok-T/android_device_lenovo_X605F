@@ -1,6 +1,8 @@
 # TB-X605F · LineageOS 16.0 bring-up
 
-Experimental Wi-Fi tablet target. No boot, hardware or OTA validation yet. Do not flash a Xiaomi kernel or a TB-X605FC image. The source tree follows [Yahoo-Mike's LineageOS 16.0 work](https://github.com/Yahoo-Mike/android_device_lenovo_X605F/tree/9e23ad352689905fffd448006658bbdf7d745527) with its original copyright and licensing. The inherited fingerprint is different from the September 2019 test unit.
+Experimental ROM for the Wi-Fi tablet. It starts and is used on one TB-X605F with the 4.19 kernel; several features are only tested on a PC. **[Technical documentation](docs/README.md)**: state of each feature, how it works, build, problems and causes.
+
+Do not flash a Xiaomi kernel or a TB-X605FC image. The source tree follows [Yahoo-Mike's LineageOS 16.0 work](https://github.com/Yahoo-Mike/android_device_lenovo_X605F/tree/9e23ad352689905fffd448006658bbdf7d745527) with its original copyright and licensing. The inherited fingerprint is different from the September 2019 test unit.
 
 ### Models
 
@@ -107,6 +109,8 @@ Battery | capacity, cycles, current, voltage, temperature, charge limit, charge 
 
 ## USB
 
+Details: [docs/usb-tools.md](docs/usb-tools.md), [docs/usb-network.md](docs/usb-network.md).
+
 `usbtools/` adds "USB tools" to the apps and to the connected devices of the Android settings. The tablet becomes one of these for a PC:
 
 - a keyboard and a mouse, with the US, UK, French, German and Spanish layouts;
@@ -120,6 +124,8 @@ With the 4.19 kernel, USB Wi-Fi adapters get a `wlanusb0` interface. Android 9 a
 Tested on a PC only: the app with Robolectric on Android 9 and 10, the daemon with the 4.19 kernel in QEMU against a virtual computer (keyboard, mouse, CD drive, USB drive, webcam). Not tested on the tablet.
 
 ## CDs and DVDs
+
+Details: [docs/cd-dvd.md](docs/cd-dvd.md).
 
 A USB CD or DVD drive on the OTG port, often with its own power supply or a powered hub:
 
