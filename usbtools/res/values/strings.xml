@@ -24,5 +24,15 @@
     <string name="camera_needed">The webcam needs the camera permission</string>
     <string name="left_click">Left</string>
     <string name="right_click">Right</string>
+    <string name="trackpad">Trackpad</string>
+    <string name="tablet">Graphics tablet</string>
+    <string name="keys">Keyboard</string>
+    <string name="place">Position</string>
+    <string name="wheel">Mouse wheel</string>
+    <string name="pen_move">Move only</string>
+    <string name="rubber">Eraser</string>
+    <string name="undo">Undo</string>
+    <string name="pressure">Pressure</string>
+    <string name="tablet_summary">Draw on the PC with a finger or a stylus</string>
     <string name="info">File transfer and USB debugging stop while one of these is on.</string>
 </resources>

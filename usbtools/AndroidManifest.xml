@@ -42,9 +42,9 @@
         <activity
             android:name=".KeyboardActivity"
             android:exported="false"
-            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|navigation"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize"
             android:label="@string/keyboard"
-            android:screenOrientation="sensorLandscape"
+            android:screenOrientation="fullUser"
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen" />
 
         <service

@@ -34,6 +34,7 @@ public class UsbToolsService extends Service {
     static final int MODE_KEYBOARD = 1;
     static final int MODE_DRIVE = 2;
     static final int MODE_WEBCAM = 3;
+    static final int MODE_TABLET = 4;
 
     static final String KEY_WRITABLE = "writable";
     static final String KEY_FRONT_CAMERA = "front_camera";
@@ -60,6 +61,7 @@ public class UsbToolsService extends Service {
     private int mStarts;
     private int mMode;
     private int mLights;
+    private boolean mPrecise;
     private boolean mConnected;
 
     static void start(Context context, int mode, Uri file) {
@@ -92,14 +94,23 @@ public class UsbToolsService extends Service {
         return sService == null ? 0 : sService.mLights;
     }
 
+    static boolean isTouchpadPrecise() {
+        return sService != null && sService.mPrecise;
+    }
+
     /** Text of the last error, or 0. */
     static int getError() {
         return sError;
     }
 
+    /** With a keyboard on the screen. */
+    static boolean isKeyboard(int mode) {
+        return mode == MODE_KEYBOARD || mode == MODE_TABLET;
+    }
+
     /** The port when the tablet is a keyboard, or null. */
     static UsbPort getKeyboard() {
-        return getMode() == MODE_KEYBOARD ? sService.mPort : null;
+        return isKeyboard(getMode()) ? sService.mPort : null;
     }
 
     private static void changed() {
@@ -142,8 +153,8 @@ public class UsbToolsService extends Service {
             end(R.string.error_start);
             return START_NOT_STICKY;
         }
-        if (mode == MODE_KEYBOARD) {
-            mPort.startKeyboard();
+        if (isKeyboard(mode)) {
+            mPort.startKeyboard(mode == MODE_TABLET);
         } else if (mode == MODE_WEBCAM) {
             mPort.startWebcam();
         } else if (!startDrive(intent.getData())) {
@@ -218,6 +229,11 @@ public class UsbToolsService extends Service {
         }
 
         @Override
+        public void onTouchpad(boolean precise) {
+            post(() -> mPrecise = precise);
+        }
+
+        @Override
         public void onWebcam(int width, int height, int speed) {
             post(() -> {
                 if (mWebcam == null) {
@@ -236,7 +252,7 @@ public class UsbToolsService extends Service {
     }
 
     private Notification getNotification() {
-        final int[] titles = {R.string.app_name, R.string.keyboard, R.string.drive, R.string.webcam};
+        final int[] titles = {R.string.app_name, R.string.keyboard, R.string.drive, R.string.webcam, R.string.tablet};
         final PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, UsbToolsActivity.class),
                 PendingIntent.FLAG_UPDATE_CURRENT);
         final PendingIntent stop = PendingIntent.getService(this, 0,
@@ -268,6 +284,7 @@ public class UsbToolsService extends Service {
         mMode = MODE_OFF;
         mConnected = false;
         mLights = 0;
+        mPrecise = false;
     }
 
     private void end(int error) {

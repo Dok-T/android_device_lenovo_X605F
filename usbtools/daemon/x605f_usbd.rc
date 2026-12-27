@@ -3,3 +3,11 @@ service x605f_usbd /system/bin/x605f_usbd
     user root
     group root system media_rw sdcard_rw everybody camera
     socket x605f_usbd stream 0666 system system
+
+# The files of the touchpad. SELinux lets no other program than init mount a file system. Not before the end of the start:
+# the first gadget must be the one of Android, which it finds by its number
+on property:sys.boot_completed=1
+    mkdir /config/usb_gadget/x605f
+    mkdir /config/usb_gadget/x605f/functions/ffs.x605f
+    mkdir /dev/x605f_touchpad 0700 root root
+    mount functionfs x605f /dev/x605f_touchpad

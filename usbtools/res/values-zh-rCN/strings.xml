@@ -24,5 +24,15 @@
     <string name="camera_needed">网络摄像头需要相机权限</string>
     <string name="left_click">左键</string>
     <string name="right_click">右键</string>
+    <string name="trackpad">触控板</string>
+    <string name="tablet">数位板</string>
+    <string name="keys">键盘</string>
+    <string name="place">位置</string>
+    <string name="wheel">鼠标滚轮</string>
+    <string name="pen_move">仅移动</string>
+    <string name="rubber">橡皮擦</string>
+    <string name="undo">撤消</string>
+    <string name="pressure">压感</string>
+    <string name="tablet_summary">用手指或触控笔在电脑上绘画</string>
     <string name="info">启用其中一项功能时，文件传输和 USB 调试会停止。</string>
 </resources>

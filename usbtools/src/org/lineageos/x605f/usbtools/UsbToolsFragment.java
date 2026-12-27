@@ -23,6 +23,8 @@ public class UsbToolsFragment extends PreferenceFragment implements UsbToolsServ
 
     private Preference mStatus;
     private Preference mStop;
+    /** The screen of the keyboard opens as soon as it has started. */
+    private boolean mOpen;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -34,14 +36,8 @@ public class UsbToolsFragment extends PreferenceFragment implements UsbToolsServ
             UsbToolsService.stop();
             return true;
         });
-        findPreference("keyboard").setOnPreferenceClickListener(preference -> {
-            if (UsbToolsService.getMode() != UsbToolsService.MODE_KEYBOARD) {
-                UsbToolsService.start(getActivity(), UsbToolsService.MODE_KEYBOARD, null);
-            } else {
-                startActivity(new Intent(getActivity(), KeyboardActivity.class));
-            }
-            return true;
-        });
+        setKeyboard("keyboard", UsbToolsService.MODE_KEYBOARD);
+        setKeyboard("tablet", UsbToolsService.MODE_TABLET);
         findPreference("drive").setOnPreferenceClickListener(preference -> {
             try {
                 startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
@@ -78,18 +74,32 @@ public class UsbToolsFragment extends PreferenceFragment implements UsbToolsServ
         super.onPause();
     }
 
+    private void setKeyboard(String key, int mode) {
+        findPreference(key).setOnPreferenceClickListener(preference -> {
+            if (UsbToolsService.getMode() != mode) {
+                mOpen = true;
+                UsbToolsService.start(getActivity(), mode, null);
+            } else {
+                startActivity(new Intent(getActivity(), KeyboardActivity.class));
+            }
+            return true;
+        });
+    }
+
     @Override
     public void onUsbChanged() {
-        final boolean started = !mStop.isEnabled() && UsbToolsService.getMode() == UsbToolsService.MODE_KEYBOARD;
+        final boolean started = mOpen && UsbToolsService.isKeyboard(UsbToolsService.getMode());
         update();
         if (started) {
+            mOpen = false;
             startActivity(new Intent(getActivity(), KeyboardActivity.class));
         }
     }
 
     private void update() {
         final int mode = UsbToolsService.getMode();
-        final int[] titles = {R.string.off, R.string.keyboard, R.string.drive, R.string.webcam};
+        final int[] titles = {R.string.off, R.string.keyboard, R.string.drive, R.string.webcam,
+                R.string.tablet};
         mStatus.setTitle(titles[mode]);
         if (mode == UsbToolsService.MODE_OFF) {
             final int error = UsbToolsService.getError();

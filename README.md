@@ -114,7 +114,8 @@ Details: [docs/usb-tools.md](docs/usb-tools.md), [docs/usb-network.md](docs/usb-
 
 `usbtools/` adds "USB tools" to the apps and to the connected devices of the Android settings. The tablet becomes one of these for a PC:
 
-- a keyboard and a mouse, with the US, UK, French, German and Spanish layouts;
+- a keyboard and a touchpad, with the US, UK, French, German and Spanish layouts. The PC makes the gestures, as with the touchpad of a laptop. Wheel and middle click. The touchpad goes above, below or beside the keyboard, in landscape and in portrait;
+- a graphics tablet, with pressure, button and eraser;
 - a USB drive that starts the PC from an ISO or IMG file. ISO files without a hard disk part are shown as a CD drive;
 - a webcam, 1280x720 or 640x480, without sound.
 
@@ -122,7 +123,7 @@ The `x605f_usbd` daemon takes the USB port from Android for this, and gives it b
 
 With the 4.19 kernel, USB Wi-Fi adapters get a `wlanusb0` interface. Android 9 and 10 only manage the internal Wi-Fi: these adapters are for root tools. Their firmware is in `prebuilt/usb-wifi-firmware/`.
 
-Tested on a PC only: the app with Robolectric on Android 9 and 10, the daemon with the 4.19 kernel in QEMU against a virtual computer (keyboard, mouse, CD drive, USB drive, webcam). Not tested on the tablet.
+Tested on a PC only: the app with Robolectric on Android 9 and 10, the daemon with the 4.19 kernel in QEMU against a virtual computer (keyboard, touchpad, mouse, graphics tablet, CD drive, USB drive, webcam). Not tested on the tablet.
 
 ## CDs and DVDs
 
