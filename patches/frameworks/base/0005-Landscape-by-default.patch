@@ -1,0 +1,23 @@
+Date: Sun, 27 Dec 2026 16:41:27 +0000
+Subject: [PATCH] Landscape by default
+
+When the screen comes back to the natural rotation while automatic rotation is
+off, System UI makes it the new choice of the user. That was portrait: one app
+in portrait turned the whole tablet for good. LineageOS takes the natural
+rotation from the side on which SurfaceFlinger mounts the panel, which does not
+change here. Give landscape instead.
+
+---
+--- a/core/java/com/android/internal/view/RotationPolicy.java
++++ b/core/java/com/android/internal/view/RotationPolicy.java
+@@ -258,7 +258,9 @@ public final class RotationPolicy {
+             return Surface.ROTATION_270;
+         }
+ 
+-        return Surface.ROTATION_0;
++        // The usual side of the TB-X605F is landscape, on a panel in portrait. System UI locks this rotation when the
++        // screen comes back to it: with ROTATION_0, one app in portrait left the whole tablet in portrait
++        return Surface.ROTATION_90;
+     }
+ 
+     /**
