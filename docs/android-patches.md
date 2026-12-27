@@ -10,9 +10,11 @@ project | patch | why
 `frameworks/base` | face in `FingerprintService` (16.0) or `FaceService` (17.1) | `BiometricPrompt` can use the face
 `frameworks/base` | power menu, restart to EDL | see [system.md](system.md#restart-to-edl)
 `frameworks/base` | StorageManager, discs visible to apps | see [cd-dvd.md](cd-dvd.md)
+`frameworks/base` | landscape by default | the rotation of our overlay was never read on a new installation, and one app in portrait turned the whole tablet for good
 `system/vold` | CD and DVD drives | see [cd-dvd.md](cd-dvd.md)
 `packages/apps/Settings` | list the face unlock with the screen locks | Android only lists its own methods
 `packages/apps/Settings` | leave the face to the application | the pages of a real sensor would not work
+`packages/apps/Settings` | start in landscape | the page shown while Android starts and the one that asks for the code of an encrypted tablet were always in portrait
 `packages/apps/SetupWizard` | disable the wizard before going home | `ActivityNotFoundException` for `com.android.wizard.LOAD` at the end of the setup. LineageOS defect
 `packages/apps/SetupWizard` | offer the face unlock | the page only shows for a known sensor
 `packages/services/Telephony` | emergency dialer turns with the tablet | it was locked in portrait
