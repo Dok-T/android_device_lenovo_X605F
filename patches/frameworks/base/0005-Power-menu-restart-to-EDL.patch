@@ -1,0 +1,221 @@
+Power menu: restart to EDL
+
+"restart_edl" in config_restartActionsList adds the emergency download mode of
+the Qualcomm chip to the advanced restart menu. The kernel already knows
+"reboot edl". The screen stays black in this mode: hold the power button to
+leave it.
+
+--- /dev/null
++++ b/packages/SystemUI/res/values/x605f_strings.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <!-- Emergency download mode of the Qualcomm chip, in the advanced restart menu -->
++    <string name="global_action_restart_edl" translatable="false">EDL</string>
++    <string name="global_action_restart_edl_progress">Restarting to EDL mode\u2026</string>
++</resources>
+--- /dev/null
++++ b/packages/SystemUI/res/values-cs/x605f_strings.xml
+@@ -0,0 +1,4 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="global_action_restart_edl_progress">Restartování do režimu EDL\u2026</string>
++</resources>
+--- /dev/null
++++ b/packages/SystemUI/res/values-es/x605f_strings.xml
+@@ -0,0 +1,4 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="global_action_restart_edl_progress">Reiniciando en modo EDL\u2026</string>
++</resources>
+--- /dev/null
++++ b/packages/SystemUI/res/values-fr/x605f_strings.xml
+@@ -0,0 +1,4 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="global_action_restart_edl_progress">Redémarrage en mode EDL\u2026</string>
++</resources>
+--- /dev/null
++++ b/packages/SystemUI/res/values-hi/x605f_strings.xml
+@@ -0,0 +1,4 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="global_action_restart_edl_progress">EDL मोड में रीस्टार्ट हो रहा है\u2026</string>
++</resources>
+--- /dev/null
++++ b/packages/SystemUI/res/values-in/x605f_strings.xml
+@@ -0,0 +1,4 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="global_action_restart_edl_progress">Memulai ulang ke mode EDL\u2026</string>
++</resources>
+--- /dev/null
++++ b/packages/SystemUI/res/values-it/x605f_strings.xml
+@@ -0,0 +1,4 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="global_action_restart_edl_progress">Riavvio in modalità EDL\u2026</string>
++</resources>
+--- /dev/null
++++ b/packages/SystemUI/res/values-ka/x605f_strings.xml
+@@ -0,0 +1,4 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="global_action_restart_edl_progress">გადაიტვირთება EDL რეჟიმში\u2026</string>
++</resources>
+--- /dev/null
++++ b/packages/SystemUI/res/values-ko/x605f_strings.xml
+@@ -0,0 +1,4 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="global_action_restart_edl_progress">EDL 모드로 다시 시작하는 중\u2026</string>
++</resources>
+--- /dev/null
++++ b/packages/SystemUI/res/values-nl/x605f_strings.xml
+@@ -0,0 +1,4 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="global_action_restart_edl_progress">Herstarten naar EDL-modus\u2026</string>
++</resources>
+--- /dev/null
++++ b/packages/SystemUI/res/values-pt-rBR/x605f_strings.xml
+@@ -0,0 +1,4 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="global_action_restart_edl_progress">Reiniciando no modo EDL\u2026</string>
++</resources>
+--- /dev/null
++++ b/packages/SystemUI/res/values-pt-rPT/x605f_strings.xml
+@@ -0,0 +1,4 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="global_action_restart_edl_progress">A reiniciar em modo EDL\u2026</string>
++</resources>
+--- /dev/null
++++ b/packages/SystemUI/res/values-ro/x605f_strings.xml
+@@ -0,0 +1,4 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="global_action_restart_edl_progress">Se repornește în modul EDL\u2026</string>
++</resources>
+--- /dev/null
++++ b/packages/SystemUI/res/values-ru/x605f_strings.xml
+@@ -0,0 +1,4 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="global_action_restart_edl_progress">Перезапуск в режим EDL\u2026</string>
++</resources>
+--- /dev/null
++++ b/packages/SystemUI/res/values-th/x605f_strings.xml
+@@ -0,0 +1,4 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="global_action_restart_edl_progress">กำลังรีสตาร์ทเข้าสู่โหมด EDL\u2026</string>
++</resources>
+--- /dev/null
++++ b/packages/SystemUI/res/values-tr/x605f_strings.xml
+@@ -0,0 +1,4 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="global_action_restart_edl_progress">EDL modunda yeniden başlatılıyor\u2026</string>
++</resources>
+--- /dev/null
++++ b/packages/SystemUI/res/values-uk/x605f_strings.xml
+@@ -0,0 +1,4 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="global_action_restart_edl_progress">Перезапуск у режим EDL\u2026</string>
++</resources>
+--- /dev/null
++++ b/packages/SystemUI/res/values-vi/x605f_strings.xml
+@@ -0,0 +1,4 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="global_action_restart_edl_progress">Đang khởi động lại vào chế độ EDL\u2026</string>
++</resources>
+--- /dev/null
++++ b/packages/SystemUI/res/values-zh-rCN/x605f_strings.xml
+@@ -0,0 +1,4 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="global_action_restart_edl_progress">正在重新启动到 EDL 模式\u2026</string>
++</resources>
+--- /dev/null
++++ b/packages/SystemUI/res/values-zh-rTW/x605f_strings.xml
+@@ -0,0 +1,4 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="global_action_restart_edl_progress">正在重新啟動到 EDL 模式\u2026</string>
++</resources>
+--- a/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsDialog.java
++++ b/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsDialog.java
+@@ -140,6 +140,9 @@
+     static public final String SYSTEM_DIALOG_REASON_GLOBAL_ACTIONS = "globalactions";
+     static public final String SYSTEM_DIALOG_REASON_DREAM = "dream";
+ 
++    // "reboot edl": the emergency download mode of the Qualcomm chip, for the tools on a PC
++    private static final String GLOBAL_ACTION_KEY_RESTART_EDL = "restart_edl";
++    static final String REBOOT_EDL = "edl";
+     private static final String TAG = "GlobalActionsDialog";
+ 
+     private static final boolean SHOW_SILENT_TOGGLE = false;
+@@ -378,6 +381,8 @@
+                 items.add(new RestartRecoveryAction());
+             } else if (GLOBAL_ACTION_KEY_RESTART_BOOTLOADER.equals(actionKey)) {
+                 items.add(new RestartBootloaderAction());
++            } else if (GLOBAL_ACTION_KEY_RESTART_EDL.equals(actionKey)) {
++                items.add(new RestartEdlAction());
+             } else if (GLOBAL_ACTION_KEY_RESTART_DOWNLOAD.equals(actionKey)) {
+                 items.add(new RestartDownloadAction());
+             } else if (GLOBAL_ACTION_KEY_RESTART_FASTBOOT.equals(actionKey)) {
+@@ -512,6 +517,9 @@
+             } else if (GLOBAL_ACTION_KEY_RESTART_BOOTLOADER.equals(actionKey) &&
+                     PowerMenuUtils.isAdvancedRestartPossible(mContext)) {
+                 mItems.add(new RestartBootloaderAction());
++            } else if (GLOBAL_ACTION_KEY_RESTART_EDL.equals(actionKey) &&
++                    PowerMenuUtils.isAdvancedRestartPossible(mContext)) {
++                mItems.add(new RestartEdlAction());
+             } else if (GLOBAL_ACTION_KEY_RESTART_DOWNLOAD.equals(actionKey) &&
+                     PowerMenuUtils.isAdvancedRestartPossible(mContext)) {
+                 mItems.add(new RestartDownloadAction());
+@@ -798,6 +806,28 @@
+         }
+     }
+ 
++    private final class RestartEdlAction extends SinglePressAction {
++        private RestartEdlAction() {
++            super(com.android.systemui.R.drawable.ic_lock_restart_bootloader,
++                    com.android.systemui.R.string.global_action_restart_edl);
++        }
++
++        @Override
++        public boolean showDuringKeyguard() {
++            return true;
++        }
++
++        @Override
++        public boolean showBeforeProvisioning() {
++            return true;
++        }
++
++        @Override
++        public void onPress() {
++            mWindowManagerFuncs.reboot(false, REBOOT_EDL);
++        }
++    }
++
+     private final class RestartDownloadAction extends SinglePressAction {
+         private RestartDownloadAction() {
+             super(com.android.systemui.R.drawable.ic_lock_restart_bootloader,
+--- a/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsImpl.java
++++ b/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsImpl.java
+@@ -136,6 +136,9 @@
+                 } else if (PowerManager.REBOOT_BOOTLOADER.equals(reason)) {
+                     message.setText(
+                             com.android.systemui.R.string.global_action_restart_bootloader_progress);
++                } else if (GlobalActionsDialog.REBOOT_EDL.equals(reason)) {
++                    message.setText(
++                            com.android.systemui.R.string.global_action_restart_edl_progress);
+                 } else if (PowerManager.REBOOT_DOWNLOAD.equals(reason)) {
+                     message.setText(
+                             com.android.systemui.R.string.global_action_restart_download_progress);
