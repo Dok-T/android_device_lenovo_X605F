@@ -8,10 +8,12 @@ package org.lineageos.x605f.faceunlock;
 import android.content.Context;
 import android.graphics.SurfaceTexture;
 import android.os.Handler;
+import android.os.SystemClock;
 import android.util.Log;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
 
@@ -51,6 +53,12 @@ final class FaceCheck implements FrontCamera.Listener {
     private int mPhotos;
     private int mOthers;
     private float mReal;
+    /** For the log, to know why an owner is refused. */
+    private long mStart;
+    private int mPictures;
+    private int mFaces;
+    private float mLikeness = -1;
+    private float mLastReal = -1;
 
     /** @param handler thread for the camera and the engine */
     FaceCheck(Context context, Handler handler, FaceData data, Listener listener) {
@@ -73,6 +81,7 @@ final class FaceCheck implements FrontCamera.Listener {
         if (mStopped) {
             return;
         }
+        mStart = SystemClock.elapsedRealtime();
         // The camera and the models take about the same time: both at once
         mEngine = new FutureTask<>(() -> new FaceEngine(mContext));
         new Thread(mEngine, "face-models").start();
@@ -104,6 +113,7 @@ final class FaceCheck implements FrontCamera.Listener {
             finish(Result.NOBODY);
             return;
         }
+        mPictures++;
         final float[] face = mFinder.find(engine, nv21, width, height);
         if (face == null) {
             mKnown = 0;
@@ -115,7 +125,10 @@ final class FaceCheck implements FrontCamera.Listener {
             mKnown = 0;
             return;
         }
-        if (FaceData.compare(mOwner, features) < FaceData.SAME_FACE) {
+        mFaces++;
+        final float likeness = FaceData.compare(mOwner, features);
+        mLikeness = Math.max(mLikeness, likeness);
+        if (likeness < FaceData.SAME_FACE) {
             mOthers++;
             mKnown = 0;
             mFinder.forgetDirection();
@@ -123,7 +136,8 @@ final class FaceCheck implements FrontCamera.Listener {
         }
         mReal = mKnown == 0 ? 0 : mReal;
         if (mRefusePhotos) {
-            mReal += Math.max(engine.live(), 0);
+            mLastReal = Math.max(engine.live(), 0);
+            mReal += mLastReal;
         }
         if (++mKnown < NEEDED) {
             return;
@@ -144,6 +158,9 @@ final class FaceCheck implements FrontCamera.Listener {
     private void finish(Result result) {
         if (!mStopped) {
             close();
+            Log.i(TAG, String.format(Locale.ROOT, "%s after %d ms: %d pictures, %d faces, likeness %.2f of %.2f, real %.2f",
+                    result, SystemClock.elapsedRealtime() - mStart, mPictures, mFaces, mLikeness, FaceData.SAME_FACE,
+                    mLastReal));
             mListener.onResult(this, result);
         }
     }
