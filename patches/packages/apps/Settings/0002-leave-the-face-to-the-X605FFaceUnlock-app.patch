@@ -5,8 +5,9 @@ Subject: [PATCH] Settings: leave the face to the X605FFaceUnlock app
 The tablet now has a fingerprint service, for BiometricPrompt, whose sensor is
 the face. The fingerprint pages of Settings are for a real sensor, so do not
 show them: the app has its own entry, and the request of an app to add a
-fingerprint opens it. The screen lock is never confirmed with the face, and
-removing it also stops the use of the face in other apps.
+fingerprint opens it, with the page made for it in a setup assistant. The
+screen lock is never confirmed with the face, and removing it also stops the use
+of the face in other apps.
 ---
 --- a/src/com/android/settings/Utils.java
 +++ b/src/com/android/settings/Utils.java
@@ -28,13 +29,24 @@ removing it also stops the use of the face in other apps.
      public static boolean hasFingerprintHardware(Context context) {
 --- a/src/com/android/settings/fingerprint/FingerprintEnrollIntroduction.java
 +++ b/src/com/android/settings/fingerprint/FingerprintEnrollIntroduction.java
-@@ -57,6 +57,10 @@
+@@ -30,6 +30,7 @@
+ 
+ import com.android.internal.logging.nano.MetricsProto.MetricsEvent;
+ import com.android.settings.R;
++import com.android.settings.SetupWizardUtils;
+ import com.android.settings.Utils;
+ import com.android.settings.password.ChooseLockGeneric;
+ import com.android.settings.password.ChooseLockSettingsHelper;
+@@ -57,6 +58,13 @@
      @Override
      protected void onCreate(Bundle savedInstanceState) {
          super.onCreate(savedInstanceState);
-+        // The X605FFaceUnlock app adds the face
-+        startActivity(new Intent().setClassName("org.lineageos.x605f.faceunlock",
-+                "org.lineageos.x605f.faceunlock.FaceSettingsActivity"));
++        // The X605FFaceUnlock app adds the face, and answers in place of this page
++        final boolean setup = this instanceof SetupFingerprintEnrollIntroduction;
++        final Intent face = new Intent().setClassName("org.lineageos.x605f.faceunlock",
++                "org.lineageos.x605f.faceunlock." + (setup ? "SetupActivity" : "FaceSettingsActivity"));
++        SetupWizardUtils.copySetupExtras(getIntent(), face);
++        startActivity(face.addFlags(Intent.FLAG_ACTIVITY_FORWARD_RESULT));
 +        finish();
          mFingerprintUnlockDisabledByAdmin = RestrictedLockUtils.checkIfKeyguardFeaturesDisabled(
                  this, DevicePolicyManager.KEYGUARD_DISABLE_FINGERPRINT, mUserId) != null;
