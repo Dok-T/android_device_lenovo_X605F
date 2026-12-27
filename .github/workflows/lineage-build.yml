@@ -1,6 +1,6 @@
 name: LineageOS 17.1 build (X605F)
 # GitHub shows the workflow name of the default branch (16.0): the title of the run says what is built
-run-name: LineageOS 17.1 (X605F), kernel 4.19 (CD policy fix)
+run-name: LineageOS 17.1 (X605F), ${{ github.event_name != 'workflow_dispatch' && 'checks' || inputs.kernel_4_19 && 'kernel 4.19' || 'kernel 3.18' }}
 on:
   push:
     branches: [lineage-17.1]
@@ -63,7 +63,7 @@ jobs:
           python3 tools/ci/check_viper.py permissions.txt framework.xml
   build:
     needs: verify
-    if: (github.event_name == 'push' && github.event.before == 'f716519cbb48bc9e418d7591443ac32e9ef1eb0b' && github.event.head_commit.message == 'Rebuild the signed 17.1 OTA after the CD policy fix') || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build]')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build]')
     concurrency:
       group: build-X605F-lineage-17.1
       cancel-in-progress: true
@@ -78,7 +78,7 @@ jobs:
       WITHOUT_CHECK_API: "true"
       SKIP_ABI_CHECKS: "true"
       LC_ALL: C
-      OTA: ${{ (github.event_name == 'push' && github.event.before == 'f716519cbb48bc9e418d7591443ac32e9ef1eb0b' && github.event.head_commit.message == 'Rebuild the signed 17.1 OTA after the CD policy fix') || (github.event_name == 'workflow_dispatch' && inputs.ota) }}
+      OTA: ${{ github.event_name == 'workflow_dispatch' && inputs.ota }}
       KERNEL_4_19: ${{ github.event_name != 'workflow_dispatch' || inputs.kernel_4_19 }}
     steps:
       - uses: actions/checkout@v6
@@ -334,7 +334,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      OTA: ${{ (github.event_name == 'push' && github.event.before == 'f716519cbb48bc9e418d7591443ac32e9ef1eb0b' && github.event.head_commit.message == 'Rebuild the signed 17.1 OTA after the CD policy fix') || (github.event_name == 'workflow_dispatch' && inputs.ota) }}
+      OTA: ${{ github.event_name == 'workflow_dispatch' && inputs.ota }}
     steps:
       - uses: actions/checkout@v6
         with:
