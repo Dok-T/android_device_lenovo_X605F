@@ -39,6 +39,9 @@ constexpr int kRed = 0;
 constexpr int kSmoothSteps = 32;
 constexpr int kSteps = 2 * kLevels;
 
+// Most steps between two of the six main colors of the rainbow
+constexpr int kRainbowSteps = 60;
+
 const char* const kNames[3] = {"red", "green", "blue"};
 
 constexpr char kWakeLock[] = "x605f_led";
@@ -80,11 +83,29 @@ Pattern breathe(uint32_t color, int periodMs, const Dims& dims) {
     return pattern;
 }
 
-Pattern rainbow(int periodMs) {
+Pattern rainbow(int periodMs, const Dims& dims) {
     Pattern pattern;
-    for (uint32_t color : {0xff0000, 0xff7f00, 0xffff00, 0x7fff00, 0x00ff00, 0x00ff7f, 0x00ffff, 0x007fff, 0x0000ff,
-                           0x7f00ff, 0xff00ff, 0xff007f}) {
-        pattern.push_back({color, std::max(periodMs / 4, kMinStepMs)});
+    if (std::find(dims.begin(), dims.end(), false) != dims.end()) {
+        for (uint32_t color : {0xff0000, 0xff7f00, 0xffff00, 0x7fff00, 0x00ff00, 0x00ff7f, 0x00ffff, 0x007fff,
+                               0x0000ff, 0x7f00ff, 0xff00ff, 0xff007f}) {
+            pattern.push_back({color, std::max(periodMs / 4, kMinStepMs)});
+        }
+        return pattern;
+    }
+    // Between two of these colors, one LED goes up or down and the others do not change
+    const uint32_t colors[] = {0xff0000, 0xffff00, 0x00ff00, 0x00ffff, 0x0000ff, 0xff00ff};
+    const int count = sizeof(colors) / sizeof(colors[0]);
+    const int steps = std::min(periodMs / 2 / kMinStepMs, kRainbowSteps);
+    for (int i = 0; i < count; i++) {
+        const uint32_t from = colors[i], to = colors[(i + 1) % count];
+        const bool up = (to & from) == from;
+        const uint32_t base = up ? from : to;
+        for (int step = 0; step < steps; step++) {
+            // A square looks even, as for a breath
+            const int level = up ? step : steps - step;
+            const uint32_t value = 0xff * level * level / (steps * steps);
+            pattern.push_back({base | ((from ^ to) / 0xff * value), periodMs / 2 / steps});
+        }
     }
     return pattern;
 }
@@ -104,7 +125,7 @@ Pattern fromLight(const Light& light, const Dims& dims) {
             case kAlternate:
                 return blink(color, color2, period / 2, period / 2);
             case kRainbow:
-                return rainbow(period);
+                return rainbow(period, dims);
         }
     }
     if (color == 0 || light.onMs <= 0 || light.offMs <= 0) return {{color, 0}};
@@ -121,7 +142,7 @@ Pattern makePattern(const Choice& choice, const Light& battery, const Light& not
     if (choice.mode == "blink") return blink(choice.color, 0, period / 2, period / 2);
     if (choice.mode == "alternate") return blink(choice.color, choice.color2, period / 2, period / 2);
     if (choice.mode == "breathe") return breathe(choice.color, period, dims);
-    if (choice.mode == "rainbow") return rainbow(period);
+    if (choice.mode == "rainbow") return rainbow(period, dims);
 
     const bool charging = battery.color & kRgb;
     const bool notified = notification.color & kRgb;
