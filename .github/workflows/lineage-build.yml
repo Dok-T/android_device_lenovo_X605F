@@ -1,6 +1,6 @@
 name: LineageOS 17.1 build (X605F)
 # GitHub shows the workflow name of the default branch (16.0): the title of the run says what is built
-run-name: LineageOS 17.1 (X605F), ${{ github.event_name != 'workflow_dispatch' && 'checks' || inputs.kernel_4_19 && 'kernel 4.19' || 'kernel 3.18' }}
+run-name: LineageOS 17.1 (X605F), kernel 4.19 (CD policy fix)
 on:
   push:
     branches: [lineage-17.1]
@@ -17,34 +17,6 @@ on:
 permissions:
   contents: read
 jobs:
-  # One-time read-only inspection of the build log from the failed 17.1 run.
-  inspect-build-log:
-    if: github.event_name == 'push' && github.event.before == '1b53e6561b85261f53b257c7ba8c789c21ef9a55'
-    permissions:
-      actions: read
-    runs-on: ubuntu-24.04
-    timeout-minutes: 3
-    steps:
-      - uses: actions/download-artifact@v7
-        with:
-          github-token: ${{ github.token }}
-          run-id: 52129435420
-          name: lineage-images-log
-          path: logs
-      - name: Locate failed targets and final checks
-        shell: bash
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          lines = Path('logs/build.log').read_text(errors='replace').splitlines()
-          show = set(range(max(0,len(lines)-30), len(lines)))
-          for i, line in enumerate(lines):
-              if re.search(r'FAILED:|fatal error:|error:|Traceback|No space left|Killed|missing dependencies|ninja: build stopped', line, re.I):
-                  show.update(range(max(0,i-1), min(i+7,len(lines))))
-          for i in sorted(show)[:250]:
-              print(f'{i+1}: {lines[i][:750]}')
-          PY
   verify:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -91,7 +63,7 @@ jobs:
           python3 tools/ci/check_viper.py permissions.txt framework.xml
   build:
     needs: verify
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build]')
+    if: (github.event_name == 'push' && github.event.before == 'bb6c565779b50a143a59e3faac5d8200227b2fb2' && github.event.head_commit.message == 'CI: rebuild the signed 17.1 OTA after the CD policy fix') || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build]')
     concurrency:
       group: build-X605F-lineage-17.1
       cancel-in-progress: true
@@ -106,7 +78,7 @@ jobs:
       WITHOUT_CHECK_API: "true"
       SKIP_ABI_CHECKS: "true"
       LC_ALL: C
-      OTA: ${{ github.event_name == 'workflow_dispatch' && inputs.ota }}
+      OTA: ${{ (github.event_name == 'push' && github.event.before == 'bb6c565779b50a143a59e3faac5d8200227b2fb2' && github.event.head_commit.message == 'CI: rebuild the signed 17.1 OTA after the CD policy fix') || (github.event_name == 'workflow_dispatch' && inputs.ota) }}
       KERNEL_4_19: ${{ github.event_name != 'workflow_dispatch' || inputs.kernel_4_19 }}
     steps:
       - uses: actions/checkout@v6
@@ -362,7 +334,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      OTA: ${{ github.event_name == 'workflow_dispatch' && inputs.ota }}
+      OTA: ${{ (github.event_name == 'push' && github.event.before == 'bb6c565779b50a143a59e3faac5d8200227b2fb2' && github.event.head_commit.message == 'CI: rebuild the signed 17.1 OTA after the CD policy fix') || (github.event_name == 'workflow_dispatch' && inputs.ota) }}
     steps:
       - uses: actions/checkout@v6
         with:
