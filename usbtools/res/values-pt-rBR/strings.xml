@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="app_name">Ferramentas USB</string>
+    <string name="app_summary">Use o tablet como teclado, unidade ou webcam de um PC</string>
+    <string name="off">Desativado</string>
+    <string name="off_summary">Escolha o que o PC verá e conecte o cabo USB</string>
+    <string name="keyboard">Teclado e mouse</string>
+    <string name="keyboard_summary">Digite e mova o ponteiro do PC pelo tablet</string>
+    <string name="layout">Layout do teclado do PC</string>
+    <string name="drive">Unidade USB</string>
+    <string name="drive_summary">Inicie um PC com um arquivo ISO ou IMG</string>
+    <string name="writable">Permitir que o PC grave</string>
+    <string name="writable_summary">O PC pode alterar o arquivo. Arquivos ISO são somente leitura</string>
+    <string name="webcam">Webcam</string>
+    <string name="webcam_summary">O PC vê a imagem da câmera, sem som</string>
+    <string name="front_camera">Câmera frontal</string>
+    <string name="connected">O PC está usando o tablet</string>
+    <string name="waiting">Aguardando o PC</string>
+    <string name="stop">Parar</string>
+    <string name="error_start">Não foi possível usar a porta USB</string>
+    <string name="error_file">Este arquivo não pode ser usado como unidade</string>
+    <string name="error_camera">Não foi possível usar a câmera</string>
+    <string name="camera_needed">A webcam precisa da permissão da câmera</string>
+    <string name="left_click">Esquerdo</string>
+    <string name="right_click">Direito</string>
+    <string name="info">A transferência de arquivos e a depuração USB param enquanto uma destas funções está ativada.</string>
+</resources>

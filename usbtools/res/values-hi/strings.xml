@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="app_name">USB टूल</string>
+    <string name="app_summary">टैबलेट को PC के लिए कीबोर्ड, ड्राइव या वेबकैम की तरह इस्तेमाल करें</string>
+    <string name="off">बंद</string>
+    <string name="off_summary">चुनें कि PC को क्या दिखे, फिर USB केबल लगाएं</string>
+    <string name="keyboard">कीबोर्ड और माउस</string>
+    <string name="keyboard_summary">टैबलेट से PC पर टाइप करें और पॉइंटर चलाएं</string>
+    <string name="layout">PC का कीबोर्ड लेआउट</string>
+    <string name="drive">USB ड्राइव</string>
+    <string name="drive_summary">ISO या IMG फ़ाइल से PC चालू करें</string>
+    <string name="writable">PC को लिखने दें</string>
+    <string name="writable_summary">PC फ़ाइल बदल सकता है. ISO फ़ाइलें सिर्फ़ पढ़ी जा सकती हैं</string>
+    <string name="webcam">वेबकैम</string>
+    <string name="webcam_summary">PC को कैमरे की तस्वीर दिखती है, बिना आवाज़ के</string>
+    <string name="front_camera">सामने वाला कैमरा</string>
+    <string name="connected">PC टैबलेट का इस्तेमाल कर रहा है</string>
+    <string name="waiting">PC का इंतज़ार है</string>
+    <string name="stop">रोकें</string>
+    <string name="error_start">USB पोर्ट इस्तेमाल नहीं हो सका</string>
+    <string name="error_file">इस फ़ाइल को ड्राइव की तरह इस्तेमाल नहीं किया जा सकता</string>
+    <string name="error_camera">कैमरा इस्तेमाल नहीं हो सका</string>
+    <string name="camera_needed">वेबकैम को कैमरे की अनुमति चाहिए</string>
+    <string name="left_click">बायां</string>
+    <string name="right_click">दायां</string>
+    <string name="info">इनमें से कुछ चालू होने पर फ़ाइल ट्रांसफ़र और USB डीबगिंग रुक जाते हैं.</string>
+</resources>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="app_name">USB-tools</string>
+    <string name="app_summary">Gebruik de tablet als toetsenbord, station of webcam voor een pc</string>
+    <string name="off">Uit</string>
+    <string name="off_summary">Kies wat de pc ziet en sluit dan de USB-kabel aan</string>
+    <string name="keyboard">Toetsenbord en muis</string>
+    <string name="keyboard_summary">Typ en wijs aan op de pc vanaf de tablet</string>
+    <string name="layout">Toetsenbordindeling van de pc</string>
+    <string name="drive">USB-station</string>
+    <string name="drive_summary">Start een pc met een ISO- of IMG-bestand</string>
+    <string name="writable">Pc laten schrijven</string>
+    <string name="writable_summary">De pc kan het bestand wijzigen. ISO-bestanden blijven alleen-lezen</string>
+    <string name="webcam">Webcam</string>
+    <string name="webcam_summary">De pc ziet het camerabeeld, zonder geluid</string>
+    <string name="front_camera">Camera aan voorzijde</string>
+    <string name="connected">De pc gebruikt de tablet</string>
+    <string name="waiting">Wachten op de pc</string>
+    <string name="stop">Stoppen</string>
+    <string name="error_start">De USB-poort kan niet worden gebruikt</string>
+    <string name="error_file">Dit bestand kan niet als station worden gebruikt</string>
+    <string name="error_camera">De camera kan niet worden gebruikt</string>
+    <string name="camera_needed">De webcam heeft de cameramachtiging nodig</string>
+    <string name="left_click">Links</string>
+    <string name="right_click">Rechts</string>
+    <string name="info">Bestandsoverdracht en USB-foutopsporing stoppen zolang een van deze functies aanstaat.</string>
+</resources>

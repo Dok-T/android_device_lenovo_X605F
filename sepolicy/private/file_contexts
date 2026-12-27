@@ -1,2 +1,7 @@
 # The Android 10 policy looks for it in /product
 /system/bin/dpmd                                                u:object_r:dpmd_exec:s0
+
+# USB daemon of the X605FUsbTools app
+/system/bin/x605f_usbd          u:object_r:x605f_usbd_exec:s0
+/dev/socket/x605f_usbd          u:object_r:x605f_usbd_socket:s0
+/dev/hidg[0-9]*                 u:object_r:hidg_device:s0

@@ -1,0 +1,27 @@
+# USB daemon of the X605FUsbTools app (usbtools/): the tablet as a keyboard, a drive or a webcam for a PC
+type x605f_usbd, domain, coredomain, mlstrustedsubject;
+type x605f_usbd_exec, system_file_type, exec_type, file_type;
+type x605f_usbd_socket, file_type, coredomain_socket, mlstrustedobject;
+type hidg_device, dev_type;
+
+init_daemon_domain(x605f_usbd)
+
+# Its USB gadget, and the one of Android that it unbinds and binds again
+allow x605f_usbd configfs:dir create_dir_perms;
+allow x605f_usbd configfs:file rw_file_perms;
+allow x605f_usbd configfs:lnk_file create_file_perms;
+# Name and state of the USB controller. Its label is in the vendor policy, which this one cannot name
+r_dir_file(x605f_usbd, sysfs_type)
+
+# The keyboard, the mouse and the webcam
+allow x605f_usbd device:dir r_dir_perms;
+allow x605f_usbd hidg_device:chr_file rw_file_perms;
+allow x605f_usbd video_device:chr_file rw_file_perms;
+
+# The app chooses what to start, and opens the file of the drive. SELinux keeps the other apps out
+unix_socket_connect(platform_app, x605f_usbd, x605f_usbd)
+allow x605f_usbd { platform_app mediaprovider }:fd use;
+allow x605f_usbd { sdcard_type media_rw_data_file }:file rw_file_perms;
+
+# The thread of the drive is a kernel thread, which reads the file that the daemon opened
+allow kernel x605f_usbd:fd use;
