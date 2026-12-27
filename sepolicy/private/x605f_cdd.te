@@ -1,6 +1,6 @@
 # Audio CD daemon of the X605FCdPlayer app (cdplayer/): tracks, sound and tray of a USB CD drive
 type x605f_cdd, domain, coredomain, mlstrustedsubject;
-type x605f_cdd_exec, exec_type, file_type;
+type x605f_cdd_exec, system_file_type, exec_type, file_type;
 type x605f_cdd_socket, file_type, coredomain_socket, mlstrustedobject;
 type cdrom_device, dev_type;
 
