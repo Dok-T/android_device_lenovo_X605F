@@ -441,3 +441,13 @@ if [ -f /sys/class/kgsl/kgsl-3d0/gpu_available_frequencies ]; then
     gpu_freq=`cat /sys/class/kgsl/kgsl-3d0/gpu_available_frequencies` 2> /dev/null
     setprop vendor.gpu.available_frequencies "$gpu_freq"
 fi
+
+# Wi-Fi country of the tablet. Android 10 calls init_x605f.cpp before persist is mounted,
+# so ro.boot.wificountrycode stays empty and Android hides the 5 GHz band of the hotspot.
+# init.qcom.rc copies this property, this script may not set ro.boot.*.
+country=
+[ -f /mnt/vendor/persist/nv/ccode ] && read -r country < /mnt/vendor/persist/nv/ccode
+country=${country%"${country#??}"}
+case "$country" in
+    [A-Z][A-Z]) setprop vendor.x605f.wifi_country "$country" ;;
+esac

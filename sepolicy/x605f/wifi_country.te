@@ -1,0 +1,4 @@
+# init.qcom.early_boot.sh reads the Wi-Fi country in persist, init.qcom.rc copies it to ro.boot.wificountrycode
+type x605f_country_prop, property_type;
+set_prop(qti_init_shell, x605f_country_prop)
+get_prop(vendor_init, x605f_country_prop)
