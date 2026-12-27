@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="app_name">Přehrávač CD</string>
+    <string name="track">Stopa %1$d</string>
+    <string name="no_drive">Připojte jednotku CD nebo DVD</string>
+    <string name="no_disc">Vložte zvukové CD</string>
+    <string name="starting">Čtení disku…</string>
+    <string name="files">Tento disk obsahuje soubory, ne hudební stopy. Najdete je v aplikaci Soubory</string>
+    <string name="open_files">Otevřít Soubory</string>
+    <string name="play_error">Jednotka se během přehrávání zastavila</string>
+    <string name="eject">Vysunout</string>
+    <string name="eject_busy">Android používá soubory na tomto disku. Vysuňte ho z oznámení nebo v nastavení úložiště</string>
+    <string name="eject_error">Jednotka disk nevysunula</string>
+    <string name="play">Přehrát</string>
+    <string name="pause">Pozastavit</string>
+    <string name="previous">Předchozí</string>
+    <string name="next">Další</string>
+    <string name="stop">Zastavit</string>
+    <string name="position">Pozice ve stopě</string>
+</resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="app_name">CD çalar</string>
+    <string name="track">Parça %1$d</string>
+    <string name="no_drive">Bir CD veya DVD sürücüsü bağlayın</string>
+    <string name="no_disc">Bir ses CD\'si takın</string>
+    <string name="starting">Disk okunuyor…</string>
+    <string name="files">Bu diskte müzik parçaları değil, dosyalar var. Dosyalar uygulamasında bulabilirsiniz</string>
+    <string name="open_files">Dosyalar\'ı aç</string>
+    <string name="play_error">Sürücü oynatma sırasında durdu</string>
+    <string name="eject">Çıkar</string>
+    <string name="eject_busy">Android bu diskin dosyalarını kullanıyor. Bildirimden veya depolama ayarlarından çıkarın</string>
+    <string name="eject_error">Sürücü diski çıkarmadı</string>
+    <string name="play">Oynat</string>
+    <string name="pause">Duraklat</string>
+    <string name="previous">Önceki</string>
+    <string name="next">Sonraki</string>
+    <string name="stop">Durdur</string>
+    <string name="position">Parçadaki konum</string>
+</resources>
