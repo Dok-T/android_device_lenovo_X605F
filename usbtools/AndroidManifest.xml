@@ -12,7 +12,7 @@
 
     <application
         android:label="@string/app_name"
-        android:icon="@drawable/ic_usb"
+        android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"
         android:supportsRtl="true"
         android:theme="@style/Settings">
