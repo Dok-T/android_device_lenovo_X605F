@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="app_name">USB ხელსაწყოები</string>
+    <string name="app_summary">გამოიყენეთ ტაბლეტი კომპიუტერის კლავიატურად, დისკად ან ვებკამერად</string>
+    <string name="off">გამორთულია</string>
+    <string name="off_summary">აირჩიეთ, რას დაინახავს კომპიუტერი, შემდეგ შეაერთეთ USB კაბელი</string>
+    <string name="keyboard">კლავიატურა და მაუსი</string>
+    <string name="keyboard_summary">აკრიფეთ და მართეთ კურსორი კომპიუტერზე ტაბლეტიდან</string>
+    <string name="layout">კომპიუტერის კლავიატურის განლაგება</string>
+    <string name="drive">USB დისკი</string>
+    <string name="drive_summary">ჩართეთ კომპიუტერი ISO ან IMG ფაილიდან</string>
+    <string name="writable">კომპიუტერს შეუძლია ჩაწერა</string>
+    <string name="writable_summary">კომპიუტერს შეუძლია ფაილის შეცვლა. ISO ფაილები მხოლოდ წასაკითხია</string>
+    <string name="webcam">ვებკამერა</string>
+    <string name="webcam_summary">კომპიუტერი ხედავს კამერის გამოსახულებას, ხმის გარეშე</string>
+    <string name="front_camera">წინა კამერა</string>
+    <string name="connected">კომპიუტერი იყენებს ტაბლეტს</string>
+    <string name="waiting">კომპიუტერის მოლოდინი</string>
+    <string name="stop">შეჩერება</string>
+    <string name="error_start">USB პორტის გამოყენება ვერ მოხერხდა</string>
+    <string name="error_file">ამ ფაილის დისკად გამოყენება შეუძლებელია</string>
+    <string name="error_camera">კამერის გამოყენება ვერ მოხერხდა</string>
+    <string name="camera_needed">ვებკამერას სჭირდება კამერის ნებართვა</string>
+    <string name="left_click">მარცხენა</string>
+    <string name="right_click">მარჯვენა</string>
+    <string name="info">როცა რომელიმე ჩართულია, ფაილების გადაცემა და USB გამართვა ჩერდება.</string>
+</resources>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="app_name">Інструменти USB</string>
+    <string name="app_summary">Планшет як клавіатура, диск або вебкамера для ПК</string>
+    <string name="off">Вимкнено</string>
+    <string name="off_summary">Виберіть, що побачить ПК, і під’єднайте кабель USB</string>
+    <string name="keyboard">Клавіатура й миша</string>
+    <string name="keyboard_summary">Друкуйте й керуйте вказівником на ПК з планшета</string>
+    <string name="layout">Розкладка клавіатури ПК</string>
+    <string name="drive">USB-накопичувач</string>
+    <string name="drive_summary">Завантаження ПК з файлу ISO або IMG</string>
+    <string name="writable">Дозволити ПК запис</string>
+    <string name="writable_summary">ПК може змінювати файл. Файли ISO доступні лише для читання</string>
+    <string name="webcam">Вебкамера</string>
+    <string name="webcam_summary">ПК бачить зображення камери, без звуку</string>
+    <string name="front_camera">Фронтальна камера</string>
+    <string name="connected">ПК використовує планшет</string>
+    <string name="waiting">Очікування ПК</string>
+    <string name="stop">Зупинити</string>
+    <string name="error_start">Не вдалося використати порт USB</string>
+    <string name="error_file">Цей файл не можна використати як накопичувач</string>
+    <string name="error_camera">Не вдалося використати камеру</string>
+    <string name="camera_needed">Вебкамері потрібен дозвіл на доступ до камери</string>
+    <string name="left_click">Ліва</string>
+    <string name="right_click">Права</string>
+    <string name="info">Поки одна з функцій увімкнена, передавання файлів і налагодження USB не працюють.</string>
+</resources>

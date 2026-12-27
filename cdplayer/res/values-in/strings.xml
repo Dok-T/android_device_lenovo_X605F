@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="app_name">Pemutar CD</string>
+    <string name="track">Trek %1$d</string>
+    <string name="no_drive">Hubungkan drive CD atau DVD</string>
+    <string name="no_disc">Masukkan CD audio</string>
+    <string name="starting">Membaca cakram…</string>
+    <string name="files">Cakram ini berisi file, bukan trek musik. File ada di aplikasi File</string>
+    <string name="open_files">Buka File</string>
+    <string name="play_error">Drive berhenti saat memutar</string>
+    <string name="eject">Keluarkan</string>
+    <string name="eject_busy">Android sedang menggunakan file di cakram ini. Keluarkan dari notifikasi atau setelan penyimpanan</string>
+    <string name="eject_error">Drive tidak mengeluarkan cakram</string>
+    <string name="play">Putar</string>
+    <string name="pause">Jeda</string>
+    <string name="previous">Sebelumnya</string>
+    <string name="next">Berikutnya</string>
+    <string name="stop">Berhenti</string>
+    <string name="position">Posisi dalam trek</string>
+</resources>

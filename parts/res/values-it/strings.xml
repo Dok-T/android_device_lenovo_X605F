@@ -55,7 +55,6 @@
     <string name="auto_category">Automatico</string>
     <string name="auto_charging">Profilo durante la carica</string>
     <string name="auto_low">Profilo con batteria scarica</string>
-    <string name="auto_notification">Profili automatici o limite di carica attivi</string>
     <string name="battery_summary">Limite di carica, corrente, stato</string>
     <string name="battery_temperature_title">Temperatura della batteria</string>
     <string name="brightness">Luminosità</string>
@@ -63,8 +62,6 @@
     <string name="charge_current">Corrente massima di carica</string>
     <string name="charge_full" formatted="false">Batteria al 90% o più</string>
     <string name="charge_light">Luce durante la carica</string>
-    <string name="charge_limit">Limite di carica</string>
-    <string name="charge_limit_summary">A questo livello la carica si ferma e il caricatore alimenta il tablet</string>
     <string name="charge_low">Batteria scarica</string>
     <string name="charging">Carica</string>
     <string name="cores">Core attivi</string>

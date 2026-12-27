@@ -1,0 +1,344 @@
+Date: Sun, 27 Dec 2026 16:05:17 +0000
+Subject: [PATCH] CD and DVD drives
+
+LineageOS 22.2 mounts a disc with files, but only one that already turns when the
+drive is plugged in. Add what the lineage-17.1 change does more:
+- a disc put in later is found, with the time that it needs to spin up;
+- the button of the drive unmounts the disc and opens the drive;
+- the drive is not closed by a scan, and an audio CD is left to the X605FCdPlayer app;
+- each disc gets a number as volume name. The label was used, which is not unique, is
+  empty on some discs, and may hold characters that do not fit in a path;
+- Android has a name for the drive, and cannot format or partition a disc;
+- names of files in UTF-8 on ISO 9660 discs, and every file can be read, whatever
+  permissions the disc holds.
+---
+--- a/VolumeManager.cpp
++++ b/VolumeManager.cpp
+@@ -227,7 +227,8 @@ void VolumeManager::handleBlockEvent(NetlinkEvent* evt) {
+                     if (major == kMajorBlockMmc || IsVirtioBlkDevice(major)) {
+                         flags |= android::vold::Disk::Flags::kSd;
+                     } else if (major == kMajorBlockCdrom) {
+-                        flags |= android::vold::Disk::Flags::kCdrom;
++                        // Without the second flag, Android has no name for the drive
++                        flags |= android::vold::Disk::Flags::kCdrom | android::vold::Disk::Flags::kUsb;
+                     } else {
+                         flags |= android::vold::Disk::Flags::kUsb;
+                     }
+@@ -246,6 +247,13 @@ void VolumeManager::handleBlockEvent(NetlinkEvent* evt) {
+         }
+         case NetlinkEvent::Action::kChange: {
+             LOG(VERBOSE) << "Disk at " << major << ":" << minor << " changed";
++            if (evt->findParam("DISK_EJECT_REQUEST")) {
++                // The button of a CD or DVD drive, which stays locked while the disc is mounted
++                for (const auto& disk : mDisks) {
++                    if (disk->getDevice() == device) disk->eject();
++                }
++                break;
++            }
+             handleDiskChanged(device);
+             break;
+         }
+--- a/fs/Iso9660.cpp
++++ b/fs/Iso9660.cpp
+@@ -33,17 +33,15 @@ bool IsUdfSupported() {
+     return IsFilesystemSupported("udf");
+ }
+ 
+-status_t Mount(const std::string& source, const std::string& target,
+-        int ownerUid, int ownerGid ) {
+-    int mountFlags = MS_NODEV | MS_NOEXEC | MS_NOSUID | MS_RDONLY;
+-    auto mountData = android::base::StringPrintf("uid=%d,gid=%d", ownerUid, ownerGid);
+-    if (mount(source.c_str(), target.c_str(), "iso9660", mountFlags, mountData.c_str()) == 0) {
+-        return 0;
+-    }
+-    if (mount(source.c_str(), target.c_str(), "udf", mountFlags, mountData.c_str()) == 0) {
+-        return 0;
+-    }
+-    return -1;
++status_t Mount(const std::string& source, const std::string& target, const std::string& fsType,
++        int ownerUid, int ownerGid) {
++    int mountFlags = MS_NODEV | MS_NOEXEC | MS_NOSUID | MS_NOATIME | MS_RDONLY;
++    // Discs keep the owners and the modes of the PC that made them. The modes are decimal for iso9660, octal for udf
++    auto mountData = android::base::StringPrintf(
++            fsType == "udf" ? "utf8,uid=%d,gid=%d,mode=%o,dmode=%o"
++                            : "utf8,overriderockperm,uid=%d,gid=%d,mode=%d,dmode=%d",
++            ownerUid, ownerGid, 0440, 0550);
++    return mount(source.c_str(), target.c_str(), fsType.c_str(), mountFlags, mountData.c_str());
+ }
+ 
+ }  // namespace iso9660
+--- a/fs/Iso9660.h
++++ b/fs/Iso9660.h
+@@ -25,8 +25,8 @@ namespace iso9660 {
+ 
+ bool IsIso9660Supported();
+ bool IsUdfSupported();
+-status_t Mount(const std::string& source, const std::string& target,
+-        int ownerUid, int ownerGid );
++status_t Mount(const std::string& source, const std::string& target, const std::string& fsType,
++        int ownerUid, int ownerGid);
+ 
+ }  // namespace iso9660
+ }  // namespace vold
+--- a/model/Disk.cpp
++++ b/model/Disk.cpp
+@@ -29,16 +29,19 @@
+ #include <android-base/properties.h>
+ #include <android-base/stringprintf.h>
+ #include <android-base/strings.h>
++#include <android-base/unique_fd.h>
+ #include <fscrypt/fscrypt.h>
+ 
+ #include <fcntl.h>
+ #include <inttypes.h>
++#include <linux/cdrom.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <sys/mount.h>
+ #include <sys/stat.h>
+ #include <sys/sysmacros.h>
+ #include <sys/types.h>
++#include <thread>
+ #include <vector>
+ 
+ using android::base::ReadFileToString;
+@@ -248,7 +251,11 @@ status_t Disk::readMetadata() {
+     mSize = -1;
+     mLabel.clear();
+ 
+-    if (GetBlockDevSize(mDevPath, &mSize) != OK) {
++    if (major(mDevice) == kMajorBlockCdrom) {
++        // Opening the drive to read the size would close its tray. Android also offers to format a disk that has
++        // a size and no volume, like an audio CD
++        mSize = 0;
++    } else if (GetBlockDevSize(mDevPath, &mSize) != OK) {
+         mSize = -1;
+     }
+ 
+@@ -351,6 +358,10 @@ status_t Disk::readPartitions() {
+         return OK;
+     }
+ 
++    if (major(mDevice) == kMajorBlockCdrom) {
++        return readDisc();
++    }
++
+     destroyAllVolumes();
+ 
+     if (!maxMinors) {
+@@ -469,6 +480,77 @@ void Disk::initializePartition(std::shared_ptr<StubVolume> vol) {
+     mVolumes.push_back(vol);
+ }
+ 
++static android::base::unique_fd OpenDrive(const std::string& path) {
++    // O_NONBLOCK opens the drive without a disc too, and does not lock its door
++    return android::base::unique_fd(
++            TEMP_FAILURE_RETRY(open(path.c_str(), O_RDONLY | O_NONBLOCK | O_CLOEXEC)));
++}
++
++status_t Disk::readDisc() {
++    int status = CDS_NO_DISC;
++    int type = CDS_NO_INFO;
++    {
++        android::base::unique_fd fd(OpenDrive(mDevPath));
++        if (fd.get() != -1) {
++            status = ioctl(fd.get(), CDROM_DRIVE_STATUS, CDSL_CURRENT);
++            if (status == CDS_DISC_OK) type = ioctl(fd.get(), CDROM_DISC_STATUS, 0);
++        }
++    }
++
++    std::string id;
++    if (status == CDS_DISC_OK && type != CDS_AUDIO) id = DiscUuid(mDevPath);
++    // Drives tell more than once about a new disc. Android would take a second scan for a disc pulled out
++    if (!mVolumes.empty() && !id.empty() && id == mDiscId) return OK;
++    destroyAllVolumes();
++    mDiscId = id;
++
++    if (status == CDS_DRIVE_NOT_READY && !mDiscWait->exchange(true)) {
++        // A disc needs several seconds to spin up, and the drive may not tell when it is ready
++        std::thread([wait = mDiscWait, dev = mDevPath, sys = mSysPath]() {
++            for (int i = 0; i < 60; i++) {
++                usleep(500000);
++                android::base::unique_fd fd(OpenDrive(dev));
++                if (fd.get() == -1) break;
++                if (ioctl(fd.get(), CDROM_DRIVE_STATUS, CDSL_CURRENT) == CDS_DRIVE_NOT_READY) continue;
++                fd.reset();
++                *wait = false;
++                if (!WriteStringToFile("change", sys + "/uevent")) {
++                    PLOG(WARNING) << "Failed to scan " << dev << " again";
++                }
++                return;
++            }
++            *wait = false;
++        }).detach();
++    }
++
++    // An audio CD has no files: the X605FCdPlayer app plays it
++    std::string fsType;
++    std::string unused;
++    if (!id.empty() &&
++        ReadMetadataUntrusted(mDevPath, &fsType, &unused, &unused) == OK &&
++        (fsType == "iso9660" || fsType == "udf")) {
++        createPublicVolume(mDevice);
++    } else {
++        LOG(INFO) << mId << " has no disc with files, status " << status << ", type " << type;
++    }
++
++    auto listener = VolumeManager::Instance()->getListener();
++    if (listener) listener->onDiskScanned(getId());
++    return OK;
++}
++
++status_t Disk::eject() {
++    if (major(mDevice) != kMajorBlockCdrom) return -ENOTSUP;
++
++    destroyAllVolumes();
++    android::base::unique_fd fd(OpenDrive(mDevPath));
++    if (fd.get() == -1 || ioctl(fd.get(), CDROMEJECT)) {
++        PLOG(WARNING) << "Failed to eject " << mId;
++        return -errno;
++    }
++    return OK;
++}
++
+ status_t Disk::unmountAll() {
+     for (const auto& vol : mVolumes) {
+         vol->unmount();
+@@ -477,6 +559,8 @@ status_t Disk::unmountAll() {
+ }
+ 
+ status_t Disk::partitionPublic() {
++    if (major(mDevice) == kMajorBlockCdrom) return -EROFS;
++
+     int res;
+ 
+     destroyAllVolumes();
+@@ -550,6 +634,8 @@ status_t Disk::partitionPrivate() {
+ }
+ 
+ status_t Disk::partitionMixed(int8_t ratio) {
++    if (major(mDevice) == kMajorBlockCdrom) return -EROFS;
++
+     int res;
+ 
+     destroyAllVolumes();
+--- a/model/Disk.h
++++ b/model/Disk.h
+@@ -23,6 +23,8 @@
+ 
+ #include <utils/Errors.h>
+ 
++#include <atomic>
++#include <memory>
+ #include <vector>
+ 
+ namespace android {
+@@ -91,6 +93,9 @@ class Disk {
+ 
+     status_t unmountAll();
+ 
++    /* Unmounts a disc and opens the drive */
++    status_t eject();
++
+     virtual status_t partitionPublic();
+     virtual status_t partitionPrivate();
+     virtual status_t partitionMixed(int8_t ratio);
+@@ -123,6 +128,11 @@ class Disk {
+     /* Flag that we need to skip first disk change events after partitioning*/
+     bool mSkipChange;
+ 
++    /* Set while a thread waits for the disc to spin up */
++    std::shared_ptr<std::atomic<bool>> mDiscWait = std::make_shared<std::atomic<bool>>(false);
++    /* Tells whether the disc is still the same */
++    std::string mDiscId;
++
+     void createPublicVolume(dev_t device,
+                     const std::string& fstype = "",
+                     const std::string& mntopts = "");
+@@ -131,6 +141,8 @@ class Disk {
+ 
+     void destroyAllVolumes();
+ 
++    status_t readDisc();
++
+     int getMaxMinors();
+ 
+     DISALLOW_COPY_AND_ASSIGN(Disk);
+--- a/model/PublicVolume.cpp
++++ b/model/PublicVolume.cpp
+@@ -29,6 +29,7 @@
+ #include <android-base/logging.h>
+ #include <android-base/properties.h>
+ #include <android-base/stringprintf.h>
++#include <android-base/unique_fd.h>
+ #include <cutils/fs.h>
+ #include <private/android_filesystem_config.h>
+ #include <utils/Timers.h>
+@@ -63,14 +64,32 @@ PublicVolume::PublicVolume(dev_t device, const std::string& fstype /* = "" */,
+ 
+ PublicVolume::~PublicVolume() {}
+ 
++// blkid gives no UUID for a disc, and Android hides the volumes without one. The descriptors at the start
++// of the disc hold its name and its date: make a number from them, in the format of FAT
++std::string DiscUuid(const std::string& path) {
++    constexpr size_t kSize = 16 * 2048;
++    std::vector<uint8_t> buf(kSize);
++    uint32_t hash = 2166136261u;
++    android::base::unique_fd fd(TEMP_FAILURE_RETRY(open(path.c_str(), O_RDONLY | O_CLOEXEC)));
++    auto add = [&](off64_t sector) {
++        ssize_t n = TEMP_FAILURE_RETRY(pread64(fd.get(), buf.data(), kSize, sector * 2048));
++        for (ssize_t i = 0; i < n; i++) hash = (hash ^ buf[i]) * 16777619u;
++        return n > 0;
++    };
++
++    if (fd.get() == -1 || !add(16)) return "";
++    // Those of UDF are elsewhere: sector 256 tells where
++    if (TEMP_FAILURE_RETRY(pread64(fd.get(), buf.data(), 512, 256 * 2048)) == 512 &&
++        buf[0] == 2 && buf[1] == 0) {
++        add(buf[20] | buf[21] << 8 | buf[22] << 16 | static_cast<off64_t>(buf[23]) << 24);
++    }
++    return StringPrintf("%04X-%04X", hash >> 16, hash & 0xffff);
++}
++
+ status_t PublicVolume::readMetadata() {
+     status_t res = ReadMetadataUntrusted(mDevPath, &mFsType, &mFsUuid, &mFsLabel);
+ 
+-    // iso9660 has no UUID, we use label as UUID
+-    if ((mFsType == "iso9660" || mFsType == "udf") && mFsUuid.empty() && !mFsLabel.empty()) {
+-        std::replace(mFsLabel.begin(), mFsLabel.end(), ' ', '_');
+-        mFsUuid = mFsLabel;
+-    }
++    if ((mFsType == "iso9660" || mFsType == "udf") && mFsUuid.empty()) mFsUuid = DiscUuid(mDevPath);
+ 
+     auto listener = getListener();
+     if (listener) listener->onVolumeMetadataChanged(getId(), mFsType, mFsUuid, mFsLabel);
+@@ -173,7 +192,7 @@ status_t PublicVolume::doMount() {
+     } else if (mFsType == "f2fs") {
+         ret = f2fs::Mount(mDevPath, mRawPath, mMntOpts, false, true);
+     } else if (mFsType == "iso9660" || mFsType == "udf") {
+-        ret = iso9660::Mount(mDevPath, mRawPath, AID_MEDIA_RW, AID_MEDIA_RW);
++        ret = iso9660::Mount(mDevPath, mRawPath, mFsType, AID_MEDIA_RW, AID_MEDIA_RW);
+     } else if (mFsType == "ntfs") {
+         ret = ntfs::Mount(mDevPath, mRawPath, AID_ROOT,
+                  (isVisible ? AID_MEDIA_RW : AID_EXTERNAL_STORAGE), 0007);
+@@ -405,6 +424,8 @@ status_t PublicVolume::doUnmount() {
+ }
+ 
+ status_t PublicVolume::doFormat(const std::string& fsType) {
++    if (mFsType == "iso9660" || mFsType == "udf") return -EROFS;
++
+     bool isVfatSup = vfat::IsSupported();
+     bool isExfatSup = exfat::IsSupported();
+     status_t res = OK;
+--- a/model/PublicVolume.h
++++ b/model/PublicVolume.h
+@@ -24,6 +24,9 @@
+ namespace android {
+ namespace vold {
+ 
++/* Number of a CD or DVD, in the format of the FAT volumes. Empty when the disc has no files */
++std::string DiscUuid(const std::string& path);
++
+ /*
+  * Shared storage provided by public (vfat) partition.
+  *

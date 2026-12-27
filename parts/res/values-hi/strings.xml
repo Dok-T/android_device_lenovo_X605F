@@ -55,7 +55,6 @@
     <string name="auto_category">अपने आप</string>
     <string name="auto_charging">चार्जिंग के दौरान प्रोफ़ाइल</string>
     <string name="auto_low">बैटरी कम होने पर प्रोफ़ाइल</string>
-    <string name="auto_notification">अपने आप बदलने वाली प्रोफ़ाइल या चार्ज सीमा चालू है</string>
     <string name="battery_summary">चार्ज सीमा, करंट, स्थिति</string>
     <string name="battery_temperature_title">बैटरी का तापमान</string>
     <string name="brightness">चमक</string>
@@ -63,8 +62,6 @@
     <string name="charge_current">अधिकतम चार्जिंग करंट</string>
     <string name="charge_full" formatted="false">बैटरी 90% या ज़्यादा</string>
     <string name="charge_light">चार्जिंग के दौरान रोशनी</string>
-    <string name="charge_limit">चार्ज सीमा</string>
-    <string name="charge_limit_summary">इस स्तर पर चार्जिंग रुक जाती है और चार्जर टैबलेट को बिजली देता है</string>
     <string name="charge_low">बैटरी कम</string>
     <string name="charging">चार्जिंग</string>
     <string name="cores">सक्रिय कोर</string>

@@ -55,7 +55,6 @@
     <string name="auto_category">자동</string>
     <string name="auto_charging">충전 중 프로필</string>
     <string name="auto_low">배터리 부족 시 프로필</string>
-    <string name="auto_notification">자동 프로필 또는 충전 한도 켜짐</string>
     <string name="battery_summary">충전 한도, 전류, 상태</string>
     <string name="battery_temperature_title">배터리 온도</string>
     <string name="brightness">밝기</string>
@@ -63,8 +62,6 @@
     <string name="charge_current">최대 충전 전류</string>
     <string name="charge_full" formatted="false">배터리 90% 이상</string>
     <string name="charge_light">충전 중 표시등</string>
-    <string name="charge_limit">충전 한도</string>
-    <string name="charge_limit_summary">이 수준에서 충전이 멈추고 충전기가 태블릿에 전원을 공급합니다</string>
     <string name="charge_low">배터리 부족</string>
     <string name="charging">충전</string>
     <string name="cores">활성 코어</string>

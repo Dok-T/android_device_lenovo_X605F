@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="app_name">Trình phát CD</string>
+    <string name="track">Bản nhạc %1$d</string>
+    <string name="no_drive">Kết nối ổ đĩa CD hoặc DVD</string>
+    <string name="no_disc">Đưa đĩa CD nhạc vào</string>
+    <string name="starting">Đang đọc đĩa…</string>
+    <string name="files">Đĩa này chứa tệp, không phải bản nhạc. Các tệp nằm trong ứng dụng Tệp</string>
+    <string name="open_files">Mở Tệp</string>
+    <string name="play_error">Ổ đĩa đã dừng khi đang phát</string>
+    <string name="eject">Đẩy ra</string>
+    <string name="eject_busy">Android đang dùng các tệp trên đĩa này. Hãy đẩy đĩa ra từ thông báo hoặc phần cài đặt bộ nhớ</string>
+    <string name="eject_error">Ổ đĩa không đẩy đĩa ra</string>
+    <string name="play">Phát</string>
+    <string name="pause">Tạm dừng</string>
+    <string name="previous">Trước</string>
+    <string name="next">Tiếp theo</string>
+    <string name="stop">Dừng</string>
+    <string name="position">Vị trí trong bản nhạc</string>
+</resources>

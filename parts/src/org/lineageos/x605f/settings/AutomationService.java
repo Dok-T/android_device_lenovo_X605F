@@ -17,7 +17,7 @@ import android.content.IntentFilter;
 import android.os.BatteryManager;
 import android.os.IBinder;
 
-/** Follows the battery while the charge limit or an automatic profile is on. */
+/** Follows the battery while an automatic profile is on. */
 public class AutomationService extends Service {
 
     private static final String CHANNEL = "automation";
@@ -50,9 +50,9 @@ public class AutomationService extends Service {
         startForeground(NOTIFICATION, new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_tablet_settings)
                 .setContentTitle(getString(R.string.app_name))
-                .setContentText(getString(R.string.auto_notification))
+                .setContentText(getString(R.string.profiles))
                 .setContentIntent(PendingIntent.getActivity(this, 0,
-                        new Intent(this, TabletSettingsActivity.class), 0))
+                        new Intent(this, TabletSettingsActivity.class), PendingIntent.FLAG_IMMUTABLE))
                 .build());
         onBattery(registerReceiver(mReceiver, new IntentFilter(Intent.ACTION_BATTERY_CHANGED)));
     }

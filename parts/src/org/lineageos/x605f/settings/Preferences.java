@@ -21,9 +21,6 @@ final class Preferences {
     static final String AUTO_ACTIVE = "auto_active";
     static final String AUTO_RESTORE = "auto_restore";
     static final String AUTO_RESTORE_PROFILE = "auto_restore_profile";
-    /** Percent, 100 for a full charge. */
-    static final String CHARGE_LIMIT = "charge_limit";
-    static final int NO_CHARGE_LIMIT = 100;
     /** Microamps that the user chose. The property holds what the running kernel allows of it. */
     static final String CHARGE_CURRENT = "charge_current";
 

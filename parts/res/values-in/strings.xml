@@ -55,7 +55,6 @@
     <string name="auto_category">Otomatis</string>
     <string name="auto_charging">Profil saat mengisi daya</string>
     <string name="auto_low">Profil saat baterai lemah</string>
-    <string name="auto_notification">Profil otomatis atau batas pengisian aktif</string>
     <string name="battery_summary">Batas pengisian, arus, status</string>
     <string name="battery_temperature_title">Suhu baterai</string>
     <string name="brightness">Kecerahan</string>
@@ -63,8 +62,6 @@
     <string name="charge_current">Arus pengisian maksimum</string>
     <string name="charge_full" formatted="false">Baterai 90% atau lebih</string>
     <string name="charge_light">Lampu saat mengisi daya</string>
-    <string name="charge_limit">Batas pengisian</string>
-    <string name="charge_limit_summary">Pada tingkat ini pengisian berhenti dan pengisi daya memberi daya ke tablet</string>
     <string name="charge_low">Baterai lemah</string>
     <string name="charging">Pengisian daya</string>
     <string name="cores">Inti aktif</string>

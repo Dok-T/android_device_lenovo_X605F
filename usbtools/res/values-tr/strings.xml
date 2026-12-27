@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="app_name">USB araçları</string>
+    <string name="app_summary">Tableti bilgisayar için klavye, sürücü veya web kamerası olarak kullanın</string>
+    <string name="off">Kapalı</string>
+    <string name="off_summary">Bilgisayarın ne göreceğini seçin, sonra USB kablosunu bağlayın</string>
+    <string name="keyboard">Klavye ve fare</string>
+    <string name="keyboard_summary">Tabletten bilgisayarda yazın ve imleci hareket ettirin</string>
+    <string name="layout">Bilgisayarın klavye düzeni</string>
+    <string name="drive">USB sürücüsü</string>
+    <string name="drive_summary">Bilgisayarı ISO veya IMG dosyasından başlatın</string>
+    <string name="writable">Bilgisayarın yazmasına izin ver</string>
+    <string name="writable_summary">Bilgisayar dosyayı değiştirebilir. ISO dosyaları salt okunur kalır</string>
+    <string name="webcam">Web kamerası</string>
+    <string name="webcam_summary">Bilgisayar kameranın görüntüsünü sessiz olarak görür</string>
+    <string name="front_camera">Ön kamera</string>
+    <string name="connected">Bilgisayar tableti kullanıyor</string>
+    <string name="waiting">Bilgisayar bekleniyor</string>
+    <string name="stop">Durdur</string>
+    <string name="error_start">USB bağlantı noktası kullanılamadı</string>
+    <string name="error_file">Bu dosya sürücü olarak kullanılamaz</string>
+    <string name="error_camera">Kamera kullanılamadı</string>
+    <string name="camera_needed">Web kamerası için kamera izni gerekiyor</string>
+    <string name="left_click">Sol</string>
+    <string name="right_click">Sağ</string>
+    <string name="info">Bunlardan biri açıkken dosya aktarımı ve USB hata ayıklaması durur.</string>
+</resources>

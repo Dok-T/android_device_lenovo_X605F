@@ -169,6 +169,9 @@ device() {
 		sed -i 's/^X605F_BRINGUP := false$/X605F_BRINGUP := true/' "$tree"/lineage_*.mk
 		grep -qx 'X605F_BRINGUP := true' "$tree"/lineage_*.mk
 	fi
+	# Applications of their own projects, public releases
+	bash "$tree/tools/fetch-viper.sh"
+	bash "$tree/tools/fetch-ksu-next.sh"
 	sed -n 's/^commit=//p' "$tree/prebuilt/kernel-4.19/release.txt" > "$ROOT/kernel"
 	git -C "$kernel" init -q
 	git -C "$kernel" fetch -q --no-tags --depth=1 https://github.com/Dok-T/android_kernel_lenovo_X605F.git "$(cat "$ROOT/kernel")"

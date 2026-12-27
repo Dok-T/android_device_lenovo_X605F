@@ -1,0 +1,118 @@
+Date: Sun, 27 Dec 2026 15:56:28 +0000
+Subject: [PATCH] SystemUI: show the charging current and the voltage on the lock screen
+
+The charging text of the lock screen ends with the current that enters the
+battery (mA) and the voltage of the battery (V). Both are read again every 5
+seconds while the lock screen is on, except with TalkBack, which would say each
+new value. The units need no translation. Same change as on lineage-17.1.
+---
+--- a/packages/SystemUI/src/com/android/systemui/keyguard/KeyguardIndicationRotateTextViewController.java
++++ b/packages/SystemUI/src/com/android/systemui/keyguard/KeyguardIndicationRotateTextViewController.java
+@@ -278,7 +278,10 @@ public class KeyguardIndicationRotateTextViewController extends
+                 || previousIndicationType != mCurrIndicationType) {
+             mLogger.logKeyguardSwitchIndication(type,
+                     mCurrMessage != null ? mCurrMessage.toString() : null);
+-            mView.switchIndication(mIndicationMessages.get(type));
++            // The charging text has new figures every few seconds: change them without an animation
++            mView.switchIndication(mCurrMessage, mIndicationMessages.get(type),
++                    type != INDICATION_TYPE_BATTERY || previousIndicationType != type,
++                    null /* onAnimationEndCallback */);
+         }
+ 
+         // only schedule next indication if there's more than just this indication in the queue
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
+@@ -69,6 +69,7 @@ import android.os.RemoteException;
+ import android.os.UserHandle;
+ import android.os.UserManager;
+ import android.provider.DeviceConfig;
++import android.text.BidiFormatter;
+ import android.text.TextUtils;
+ import android.text.format.Formatter;
+ import android.util.Pair;
+@@ -124,6 +125,7 @@ import com.android.systemui.util.wakelock.WakeLock;
+ 
+ import java.io.PrintWriter;
+ import java.text.NumberFormat;
++import java.util.Locale;
+ import java.util.Set;
+ import java.util.function.Consumer;
+ 
+@@ -149,6 +151,8 @@ public class KeyguardIndicationController {
+ 
+     private static final int MSG_SHOW_ACTION_TO_UNLOCK = 1;
+     private static final int MSG_RESET_ERROR_MESSAGE_ON_SCREEN_ON = 2;
++    private static final int MSG_REFRESH_CHARGING_MEASURE = 3;
++    private static final long CHARGING_MEASURE_REFRESH_MS = 5000;
+     private static final long TRANSIENT_BIOMETRIC_ERROR_TIMEOUT = 1300;
+     public static final long DEFAULT_MESSAGE_TIME = 3500;
+     public static final long DEFAULT_HIDE_DELAY_MS =
+@@ -354,6 +358,8 @@ public class KeyguardIndicationController {
+                     showActionToUnlock();
+                 } else if (msg.what == MSG_RESET_ERROR_MESSAGE_ON_SCREEN_ON) {
+                     mBiometricErrorMessageToShowOnScreenOn = null;
++                } else if (msg.what == MSG_REFRESH_CHARGING_MEASURE) {
++                    refreshChargingMeasure();
+                 }
+             }
+         };
+@@ -1028,9 +1034,14 @@ public class KeyguardIndicationController {
+      */
+     protected final void updateDeviceEntryIndication(boolean animate) {
+         mKeyguardLogger.logUpdateDeviceEntryIndication(animate, mVisible, mDozing);
++        mHandler.removeMessages(MSG_REFRESH_CHARGING_MEASURE);
+         if (!mVisible) {
+             return;
+         }
++        if (mPowerPluggedIn && !mDozing) {
++            mHandler.sendEmptyMessageDelayed(
++                    MSG_REFRESH_CHARGING_MEASURE, CHARGING_MEASURE_REFRESH_MS);
++        }
+ 
+         // A few places might need to hide the indication, so always start by making it visible
+         mIndicationArea.setVisibility(VISIBLE);
+@@ -1090,6 +1101,44 @@ public class KeyguardIndicationController {
+      * Assumption: device is charging
+      */
+     protected String computePowerIndication() {
++        String indication = computeChargingIndication();
++        String measure = getChargingMeasure();
++        return measure == null ? indication : indication + " \u00b7 " + measure;
++    }
++
++    /**
++     * The current that enters the battery and its voltage, for example "1,292 mA, 4.21 V". The
++     * current is negative when the tablet uses more than the charger gives.
++     */
++    private String getChargingMeasure() {
++        Intent battery = mContext.registerReceiver(
++                null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
++        int milliVolts = battery == null
++                ? 0 : battery.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0);
++        BatteryManager manager = mContext.getSystemService(BatteryManager.class);
++        int microAmps = manager == null ? Integer.MIN_VALUE
++                : manager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW);
++        if (milliVolts <= 0 || microAmps == Integer.MIN_VALUE) {
++            return null;
++        }
++        return BidiFormatter.getInstance().unicodeWrap(String.format(Locale.getDefault(),
++                "%,d mA \u00b7 %.2f V", Math.round(microAmps / 1000f), milliVolts / 1000f));
++    }
++
++    /** Read the current again, except with TalkBack, which would say each new value. */
++    private void refreshChargingMeasure() {
++        if (!mVisible || !mPowerPluggedIn || mDozing) {
++            return;
++        }
++        if (mScreenLifecycle.getScreenState() == SCREEN_ON
++                && !mAccessibilityManager.isTouchExplorationEnabled()) {
++            updateLockScreenBatteryMsg(false);
++        }
++        mHandler.sendEmptyMessageDelayed(
++                MSG_REFRESH_CHARGING_MEASURE, CHARGING_MEASURE_REFRESH_MS);
++    }
++
++    private String computeChargingIndication() {
+         if (mBatteryDefender) {
+             String percentage = NumberFormat.getPercentInstance().format(mBatteryLevel / 100f);
+             return mContext.getResources().getString(

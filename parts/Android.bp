@@ -1,0 +1,23 @@
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// Vendor: init writes the kernel files with the rules of the vendor partition
+prebuilt_etc {
+    name: "init.x605f.settings.rc",
+    src: "init.x605f.settings.rc",
+    sub_dir: "init",
+    vendor: true,
+}
+
+android_app {
+    name: "X605FSettings",
+    srcs: ["src/**/*.java"],
+    certificate: "platform",
+    platform_apis: true,
+    required: ["init.x605f.settings.rc"],
+    // The screens are opened by the name of their class
+    optimize: {
+        enabled: false,
+    },
+}

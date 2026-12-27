@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="app_name">Outils USB</string>
+    <string name="app_summary">Utiliser la tablette comme clavier, clé USB ou webcam pour un PC</string>
+    <string name="off">Désactivé</string>
+    <string name="off_summary">Choisissez ce que verra le PC, puis branchez le câble USB</string>
+    <string name="keyboard">Clavier et souris</string>
+    <string name="keyboard_summary">Écrire et pointer sur le PC depuis la tablette</string>
+    <string name="layout">Disposition du clavier du PC</string>
+    <string name="drive">Clé USB</string>
+    <string name="drive_summary">Démarrer un PC avec un fichier ISO ou IMG</string>
+    <string name="writable">Autoriser le PC à écrire</string>
+    <string name="writable_summary">Le PC peut modifier le fichier. Les fichiers ISO restent en lecture seule</string>
+    <string name="webcam">Webcam</string>
+    <string name="webcam_summary">Le PC voit l\'image de l\'appareil photo, sans le son</string>
+    <string name="front_camera">Caméra avant</string>
+    <string name="connected">Le PC utilise la tablette</string>
+    <string name="waiting">En attente du PC</string>
+    <string name="stop">Arrêter</string>
+    <string name="error_start">Impossible d\'utiliser le port USB</string>
+    <string name="error_file">Ce fichier ne peut pas servir de clé USB</string>
+    <string name="error_camera">Impossible d\'utiliser l\'appareil photo</string>
+    <string name="camera_needed">La webcam a besoin de l\'autorisation de l\'appareil photo</string>
+    <string name="left_click">Gauche</string>
+    <string name="right_click">Droite</string>
+    <string name="info">Le transfert de fichiers et le débogage USB s\'arrêtent tant qu\'une de ces fonctions est active.</string>
+</resources>

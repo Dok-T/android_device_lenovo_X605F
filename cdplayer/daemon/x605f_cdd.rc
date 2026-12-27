@@ -1,0 +1,5 @@
+service x605f_cdd /system/bin/x605f_cdd
+    class late_start
+    user root
+    group root system
+    socket x605f_cdd stream 0666 system system

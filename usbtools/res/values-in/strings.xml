@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="app_name">Alat USB</string>
+    <string name="app_summary">Gunakan tablet sebagai keyboard, drive, atau webcam untuk PC</string>
+    <string name="off">Nonaktif</string>
+    <string name="off_summary">Pilih yang akan dilihat PC, lalu sambungkan kabel USB</string>
+    <string name="keyboard">Keyboard dan mouse</string>
+    <string name="keyboard_summary">Mengetik dan mengarahkan pointer di PC dari tablet</string>
+    <string name="layout">Tata letak keyboard PC</string>
+    <string name="drive">Drive USB</string>
+    <string name="drive_summary">Menyalakan PC dari file ISO atau IMG</string>
+    <string name="writable">Izinkan PC menulis</string>
+    <string name="writable_summary">PC dapat mengubah file. File ISO tetap hanya baca</string>
+    <string name="webcam">Webcam</string>
+    <string name="webcam_summary">PC melihat gambar kamera, tanpa suara</string>
+    <string name="front_camera">Kamera depan</string>
+    <string name="connected">PC menggunakan tablet</string>
+    <string name="waiting">Menunggu PC</string>
+    <string name="stop">Hentikan</string>
+    <string name="error_start">Port USB tidak dapat digunakan</string>
+    <string name="error_file">File ini tidak dapat digunakan sebagai drive</string>
+    <string name="error_camera">Kamera tidak dapat digunakan</string>
+    <string name="camera_needed">Webcam memerlukan izin kamera</string>
+    <string name="left_click">Kiri</string>
+    <string name="right_click">Kanan</string>
+    <string name="info">Transfer file dan proses debug USB berhenti selama salah satu fungsi ini aktif.</string>
+</resources>

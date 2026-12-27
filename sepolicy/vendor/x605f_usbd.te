@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: Apache-2.0
+# USB daemon of the X605FUsbTools app (usbtools/): the tablet as a keyboard, a drive or a webcam for a PC
+# In the vendor image: Android 15 keeps the USB gadget from the daemons of the system image. The two attributes let the
+# application talk to it and give it the file of the drive.
+type x605f_usbd, domain, mlstrustedsubject;
+typeattribute x605f_usbd socket_between_core_and_vendor_violators;
+typeattribute x605f_usbd data_between_core_and_vendor_violators;
+type x605f_usbd_exec, exec_type, vendor_file_type, file_type;
+type x605f_usbd_socket, file_type, coredomain_socket, mlstrustedobject;
+type hidg_device, dev_type;
+
+init_daemon_domain(x605f_usbd)
+
+# Its USB gadget, and the one of Android that it unbinds and binds again
+allow x605f_usbd configfs:dir create_dir_perms;
+allow x605f_usbd configfs:file rw_file_perms;
+allow x605f_usbd configfs:lnk_file create_file_perms;
+# Name and state of the USB controller
+r_dir_file(x605f_usbd, sysfs_type)
+
+# The keyboard, the mouse and the webcam
+allow x605f_usbd device:dir r_dir_perms;
+allow x605f_usbd hidg_device:chr_file rw_file_perms;
+allow x605f_usbd video_device:chr_file rw_file_perms;
+
+# The app chooses what to start, and opens the file of the drive. SELinux keeps the other apps out
+unix_socket_connect(platform_app, x605f_usbd, x605f_usbd)
+allow x605f_usbd appdomain:fd use;
+allow x605f_usbd { sdcard_type fuse media_rw_data_file }:file rw_file_perms;
+
+# The thread of the drive is a kernel thread, which reads the file that the daemon opened
+allow kernel x605f_usbd:fd use;

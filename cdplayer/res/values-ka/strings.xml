@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="app_name">CD დამკვრელი</string>
+    <string name="track">ჩანაწერი %1$d</string>
+    <string name="no_drive">შეაერთეთ CD ან DVD დისკამძრავი</string>
+    <string name="no_disc">ჩადეთ აუდიო CD</string>
+    <string name="starting">დისკის წაკითხვა…</string>
+    <string name="files">ამ დისკზე ფაილებია და არა მუსიკალური ჩანაწერები. ისინი ფაილების აპშია</string>
+    <string name="open_files">ფაილების გახსნა</string>
+    <string name="play_error">დისკამძრავი დაკვრისას შეჩერდა</string>
+    <string name="eject">გამოღება</string>
+    <string name="eject_busy">Android იყენებს ამ დისკის ფაილებს. გამოიღეთ ის შეტყობინებიდან ან მეხსიერების პარამეტრებიდან</string>
+    <string name="eject_error">დისკამძრავმა დისკი არ გამოიღო</string>
+    <string name="play">დაკვრა</string>
+    <string name="pause">პაუზა</string>
+    <string name="previous">წინა</string>
+    <string name="next">შემდეგი</string>
+    <string name="stop">შეჩერება</string>
+    <string name="position">პოზიცია ჩანაწერში</string>
+</resources>

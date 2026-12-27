@@ -1,0 +1,32 @@
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+cc_binary {
+    name: "x605f_usbd",
+    srcs: ["daemon/x605f_usbd.c"],
+    cflags: [
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+    ],
+    shared_libs: [
+        "libcutils",
+        "liblog",
+    ],
+    init_rc: ["daemon/x605f_usbd.rc"],
+    // Android 15 keeps the USB gadget from the daemons of the system image
+    vendor: true,
+}
+
+android_app {
+    name: "X605FUsbTools",
+    srcs: ["src/**/*.java"],
+    certificate: "platform",
+    platform_apis: true,
+    required: ["x605f_usbd"],
+    // The screens are opened by the name of their class
+    optimize: {
+        enabled: false,
+    },
+}

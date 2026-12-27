@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: Apache-2.0
+# Strength of the vibrator: vmax_mv has its own label for the tablet settings app
+allow hal_vibrator_default sysfs_x605f:file rw_file_perms;

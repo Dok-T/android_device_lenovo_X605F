@@ -55,7 +55,6 @@
     <string name="auto_category">自動</string>
     <string name="auto_charging">充電時的設定檔</string>
     <string name="auto_low">低電量時的設定檔</string>
-    <string name="auto_notification">自動設定檔或充電上限已開啟</string>
     <string name="battery_summary">充電上限、電流、狀態</string>
     <string name="battery_temperature_title">電池溫度</string>
     <string name="brightness">亮度</string>
@@ -63,8 +62,6 @@
     <string name="charge_current">最大充電電流</string>
     <string name="charge_full" formatted="false">電量 90% 以上</string>
     <string name="charge_light">充電時亮燈</string>
-    <string name="charge_limit">充電上限</string>
-    <string name="charge_limit_summary">達到此電量後停止充電，由充電器為平板供電</string>
     <string name="charge_low">電量不足</string>
     <string name="charging">充電</string>
     <string name="cores">使用中的核心</string>

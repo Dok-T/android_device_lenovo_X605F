@@ -16,3 +16,8 @@
 /(vendor|system/vendor)/bin/hw/vendor\.lineage\.touch-service\.x605f      u:object_r:hal_lineage_touch_default_exec:s0
 /(vendor|system/vendor)/bin/init\.x605f\.persist\.sh                      u:object_r:qti_init_shell_exec:s0
 /(vendor|system/vendor)/bin/wcnss_service\.x605f                          u:object_r:wcnss_service_exec:s0
+
+# USB daemon of the X605FUsbTools app
+/(vendor|system/vendor)/bin/x605f_usbd                                    u:object_r:x605f_usbd_exec:s0
+/dev/socket/x605f_usbd                                                    u:object_r:x605f_usbd_socket:s0
+/dev/hidg[0-9]*                                                           u:object_r:hidg_device:s0

@@ -16,17 +16,12 @@ import android.preference.Preference;
 import android.preference.PreferenceGroup;
 import android.preference.PreferenceScreen;
 
-import java.text.NumberFormat;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
 /** Charging settings and state of the battery. */
 public class BatteryFragment extends KernelFragment {
 
-    private static final String CHARGER = "/sys/class/power_supply/battery/battery_charging_enabled";
-    private static final List<String> LIMITS = Arrays.asList("60", "70", "80", "85", "90", "95", "100");
     private static final long REFRESH_MS = 2000;
 
     private final Handler mHandler = new Handler(Looper.getMainLooper());
@@ -55,11 +50,7 @@ public class BatteryFragment extends KernelFragment {
 
     @Override
     void build(PreferenceScreen screen) {
-        final PreferenceGroup charging = addCategory(screen, getString(R.string.charging));
-        if (KernelFile.exists(CHARGER)) {
-            addLimit(charging);
-        }
-        addSection(screen, null, Tweak.CHARGE_CURRENT);
+        addSection(screen, getString(R.string.charging), Tweak.CHARGE_CURRENT);
 
         final PreferenceGroup state = addCategory(screen, getString(R.string.state));
         final int cycles = BatteryInfo.getCycles();
@@ -78,21 +69,6 @@ public class BatteryFragment extends KernelFragment {
         mTemperature = addInfo(state, getString(R.string.battery_temperature), null);
         showBattery();
         refreshCurrent();
-    }
-
-    private void addLimit(PreferenceGroup parent) {
-        final Context context = getAppContext();
-        final List<String> names = new ArrayList<>();
-        for (String limit : LIMITS) {
-            names.add(NumberFormat.getPercentInstance().format(Integer.parseInt(limit) / 100f));
-        }
-        final int saved = Preferences.get(context).getInt(Preferences.CHARGE_LIMIT, Preferences.NO_CHARGE_LIMIT);
-        setListSummary(addList(parent, getString(R.string.charge_limit), LIMITS, names, String.valueOf(saved),
-                value -> {
-                    Preferences.get(context).edit().putInt(Preferences.CHARGE_LIMIT, Integer.parseInt(value)).apply();
-                    AutomationService.update(context);
-                }), NumberFormat.getPercentInstance().format(saved / 100f) + ". "
-                + getString(R.string.charge_limit_summary));
     }
 
     /** The charging current is not a part of the profiles. */

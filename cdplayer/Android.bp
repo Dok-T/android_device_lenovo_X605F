@@ -1,0 +1,30 @@
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+cc_binary {
+    name: "x605f_cdd",
+    srcs: ["daemon/x605f_cdd.c"],
+    cflags: [
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+    ],
+    shared_libs: [
+        "libcutils",
+        "liblog",
+    ],
+    init_rc: ["daemon/x605f_cdd.rc"],
+}
+
+android_app {
+    name: "X605FCdPlayer",
+    srcs: ["src/**/*.java"],
+    certificate: "platform",
+    platform_apis: true,
+    required: ["x605f_cdd"],
+    // The screens are opened by the name of their class
+    optimize: {
+        enabled: false,
+    },
+}

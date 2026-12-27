@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
+# Choices of the tablet settings app, which is in the system image. init, the light and touch services of the vendor image
+# read them.
+system_public_prop(x605f_prop)

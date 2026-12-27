@@ -1,0 +1,41 @@
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// ViPER4Android, the control application of the ViPERFX_RE driver (GPL-3.0). tools/fetch-viper.sh downloads the official
+// releases. The signature of the application is kept: the build must not change this file.
+android_app_import {
+    name: "ViPER4Android",
+    apk: "ViPER4Android.apk",
+    presigned: true,
+    preprocessed: true,
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+    overrides: [
+        "AudioFX",
+        "MusicFX",
+    ],
+    required: ["libv4a_re"],
+}
+
+cc_prebuilt_library_shared {
+    name: "libv4a_re",
+    vendor: true,
+    compile_multilib: "both",
+    relative_install_path: "soundfx",
+    target: {
+        android_arm: {
+            srcs: ["lib/libv4a_re.so"],
+        },
+        android_arm64: {
+            srcs: ["lib64/libv4a_re.so"],
+        },
+    },
+    // Built with the NDK by its author
+    check_elf_files: false,
+    strip: {
+        none: true,
+    },
+}

@@ -155,7 +155,3 @@ on property:sys.x605f.apply=1 && property:persist.x605f.vibration=*
 
 on property:sys.x605f.apply=1 && property:persist.x605f.charge_current=*
     write /sys/class/power_supply/battery/constant_charge_current_max ${persist.x605f.charge_current}
-
-# Charge limit of the app
-on property:sys.x605f.charging=*
-    write /sys/class/power_supply/battery/battery_charging_enabled ${sys.x605f.charging}

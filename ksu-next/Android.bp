@@ -1,0 +1,29 @@
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// KernelSU Next manager, for the KernelSU driver of the kernel (GPL-3.0, official signature kept: the kernel accepts no
+// other). tools/fetch-ksu-next.sh downloads it. It is not named .apk in the image, so the ROM signature leaves it as it is.
+prebuilt_etc {
+    name: "x605f-ksu-next",
+    src: "install.sh",
+    filename: "install.sh",
+    sub_dir: "ksu-next",
+    required: [
+        "x605f-ksu-next-manager",
+        "x605f-ksu-next.rc",
+    ],
+}
+
+prebuilt_etc {
+    name: "x605f-ksu-next-manager",
+    src: "KernelSU_Next.apk",
+    filename: "KernelSU_Next.bin",
+    sub_dir: "ksu-next",
+}
+
+prebuilt_etc {
+    name: "x605f-ksu-next.rc",
+    src: "x605f-ksu-next.rc",
+    sub_dir: "init",
+}

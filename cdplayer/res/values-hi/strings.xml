@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="app_name">सीडी प्लेयर</string>
+    <string name="track">ट्रैक %1$d</string>
+    <string name="no_drive">सीडी या डीवीडी ड्राइव कनेक्ट करें</string>
+    <string name="no_disc">ऑडियो सीडी डालें</string>
+    <string name="starting">डिस्क पढ़ी जा रही है…</string>
+    <string name="files">इस डिस्क में संगीत के ट्रैक नहीं, फ़ाइलें हैं। वे Files ऐप्लिकेशन में हैं</string>
+    <string name="open_files">Files खोलें</string>
+    <string name="play_error">चलाते समय ड्राइव रुक गई</string>
+    <string name="eject">बाहर निकालें</string>
+    <string name="eject_busy">Android इस डिस्क की फ़ाइलों का इस्तेमाल कर रहा है। इसे सूचना या स्टोरेज सेटिंग से बाहर निकालें</string>
+    <string name="eject_error">ड्राइव ने डिस्क बाहर नहीं निकाली</string>
+    <string name="play">चलाएं</string>
+    <string name="pause">रोकें</string>
+    <string name="previous">पिछला</string>
+    <string name="next">अगला</string>
+    <string name="stop">बंद करें</string>
+    <string name="position">ट्रैक में स्थिति</string>
+</resources>

@@ -138,6 +138,10 @@ PRODUCT_COPY_FILES += \
     frameworks/av/services/audiopolicy/config/r_submix_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/r_submix_audio_policy_configuration.xml \
     frameworks/av/services/audiopolicy/config/usb_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/usb_audio_policy_configuration.xml
 
+# Audio CDs of USB drives: player and daemon
+PRODUCT_PACKAGES += \
+    X605FCdPlayer
+
 # Bluetooth: the service is a Lenovo file
 PRODUCT_PACKAGES += \
     android.hardware.bluetooth@1.0.vendor \
@@ -205,6 +209,12 @@ PRODUCT_PACKAGES += \
     android.hardware.health-service.qti \
     android.hardware.health-service.qti_recovery
 
+# Charge limit, in the battery page of LineageOS
+PRODUCT_PACKAGES += \
+    vendor.lineage.health-service.default
+
+$(call soong_config_set,lineage_health,charging_control_charging_path,/sys/class/power_supply/battery/battery_charging_enabled)
+
 # HIDL
 PRODUCT_PACKAGES += \
     android.hidl.base@1.0 \
@@ -223,6 +233,10 @@ PRODUCT_COPY_FILES += \
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/sec_config:$(TARGET_COPY_OUT_VENDOR)/etc/sec_config \
     $(call find-copy-subdir-files,*.conf,$(LOCAL_PATH)/configs/irqbalance/,$(TARGET_COPY_OUT_VENDOR)/etc)
+
+# KernelSU Next manager, installed at the first start
+PRODUCT_PACKAGES += \
+    x605f-ksu-next
 
 # Light: backlight and RGB LED
 PRODUCT_PACKAGES += \
@@ -288,6 +302,13 @@ PRODUCT_PACKAGES += \
     android.hardware.secure_element@1.0.vendor \
     libssl.vendor
 
+# Settings of the tablet
+PRODUCT_PACKAGES += \
+    X605FSettings
+
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/default-permissions-x605f.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/default-permissions/default-permissions-x605f.xml
+
 # Touchscreen gestures of LineageOS
 PRODUCT_PACKAGES += \
     vendor.lineage.touch-service.x605f
@@ -298,9 +319,21 @@ PRODUCT_PACKAGES += \
     android.hardware.usb@1.3-service.basic \
     usb_compositions.conf
 
+# The tablet as a keyboard, a drive or a webcam for a PC
+PRODUCT_PACKAGES += \
+    X605FUsbTools
+
 # Vibrator
 PRODUCT_PACKAGES += \
     vendor.qti.hardware.vibrator.service
+
+# ViPER4Android
+PRODUCT_PACKAGES += \
+    ViPER4Android
+
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/viper/audio_effects.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_effects.xml \
+    $(LOCAL_PATH)/viper/privapp-permissions-viper4android.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/privapp-permissions-viper4android.xml
 
 # Permissions of the Qualcomm applications
 PRODUCT_COPY_FILES += \
@@ -338,3 +371,7 @@ endif
 
 PRODUCT_PACKAGES += \
     WifiOverlayX605F
+
+# Firmware of USB Wi-Fi adapters. The drivers are in the kernel
+PRODUCT_COPY_FILES += \
+    $(call find-copy-subdir-files,*,$(LOCAL_PATH)/prebuilt/usb-wifi-firmware,$(TARGET_COPY_OUT_VENDOR)/firmware)

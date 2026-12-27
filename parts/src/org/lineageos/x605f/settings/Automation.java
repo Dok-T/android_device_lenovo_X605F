@@ -8,48 +8,26 @@ package org.lineageos.x605f.settings;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-/** Decides what the battery state changes: the charge limit and the automatic profiles. */
+/** Decides what the battery state changes: the automatic profiles. LineageOS has its own charge limit. */
 final class Automation {
 
-    /** init.x605f.settings.rc writes it to the charger. The charger starts again at each boot. */
-    static final String CHARGING = "sys.x605f.charging";
-
     private static final int LOW_BATTERY = 20;
-    /** Without a gap, the charger would start and stop at each percent. */
-    private static final int CHARGE_GAP = 5;
 
     private Automation() {
     }
 
     static boolean isNeeded(Context context) {
         final SharedPreferences preferences = Preferences.get(context);
-        return preferences.getInt(Preferences.CHARGE_LIMIT, Preferences.NO_CHARGE_LIMIT) < Preferences.NO_CHARGE_LIMIT
-                || !preferences.getString(Preferences.AUTO_CHARGING, "").isEmpty()
+        return !preferences.getString(Preferences.AUTO_CHARGING, "").isEmpty()
                 || !preferences.getString(Preferences.AUTO_LOW, "").isEmpty();
-    }
-
-    static void update(Context context, int level, boolean plugged) {
-        updateCharging(context, level, plugged);
-        updateProfile(context, level, plugged);
     }
 
     /** When the user switches everything off. */
     static void stop(Context context) {
-        Tweak.setProperty(CHARGING, "1");
-        updateProfile(context, 100, false);
+        update(context, 100, false);
     }
 
-    private static void updateCharging(Context context, int level, boolean plugged) {
-        final int limit = Preferences.get(context).getInt(Preferences.CHARGE_LIMIT, Preferences.NO_CHARGE_LIMIT);
-        final boolean stopped = "0".equals(android.os.SystemProperties.get(CHARGING, "1"));
-        final boolean stop = plugged && limit < Preferences.NO_CHARGE_LIMIT
-                && level >= (stopped ? limit - CHARGE_GAP + 1 : limit);
-        if (stop != stopped) {
-            Tweak.setProperty(CHARGING, stop ? "0" : "1");
-        }
-    }
-
-    private static void updateProfile(Context context, int level, boolean plugged) {
+    static void update(Context context, int level, boolean plugged) {
         final SharedPreferences preferences = Preferences.get(context);
         String wanted = "";
         if (plugged) {

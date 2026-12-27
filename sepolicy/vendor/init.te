@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: Apache-2.0
+# Android sets the swap at each start
+allow init proc_x605f:file rw_file_perms;

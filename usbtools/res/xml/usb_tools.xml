@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    android:title="@string/app_name">
+
+    <Preference
+        android:key="status"
+        android:title="@string/off" />
+
+    <Preference
+        android:key="stop"
+        android:title="@string/stop"
+        android:enabled="false" />
+
+    <Preference
+        android:key="keyboard"
+        android:title="@string/keyboard"
+        android:summary="@string/keyboard_summary" />
+
+    <ListPreference
+        android:key="layout"
+        android:title="@string/layout"
+        android:summary="%s"
+        android:dialogTitle="@string/layout" />
+
+    <Preference
+        android:key="drive"
+        android:title="@string/drive"
+        android:summary="@string/drive_summary" />
+
+    <SwitchPreference
+        android:key="writable"
+        android:title="@string/writable"
+        android:summary="@string/writable_summary"
+        android:defaultValue="false" />
+
+    <Preference
+        android:key="webcam"
+        android:title="@string/webcam"
+        android:summary="@string/webcam_summary" />
+
+    <SwitchPreference
+        android:key="front_camera"
+        android:title="@string/front_camera"
+        android:defaultValue="true" />
+
+    <Preference
+        android:selectable="false"
+        android:summary="@string/info" />
+
+</PreferenceScreen>

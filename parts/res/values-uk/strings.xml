@@ -55,7 +55,6 @@
     <string name="auto_category">Автоматично</string>
     <string name="auto_charging">Профіль під час заряджання</string>
     <string name="auto_low">Профіль за низького заряду</string>
-    <string name="auto_notification">Автоматичні профілі або ліміт заряду ввімкнено</string>
     <string name="battery_summary">Ліміт заряду, струм, стан</string>
     <string name="battery_temperature_title">Температура батареї</string>
     <string name="brightness">Яскравість</string>
@@ -63,8 +62,6 @@
     <string name="charge_current">Максимальний струм заряджання</string>
     <string name="charge_full" formatted="false">Заряд 90\u00a0% або більше</string>
     <string name="charge_light">Світло під час заряджання</string>
-    <string name="charge_limit">Ліміт заряду</string>
-    <string name="charge_limit_summary">На цьому рівні заряджання зупиняється, і планшет живиться від зарядного пристрою</string>
     <string name="charge_low">Низький заряд</string>
     <string name="charging">Заряджання</string>
     <string name="cores">Активні ядра</string>

@@ -89,7 +89,8 @@ public class BootReceiver extends BroadcastReceiver {
     private static void waitForStable(Context context) {
         final Intent stable = new Intent(ACTION_STABLE, null, context, BootReceiver.class);
         context.getSystemService(AlarmManager.class).set(AlarmManager.ELAPSED_REALTIME_WAKEUP,
-                SystemClock.elapsedRealtime() + STABLE_MS, PendingIntent.getBroadcast(context, 0, stable, 0));
+                SystemClock.elapsedRealtime() + STABLE_MS,
+                PendingIntent.getBroadcast(context, 0, stable, PendingIntent.FLAG_IMMUTABLE));
     }
 
     private static void notifyPaused(Context context) {
@@ -101,7 +102,7 @@ public class BootReceiver extends BroadcastReceiver {
                 .setContentTitle(context.getString(R.string.paused))
                 .setContentText(context.getString(R.string.paused_summary))
                 .setContentIntent(PendingIntent.getActivity(context, 0,
-                        new Intent(context, TabletSettingsActivity.class), 0))
+                        new Intent(context, TabletSettingsActivity.class), PendingIntent.FLAG_IMMUTABLE))
                 .setAutoCancel(true)
                 .build());
     }

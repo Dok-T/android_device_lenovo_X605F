@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="app_name">เครื่องเล่นซีดี</string>
+    <string name="track">แทร็ก %1$d</string>
+    <string name="no_drive">เชื่อมต่อไดรฟ์ซีดีหรือดีวีดี</string>
+    <string name="no_disc">ใส่ซีดีเพลง</string>
+    <string name="starting">กำลังอ่านแผ่น…</string>
+    <string name="files">แผ่นนี้มีไฟล์ ไม่ใช่แทร็กเพลง ดูได้ในแอปไฟล์</string>
+    <string name="open_files">เปิดแอปไฟล์</string>
+    <string name="play_error">ไดรฟ์หยุดขณะเล่น</string>
+    <string name="eject">นำออก</string>
+    <string name="eject_busy">Android กำลังใช้ไฟล์ในแผ่นนี้ นำแผ่นออกจากการแจ้งเตือนหรือการตั้งค่าพื้นที่เก็บข้อมูล</string>
+    <string name="eject_error">ไดรฟ์ไม่ได้นำแผ่นออก</string>
+    <string name="play">เล่น</string>
+    <string name="pause">หยุดชั่วคราว</string>
+    <string name="previous">ก่อนหน้า</string>
+    <string name="next">ถัดไป</string>
+    <string name="stop">หยุด</string>
+    <string name="position">ตำแหน่งในแทร็ก</string>
+</resources>

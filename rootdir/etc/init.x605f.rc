@@ -12,10 +12,13 @@ on post-fs
     chown system system /lenovocust
     chmod 0771 /lenovocust
     mkdir /mnt/vendor/persist/nv 0775 system system
-    # The addresses of the tablet are in the persist partition
+    # The addresses and the Wi-Fi country of the tablet are in the persist partition
     exec u:r:vendor_qti_init_shell:s0 root root -- /vendor/bin/init.x605f.persist.sh
+    setprop ro.boot.wificountrycode ${vendor.x605f.wifi_country}
 
 on boot
+    # USB CD and DVD drives do not tell when a disc is put in: ask them every two seconds
+    write /sys/module/block/parameters/events_dfl_poll_msecs 2000
     # Battery and charger
     chown system system /sys/class/power_supply/battery/battery_charging_enabled
     chown system system /sys/class/power_supply/battery/charging_enabled
