@@ -6,7 +6,7 @@
 #
 #   tools/ci/publish_release.sh <version> <images folder> <commit of the build> [<ota folder>]
 #
-# Called by the publish job of lineage-build.yml and by lineage-publish-existing.yml (artifacts kept 14 days).
+# Called by the publish job of lineage-22.2-trial.yml. RELEASE_NOTE is added to the notes.
 # Every GitHub call is tried 3 times, 90 s apart; a release made by an earlier attempt only gets its files again.
 set -euo pipefail
 VERSION=$1 SHA=$3
@@ -35,7 +35,7 @@ TAG=lineage-$VERSION-$(date -u -d "@$DT" +%Y%m%d-%H%M)-${SHA::7}
 # Files of the release, with one SHA256SUMS for all of them
 REL=$(mktemp -d)
 # With a signed zip, no raw image: boot.img and system.img.zst are unsigned test builds without the vendor partition
-FILES="build.prop manifest.xml"
+FILES="build.prop sources.json"
 [ -n "$OTA_DIR" ] || FILES="boot.img system.img.zst $FILES"
 for f in $FILES; do ln "$DIR/$f" "$REL/$f"; done
 KERNEL=
@@ -54,7 +54,7 @@ fi
 (cd "$REL" && sha256sum -- * > SHA256SUMS)
 
 TITLE="LineageOS $VERSION X605F, $(date -u -d "@$DT" +%Y-%m-%d) (${SHA::7})${KERNEL:+, kernel 4.19}"
-NOTES="LineageOS $VERSION for the Lenovo Tab M10 TB-X605F, tree ${SHA::7}. Experimental: not tested on the tablet.$KERNEL Signing: $KEYS. Files: ${Z:+$Z, }${FILES// /, }, SHA256SUMS. The images contain Lenovo and Qualcomm proprietary files."
+NOTES="LineageOS $VERSION for the Lenovo Tab M10 TB-X605F, tree ${SHA::7}. Experimental: not tested on the tablet.$KERNEL Signing: $KEYS. ${RELEASE_NOTE:+$RELEASE_NOTE }Files: ${Z:+$Z, }${FILES// /, }, SHA256SUMS. The images contain Lenovo and Qualcomm proprietary files."
 
 # GitHub refuses the workflow token a new tag on a commit whose .github/workflows differ from the tip of its branch
 # (HTTP 403 "Resource not accessible by integration", seen by LibreHU). The tag then goes on the tip, and the notes

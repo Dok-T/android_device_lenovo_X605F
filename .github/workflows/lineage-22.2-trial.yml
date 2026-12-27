@@ -1,15 +1,25 @@
 name: LineageOS 22.2 trial
-run-name: LineageOS 22.2 trial (Android 15, X605F), ${{ inputs.goals }}
-# Is the Android 15 tree of the TB-X605F right? The analysis reads every Android.bp and Android.mk file with this tree,
-# then the parts written for the tablet are compiled: SELinux policy, light and touch services, libinit, Wi-Fi address.
-# No Lenovo or Qualcomm file, no release, no signing key. Nothing from here can start on the tablet.
+run-name: LineageOS 22.2 (Android 15, X605F), ${{ inputs.rom && 'ROM' || inputs.goals }}
+# Two uses, both on this branch:
+# - trial: is the Android 15 tree of the TB-X605F right? The analysis reads every Android.bp and Android.mk file with this
+#   tree, then the goals are compiled. No Lenovo or Qualcomm file, no release, no signing key: the state is public.
+# - ROM: the same build with the Lenovo files, signed, in a prerelease. Its state never leaves the job. Start it from the
+#   state of a trial: the whole of Android 15 does not fit in one job.
 # The same file on main builds a generic system image.
 on:
   workflow_dispatch:
     inputs:
+      rom:
+        type: boolean
+        description: Complete signed ROM, published as a prerelease. Needs the state of a trial in "from"
+        default: false
+      bringup:
+        type: boolean
+        description: "ROM for the first starts: ADB open without a question, SELinux only reports. Not for daily use"
+        default: true
       goals:
         type: string
-        description: What to build, "nothing" for the analysis only
+        description: Trial, what to build, "nothing" for the analysis only
         default: selinux_policy android.hardware.light-service.x605f vendor.lineage.touch-service.x605f libinit_x605f libwcnss_qmi WifiOverlayX605F
       minutes:
         type: string
@@ -28,12 +38,14 @@ concurrency:
   cancel-in-progress: false
 jobs:
   part1:
+    if: ${{ !inputs.rom }}
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - run: bash tools/restore-prebuilts.sh
       - name: Checks of the tree
         run: bash tools/ci/check_tree.sh
       - uses: ./.github/actions/split-part
@@ -45,3 +57,90 @@ jobs:
           lunch: lineage_X605F-bp1a-userdebug
           goals: ${{ inputs.goals }}
           device: device/lenovo/X605F
+  rom:
+    if: ${{ inputs.rom }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      # Before the hours of build, not after
+      - name: Check the choices and the signing keys
+        env:
+          FROM: ${{ inputs.from }}
+          SIGNING_KEYS: ${{ secrets.X605F_SIGNING_KEYS }}
+        run: |
+          test -n "$FROM" || { echo "::error::The ROM needs the state of a trial (from)"; exit 1; }
+          test -n "$SIGNING_KEYS" || { echo "::error::The X605F_SIGNING_KEYS secret is missing"; exit 1; }
+          keys=$(mktemp -d)
+          trap 'rm -rf "$keys"' EXIT
+          printf '%s' "$SIGNING_KEYS" | base64 -di | tar -xz -C "$keys"
+          python3 tools/ci/signing.py keys "$keys/x605f" releasekey platform shared media networkstack sdk_sandbox bluetooth
+      - run: bash tools/restore-prebuilts.sh
+      - name: Checks of the tree
+        run: bash tools/ci/check_tree.sh
+      - uses: ./.github/actions/split-part
+        id: part
+        with:
+          part: rom
+          from: ${{ inputs.from }}
+          # The signature needs the last hour
+          minutes: "285"
+          branch: lineage-22.2
+          lunch: lineage_X605F-bp1a-userdebug
+          # -k: one run shows all the errors
+          goals: -k target-files-package otatools
+          device: device/lenovo/X605F
+          vendor: 4988f8f185107ba73b5eca1c5042e81f44770cb0
+          bringup: ${{ inputs.bringup }}
+      - name: Stop when the build is not finished
+        if: steps.part.outputs.result != 'done'
+        run: |
+          echo "::error::the build ran out of time. Nothing is kept of a build with the Lenovo files: run a trial with these goals first, then the ROM from its state"
+          exit 1
+      - name: Checks of the ROM
+        run: bash tools/ci/rom.sh check
+      # A step of its own: the thousands of build commands before it never see the keys
+      - name: Sign the ROM
+        env:
+          SIGNING_KEYS: ${{ secrets.X605F_SIGNING_KEYS }}
+        run: bash tools/ci/rom.sh sign
+      - uses: actions/upload-artifact@v7
+        with:
+          name: lineage-ota
+          path: ${{ runner.temp }}/ota/
+          retention-days: 3
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: lineage-images
+          path: ${{ runner.temp }}/flash/
+          retention-days: 3
+          if-no-files-found: error
+  # Prerelease only. The update channel (branch ota) stays without Android 15 until a build has started on the tablet.
+  publish:
+    needs: rom
+    if: github.ref == 'refs/heads/lineage-22.2'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          path: src
+      - uses: actions/download-artifact@v8
+        with:
+          name: lineage-images
+          path: flash
+      - uses: actions/download-artifact@v8
+        with:
+          name: lineage-ota
+          path: ota
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_NOTE: ${{ inputs.bringup && 'For the first starts only, not for daily use. ADB is open without a question on the screen and SELinux only reports.' || '' }}
+        run: src/tools/ci/publish_release.sh 22.2 flash "$GITHUB_SHA" ota

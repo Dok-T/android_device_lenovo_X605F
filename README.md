@@ -11,7 +11,8 @@ step | state
 Product configuration (`lunch lineage_X605F-bp1a-userdebug`) | passes on a PC
 Analysis of the whole source tree | passes in the CI, [run 51514082654](https://github.com/Dok-T/android_device_lenovo_X605F/actions/runs/51514082654), every package of `device.mk` exists
 SELinux policy with its `neverallow` rules, light service, touch service, libinit | compiled in the same run, never executed
-Images | to do
+`system`, `vendor` and `boot`, without the Lenovo files | compiled in the CI, [run 51686452157](https://github.com/Dok-T/android_device_lenovo_X605F/actions/runs/51686452157), interfaces declared compatible
+ROM with the Lenovo files, signed | written (`rom` input of the workflow, `tools/ci/rom.sh`), never run
 Start on the tablet | to do
 
 Not ported yet, the files are here but not built: `parts/` (tablet settings), `viper/`, `ksu-next/`, `bootanimation/`, `x605l/` (4G model). The `Android.mk` of this folder keeps the build away from them.
@@ -33,7 +34,7 @@ The first line of each patch is its date. Change it when you change the patch, o
 
 - **Lenovo files of Android 9.** On paper, those that the tablet starts find every library and function that they ask for. A few test programs do not. How they behave on Android 15 is unknown.
 - **Temperature.** No thermal service: the one of LineageOS does not know this chip. The kernel and `thermal-engine` of Lenovo still protect the tablet.
-- **Wi-Fi.** Management frame protection is off by default (`pmf=0`), as on the other phones with this driver, where the driver stops on mixed WPA2/WPA3 networks. Android still asks for it on a WPA3 network.
+- **Wi-Fi.** The driver is built in the kernel and only starts when the Wi-Fi service loads `pronto_wlan.ko` (`WIFI_DRIVER_MODULE_PATH`), as on LineageOS 16.0 and 17.1. Not tried on Android 15. Management frame protection is off by default (`pmf=0`), as on the other phones with this driver, where the driver stops on mixed WPA2/WPA3 networks. Android still asks for it on a WPA3 network.
 - **Partitions.** The table of the tablet stays as it is: 3 GB for `system`, with `product` and `system_ext` inside, and 1 GB for `vendor`.
 - **Data.** `/data` must be formatted. It is not encrypted: there is no `metadata` partition.
 
@@ -48,6 +49,8 @@ The first line of each patch is its date. Change it when you change the patch, o
 `bash tools/ci/check_tree.sh` checks this tree without the Android sources.
 
 Actions → LineageOS 22.2 trial → Run workflow, on this branch: analysis, then the parts written for the tablet. It uses the free GitHub computers, which stop after 6 hours: `tools/ci/split/` keeps the state of a build for the next job. No release and no signing key.
+
+With `rom` ticked and `from` set to the state of a trial (`<run id>/<part>`), the same workflow adds the Lenovo files, signs the ROM and publishes a prerelease. The state of that job is never saved: it would be public. `bringup` is ticked by default, for the first starts: ADB is open without a question on the screen and SELinux only reports. Untick it for a ROM of every day.
 
 ### Sources
 

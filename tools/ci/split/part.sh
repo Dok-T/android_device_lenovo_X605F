@@ -161,9 +161,14 @@ device() {
 	kernel=$src/$(sed -n 's/^TARGET_KERNEL_SOURCE := //p' "$top/BoardConfig.mk")
 	mkdir -p "$tree" "$kernel"
 	git -C "$top" archive HEAD | tar -xf - -C "$tree"
-	# All the parts have the same kernel
+	# All the parts of a run have the same kernel. The state of an older run has an older one, that is not published any more.
+	[ "${SPLIT_FROM_RUN:-}" = "${GITHUB_RUN_ID:-}" ] || rm -f "$ROOT/kernel"
 	# shellcheck disable=SC2046
 	bash "$tree/tools/fetch-kernel-4.19.sh" $(cat "$ROOT/kernel" 2>/dev/null) | tee "$LOG/kernel.txt"
+	if [ "${SPLIT_BRINGUP:-}" = true ]; then
+		sed -i 's/^X605F_BRINGUP := false$/X605F_BRINGUP := true/' "$tree"/lineage_*.mk
+		grep -qx 'X605F_BRINGUP := true' "$tree"/lineage_*.mk
+	fi
 	sed -n 's/^commit=//p' "$tree/prebuilt/kernel-4.19/release.txt" > "$ROOT/kernel"
 	git -C "$kernel" init -q
 	git -C "$kernel" fetch -q --no-tags --depth=1 https://github.com/Dok-T/android_kernel_lenovo_X605F.git "$(cat "$ROOT/kernel")"
@@ -174,12 +179,31 @@ device() {
 	bash "$tree/tools/apply-patches.sh" "$src"
 }
 
+# The Lenovo files, for the ROM only. After this the state must not leave the job: see save.
+vendor() {
+	local tree=$1/vendor/lenovo/X605F
+	mkdir -p "$tree"
+	git -C "$tree" init -q
+	git -C "$tree" fetch -q --no-tags --depth=1 https://github.com/Dok-T/android_vendor_lenovo_X605F.git "$SPLIT_VENDOR"
+	git -C "$tree" checkout -q --detach FETCH_HEAD
+	test "$(git -C "$tree" rev-parse HEAD)" = "$SPLIT_VENDOR"
+	touch "$ROOT/private"
+	(cd "$tree" && bash fetch-blobs.sh)
+	# The Wi-Fi calibration, that device.mk only takes with the vendor tree. Its files have their own old date.
+	bash "$1/$SPLIT_DEVICE/tools/restore-prebuilts.sh"
+	touch -d @1700000000 "$1/$SPLIT_DEVICE"/configs/wifi/WCNSS_*
+	rm -rf "$tree/.git"
+	find "$tree" -exec touch -h -d @1700000000 {} +
+}
+
 sources() {
-	[ -s "$ROOT/date" ] || date +%s > "$ROOT/date"
+	# The ROM has the date of its own build
+	[ -s "$ROOT/date" ] && [ -z "${SPLIT_VENDOR:-}" ] || date +%s > "$ROOT/date"
 	python3 "$here/fetch_sources.py" "$SPLIT_BRANCH" "$ROOT/src" "$ROOT/lock.json"
 	less_garbage "$ROOT/src"
 	no_frame_data "$ROOT/src"
 	[ -z "${SPLIT_DEVICE:-}" ] || device "$ROOT/src"
+	[ -z "${SPLIT_VENDOR:-}" ] || vendor "$ROOT/src"
 	cp "$ROOT/lock.json" "$LOG/"
 	room
 }
@@ -272,6 +296,7 @@ build() {
 }
 
 save() {
+	[ ! -e "$ROOT/private" ] || { echo "::error::this state has the Lenovo files, it is not saved"; return 1; }
 	drop "$ROOT/src"
 	mkdir -p "$ROOT/pack"
 	# posix format: dates in nanoseconds, which ninja compares with its log

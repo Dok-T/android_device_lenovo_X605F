@@ -6,21 +6,22 @@ import re
 import sys
 import zipfile
 
-DIRECTORIES = ("firmware_mnt", "dsp", "bt_firmware")  # mount points of fstab.qcom
+DIRECTORIES = ("firmware_mnt", "dsp")  # mount points of fstab.qcom
 FILES = (
     "etc/fstab.qcom",
-    "etc/audio_effects.xml",
     "etc/mixer_paths_mtp.xml",
     "etc/sound_trigger_mixer_paths.xml",
     "etc/wifi/WCNSS_qcom_cfg.ini",
     "firmware/wlan/prima/WCNSS_qcom_wlan_nv.bin",
     "lib/modules/pronto/pronto_wlan.ko",
     "bin/hw/android.hardware.bluetooth@1.0-service-qti",
-    "bin/hw/android.hardware.light@2.0-service.x605f",
-    "bin/hw/vendor.lineage.touch@1.0-service.x605f",
+    "bin/hw/android.hardware.light-service.x605f",
+    "bin/hw/vendor.lineage.touch-service.x605f",
     "rfs/msm/adsp/readonly/firmware",
 )
-LIBRARIES = ("hw/audio.primary.msm8953.so", "hw/thermal.qcom.so", "libjson.so", "librmnetctl.so")
+# The display module of Lenovo does not load without libgpu_tonemapper.so
+LIBRARIES = ("hw/audio.primary.msm8953.so", "hw/hwcomposer.msm8953.so", "libgpu_tonemapper.so", "libjson.so",
+             "librmnetctl.so")
 POLICY = "etc/audio/audio_policy_configuration.xml", "etc/audio_policy_configuration.xml"
 
 

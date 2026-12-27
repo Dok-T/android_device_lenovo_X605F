@@ -22,6 +22,12 @@ inputs:
   device:
     description: Folder of this checkout in the source tree, when it is a device tree
     default: ""
+  vendor:
+    description: Commit of the vendor repository, for a ROM with the Lenovo files. The state is then never saved, it would be public
+    default: ""
+  bringup:
+    description: '"true" for a first start: ADB open, SELinux permissive'
+    default: ""
 outputs:
   result:
     description: done, next (more to build) or failed
@@ -70,6 +76,8 @@ runs:
       env:
         SPLIT_BRANCH: ${{ inputs.branch }}
         SPLIT_DEVICE: ${{ inputs.device }}
+        SPLIT_VENDOR: ${{ inputs.vendor }}
+        SPLIT_BRINGUP: ${{ inputs.bringup }}
       run: tools/ci/split/part.sh sources
     - name: Analysis
       id: analysis
@@ -105,7 +113,7 @@ runs:
         retention-days: 14
     - name: Pack the state
       id: save
-      if: contains(fromJSON('["next", "failed", "done"]'), steps.build.outputs.result || steps.analysis.outputs.result)
+      if: inputs.vendor == '' && contains(fromJSON('["next", "failed", "done"]'), steps.build.outputs.result || steps.analysis.outputs.result)
       shell: bash
       env:
         SPLIT_PART: ${{ inputs.part }}
@@ -170,7 +178,9 @@ runs:
       if: (steps.build.outputs.result || steps.analysis.outputs.result) == 'failed'
       shell: bash
       run: |
+        [ -z "$VENDOR" ] || { echo "::error::build error, see the Build step. Nothing is kept of a build with the Lenovo files"; exit 1; }
         echo "::error::build error, see the Build step. The state is kept 2 days: start again from $GITHUB_RUN_ID/$PART"
         exit 1
       env:
         PART: ${{ inputs.part }}
+        VENDOR: ${{ inputs.vendor }}
