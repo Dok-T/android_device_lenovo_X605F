@@ -1,0 +1,53 @@
+Date: Sun, 27 Dec 2026 21:00:00 +0000
+Subject: [PATCH] fsgen: 32-bit libraries go to lib, not to lib64
+
+fsgen makes a module for the files of PRODUCT_COPY_FILES. For system/lib, that module
+installs into lib64 on a 64-bit device, so a library that exists in both sizes stops
+the build: "packaging conflict at lib64/...". 62 libraries of the TB-X605F do.
+Take the prebuilt_lib module that later versions have (lineage-23.2):
+https://github.com/LineageOS/android_build_soong/blob/lineage-23.2/etc/prebuilt_etc.go
+Checked with the 2668 files of this tablet in a test of build/soong: each file goes
+where it is asked, and nothing is left out.
+---
+--- a/etc/prebuilt_etc.go
++++ b/etc/prebuilt_etc.go
+@@ -89,6 +89,7 @@ func RegisterPrebuiltEtcBuildComponents(ctx android.RegistrationContext) {
+ 	ctx.RegisterModuleType("prebuilt_system", PrebuiltSystemFactory)
+ 	ctx.RegisterModuleType("prebuilt_first_stage_ramdisk", PrebuiltFirstStageRamdiskFactory)
+ 	ctx.RegisterModuleType("prebuilt_any", PrebuiltAnyFactory)
++	ctx.RegisterModuleType("prebuilt_lib", PrebuiltLibFactory)
+ 
+ 	ctx.RegisterModuleType("prebuilt_defaults", defaultsFactory)
+ 
+@@ -853,6 +854,20 @@ func PrebuiltRenderScriptBitcodeFactory() android.Module {
+ 	return module
+ }
+ 
++// prebuilt_lib installs a prebuilt file to <partition>/lib directory for system
++// image.
++// If soc_specific property is set to true, the prebuilt file is installed to the
++// vendor <partition>/lib directory for vendor image.
++func PrebuiltLibFactory() android.Module {
++	module := &PrebuiltEtc{}
++	module.socInstallDirBase = "lib"
++	InitPrebuiltEtcModule(module, "lib")
++	// This module is device-only
++	android.InitAndroidArchModule(module, android.DeviceSupported, android.MultilibFirst)
++	android.InitDefaultableModule(module)
++	return module
++}
++
+ // prebuilt_rfsa installs a firmware file that will be available through Qualcomm's RFSA
+ // to the <partition>/lib/rfsa directory.
+ func PrebuiltRFSAFactory() android.Module {
+--- a/fsgen/prebuilt_etc_modules_gen.go
++++ b/fsgen/prebuilt_etc_modules_gen.go
+@@ -202,7 +202,7 @@ var (
+ 		"first_stage_ramdisk": etc.PrebuiltFirstStageRamdiskFactory,
+ 		"fonts":               etc.PrebuiltFontFactory,
+ 		"framework":           etc.PrebuiltFrameworkFactory,
+-		"lib":                 etc.PrebuiltRenderScriptBitcodeFactory,
++		"lib":                 etc.PrebuiltLibFactory,
+ 		"lib64":               etc.PrebuiltRenderScriptBitcodeFactory,
+ 		"lib/rfsa":            etc.PrebuiltRFSAFactory,
+ 		"media":               etc.PrebuiltMediaFactory,
