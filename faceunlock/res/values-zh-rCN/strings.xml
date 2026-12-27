@@ -3,6 +3,8 @@
     <string name="app_name">人脸解锁</string>
     <string name="app_summary">用面部打开平板电脑</string>
     <string name="use">使用面部解锁</string>
+    <string name="use_in_apps">在其他应用中使用</string>
+    <string name="use_in_apps_summary">用于向 Android 确认您身份的应用。需要强生物识别的应用（例如许多银行应用）仍会拒绝您的面孔。 Android 9 会将其称为指纹：请看向平板电脑。</string>
     <string name="add_face">添加您的面部</string>
     <string name="add_face_summary">注视前置摄像头几秒钟</string>
     <string name="improve">提高识别率</string>

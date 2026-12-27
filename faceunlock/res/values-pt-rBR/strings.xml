@@ -3,6 +3,8 @@
     <string name="app_name">Desbloqueio facial</string>
     <string name="app_summary">Abra o tablet com o rosto</string>
     <string name="use">Desbloquear com o rosto</string>
+    <string name="use_in_apps">Usar em outros apps</string>
+    <string name="use_in_apps_summary">Para apps que perguntam ao Android quem é você. Os que exigem uma biometria forte, como muitos bancos, continuarão recusando seu rosto. O Android 9 chama isso de impressão digital: olhe para o tablet.</string>
     <string name="add_face">Adicionar seu rosto</string>
     <string name="add_face_summary">Olhe para a câmera frontal por alguns segundos</string>
     <string name="improve">Melhorar o reconhecimento</string>

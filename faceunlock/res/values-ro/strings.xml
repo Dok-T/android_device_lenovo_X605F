@@ -3,6 +3,8 @@
     <string name="app_name">Deblocare facială</string>
     <string name="app_summary">Deschide tableta cu fața</string>
     <string name="use">Deblochează cu fața</string>
+    <string name="use_in_apps">Folosește în alte aplicații</string>
+    <string name="use_in_apps_summary">Pentru aplicațiile care întreabă Android cine ești. Cele care cer o biometrie puternică, cum sunt multe bănci, îți vor refuza în continuare fața. Android 9 îi spune amprentă: privește spre tabletă.</string>
     <string name="add_face">Adaugă fața ta</string>
     <string name="add_face_summary">Privește câteva secunde spre camera frontală</string>
     <string name="improve">Îmbunătățește recunoașterea</string>

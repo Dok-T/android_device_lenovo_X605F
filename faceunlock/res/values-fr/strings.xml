@@ -3,6 +3,8 @@
     <string name="app_name">Déverrouillage par le visage</string>
     <string name="app_summary">Ouvrir la tablette avec le visage</string>
     <string name="use">Déverrouiller avec le visage</string>
+    <string name="use_in_apps">Utiliser dans les autres applications</string>
+    <string name="use_in_apps_summary">Pour les applications qui demandent à Android qui vous êtes. Celles qui exigent une biométrie forte, comme beaucoup de banques, refuseront toujours votre visage. Android 9 parle d’empreinte : regardez la tablette.</string>
     <string name="add_face">Ajouter votre visage</string>
     <string name="add_face_summary">Regardez la caméra avant pendant quelques secondes</string>
     <string name="improve">Améliorer la reconnaissance</string>

@@ -3,6 +3,8 @@
     <string name="app_name">Разблокировка по лицу</string>
     <string name="app_summary">Открывайте планшет лицом</string>
     <string name="use">Разблокировать по лицу</string>
+    <string name="use_in_apps">Использовать в других приложениях</string>
+    <string name="use_in_apps_summary">Для приложений, которые спрашивают у Android, кто вы. Приложения, которым нужна надёжная биометрия, например многие банки, по-прежнему не примут ваше лицо. Android 9 называет это отпечатком пальца: посмотрите на планшет.</string>
     <string name="add_face">Добавить лицо</string>
     <string name="add_face_summary">Смотрите в переднюю камеру несколько секунд</string>
     <string name="improve">Улучшить распознавание</string>

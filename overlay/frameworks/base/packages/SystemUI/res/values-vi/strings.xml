@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The biometric sensor for apps is the face, see AppFingerprintDaemon in patches/frameworks/base -->
+<resources>
+    <string name="fingerprint_dialog_touch_sensor">Hãy nhìn vào máy tính bảng</string>
+    <string name="accessibility_fingerprint_dialog_fingerprint_icon">Mở khóa bằng khuôn mặt</string>
+</resources>

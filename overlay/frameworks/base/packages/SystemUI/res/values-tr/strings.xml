@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The biometric sensor for apps is the face, see AppFingerprintDaemon in patches/frameworks/base -->
+<resources>
+    <string name="fingerprint_dialog_touch_sensor">Tablete bakın</string>
+    <string name="accessibility_fingerprint_dialog_fingerprint_icon">Yüzle kilit açma</string>
+</resources>

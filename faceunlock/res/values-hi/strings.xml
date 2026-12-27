@@ -3,6 +3,8 @@
     <string name="app_name">चेहरे से अनलॉक</string>
     <string name="app_summary">अपने चेहरे से टैबलेट खोलें</string>
     <string name="use">अपने चेहरे से अनलॉक करें</string>
+    <string name="use_in_apps">दूसरे ऐप्लिकेशन में इस्तेमाल करें</string>
+    <string name="use_in_apps_summary">उन ऐप्लिकेशन के लिए जो Android से आपकी पहचान पूछते हैं। जिन्हें मज़बूत बायोमेट्रिक चाहिए, जैसे कई बैंक, वे आपका चेहरा स्वीकार नहीं करेंगे। Android 9 इसे फ़िंगरप्रिंट कहता है: टैबलेट की ओर देखें।</string>
     <string name="add_face">अपना चेहरा जोड़ें</string>
     <string name="add_face_summary">कुछ सेकंड तक सामने वाले कैमरे को देखें</string>
     <string name="improve">पहचान बेहतर करें</string>

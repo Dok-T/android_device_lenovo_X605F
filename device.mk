@@ -343,6 +343,11 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     X605FFaceUnlock
 
+# Starts the fingerprint service of Android, which asks X605FFaceUnlock for the apps that want a biometric: see
+# AppFingerprintDaemon in patches/frameworks/base. Android 9 has no other kind of biometric.
+PRODUCT_COPY_FILES += \
+    frameworks/native/data/etc/android.hardware.fingerprint.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.fingerprint.xml
+
 # System Properties
 -include $(LOCAL_PATH)/system_prop.mk
 

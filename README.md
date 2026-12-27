@@ -102,6 +102,7 @@ Battery | capacity, cycles, current, voltage, temperature, charge limit, charge 
 - The app stores each choice in a `persist.x605f.*` property. `parts/init.x605f.settings.rc` writes it to the kernel, at the end of the boot and at each change.
 - After three failed starts in a row, the settings are not applied until the user asks for it.
 - `hardware/light/` is the light service: it mixes the red, green and blue LEDs, plays the effects and reads `persist.x605f.led.*`.
+- "Use in other apps" is for the apps that only ask who is there. Android 9 knows no other biometric than the fingerprint, so apps talk about a fingerprint. Apps with keys that need a biometric, like many banks, refuse the face: nothing runs in the secure hardware, so Android gets no proof to open these keys. Compiled and simulated on a PC, not tested on the tablet.
 - Tested on a PC only (Robolectric tests of the app, unit tests of the light service). Not tested on the tablet.
 
 ## Face unlock
@@ -112,6 +113,7 @@ part | role
 ----:|:----
 `jni/` | small engine for the models: YuNet finds the face, SFace measures it, MiniFASNet looks for the signs of a photo or a screen
 `FaceTrustService` | Android trust agent: looks for the owner for 8 seconds when the screen turns on, never when another app uses a camera
+`AppCheckService` | one look for an app that asks Android for a biometric, through `AppFingerprintDaemon` in the fingerprint service of Android (`patches/frameworks/base`). Off until "Use in other apps" is on
 `LockHint` | says on the lock screen what happens: looking, not recognized, camera in use, code needed. A tap tries again
 `SetupActivity` | the step of the setup wizard: asks for a screen lock, or its code, then opens `EnrollActivity`
 `EnrollActivity` | takes 10 samples, up to three looks (glasses, beard, other light)

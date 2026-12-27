@@ -1,0 +1,364 @@
+From: DokT <11333193+Dok-T@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 04:22:52 +0000
+Subject: [PATCH] FingerprintService: let the X605FFaceUnlock app be the sensor
+
+BiometricPrompt of Android 9 only knows fingerprint sensors and this tablet has
+none. When the system has the X605FFaceUnlock app, FingerprintService uses
+AppFingerprintDaemon, which binds to this app for each look: it searches the
+owner with the front camera.
+
+The app only says yes or no. There is no authenticator ID and no auth token,
+because nothing runs in the secure environment, so keys that need a fingerprint
+still refuse the face. Five other faces or photos lock it for 30 seconds, twenty
+until the screen lock is used.
+
+The lock screen does not use it: the trust agent of the app already does that.
+---
+--- a/packages/SystemUI/src/com/android/keyguard/KeyguardUpdateMonitor.java
++++ b/packages/SystemUI/src/com/android/keyguard/KeyguardUpdateMonitor.java
+@@ -1256,9 +1256,8 @@
+         mDreamManager = IDreamManager.Stub.asInterface(
+                 ServiceManager.getService(DreamService.DREAM_SERVICE));
+ 
+-        if (mContext.getPackageManager().hasSystemFeature(PackageManager.FEATURE_FINGERPRINT)) {
+-            mFpm = (FingerprintManager) context.getSystemService(Context.FINGERPRINT_SERVICE);
+-        }
++        // The only sensor is the face for other apps. On the lock screen, the trust agent of the
++        // X605FFaceUnlock app already looks for the owner: mFpm stays null.
+         updateFingerprintListeningState();
+         if (mFpm != null) {
+             mFpm.addLockoutResetCallback(mLockoutResetCallback);
+--- a/services/core/java/com/android/server/fingerprint/AppFingerprintDaemon.java
++++ b/services/core/java/com/android/server/fingerprint/AppFingerprintDaemon.java
+@@ -0,0 +1,309 @@
++/*
++ * Copyright (C) 2026 The LineageOS Project
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package com.android.server.fingerprint;
++
++import android.app.KeyguardManager;
++import android.content.ComponentName;
++import android.content.Context;
++import android.content.Intent;
++import android.content.ServiceConnection;
++import android.content.pm.ApplicationInfo;
++import android.content.pm.PackageManager;
++import android.hardware.biometrics.fingerprint.V2_1.FingerprintError;
++import android.hardware.biometrics.fingerprint.V2_1.IBiometricsFingerprint;
++import android.hardware.biometrics.fingerprint.V2_1.IBiometricsFingerprintClientCallback;
++import android.hardware.biometrics.fingerprint.V2_1.RequestStatus;
++import android.hardware.fingerprint.Fingerprint;
++import android.os.Handler;
++import android.os.IBinder;
++import android.os.Looper;
++import android.os.Message;
++import android.os.Messenger;
++import android.os.RemoteException;
++import android.os.SystemClock;
++import android.os.UserHandle;
++import android.util.Slog;
++
++import java.security.SecureRandom;
++import java.util.ArrayList;
++import java.util.List;
++
++/**
++ * Biometric sensor for BiometricPrompt on a tablet that has none: the X605FFaceUnlock app, which is
++ * part of the system, looks for the owner with the front camera. Android 9 only knows fingerprints,
++ * so the face takes the place of one.
++ *
++ * This is a convenience, not a strong biometric. Nothing here runs in the secure environment, so
++ * there is no authenticator ID and never an auth token: apps cannot create keys that need a
++ * fingerprint for each use, and the key store does not open such keys after a success here.
++ *
++ * Like a fingerprint sensor, it looks again after another face. FingerprintService counts them and
++ * stops after five. Everything about a check happens on the main thread, like its clients.
++ */
++final class AppFingerprintDaemon extends IBiometricsFingerprint.Stub {
++
++    private static final String TAG = "AppFingerprintDaemon";
++    private static final ComponentName APP = new ComponentName("org.lineageos.x605f.faceunlock",
++            "org.lineageos.x605f.faceunlock.AppCheckService");
++
++    // Same values in AppCheckService
++    private static final int MSG_CHECK = 1;
++    private static final int MSG_RESULT = 2;
++    private static final int RESULT_OWNER = 0;
++    private static final int RESULT_OTHER_FACE = 1;
++    private static final int RESULT_NOBODY = 2;
++    private static final int RESULT_UNAVAILABLE = 3;
++
++    private static final long DEVICE_ID = 1;
++    /** The app keeps all the looks of the owner as one face. */
++    private static final int FACE_ID = 1;
++    /** The app gives up after 8 seconds. It may have to start first. */
++    private static final long TIMEOUT_MS = 15000;
++    /** Nobody in front of the tablet: stop the camera after that. */
++    private static final long NOBODY_MS = 30000;
++    /** Pause before the next look, to read the message. */
++    private static final long AGAIN_MS = 1000;
++
++    private final Context mContext;
++    private final Handler mHandler = new Handler(Looper.getMainLooper());
++    private final Runnable mLook = this::look;
++    private IBiometricsFingerprintClientCallback mCallback;
++    private volatile int mUserId = UserHandle.USER_NULL;
++    private boolean mLooking;
++    private int mLookUserId;
++    private long mNobodyLimit;
++    private Check mCheck;
++
++    AppFingerprintDaemon(Context context) {
++        mContext = context;
++    }
++
++    /** Only the app that comes with the system can say who is in front of the tablet. */
++    static boolean isAvailable(Context context) {
++        try {
++            final ApplicationInfo app = context.getPackageManager().getApplicationInfo(
++                    APP.getPackageName(), PackageManager.MATCH_SYSTEM_ONLY
++                            | PackageManager.MATCH_DIRECT_BOOT_AWARE
++                            | PackageManager.MATCH_DIRECT_BOOT_UNAWARE);
++            return app.isSignedWithPlatformKey();
++        } catch (PackageManager.NameNotFoundException e) {
++            return false;
++        }
++    }
++
++    @Override
++    public long setNotify(IBiometricsFingerprintClientCallback callback) {
++        mCallback = callback;
++        return DEVICE_ID;
++    }
++
++    /** Also comes on binder threads */
++    @Override
++    public int setActiveGroup(int userId, String storePath) {
++        if (userId != mUserId) {
++            mUserId = userId;
++            mHandler.post(this::stopCheckOfOtherUser);
++        }
++        return RequestStatus.SYS_OK;
++    }
++
++    @Override
++    public long preEnroll() {
++        return new SecureRandom().nextLong();
++    }
++
++    @Override
++    public int postEnroll() {
++        return RequestStatus.SYS_OK;
++    }
++
++    /** The app already has the face. It asks for this when the owner allows its use in apps. */
++    @Override
++    public int enroll(byte[] hat, int userId, int timeoutSec) throws RemoteException {
++        if (!isSecure()) {
++            return RequestStatus.SYS_EACCES;
++        }
++        mCallback.onEnrollResult(DEVICE_ID, FACE_ID, userId, 0 /* remaining */);
++        return RequestStatus.SYS_OK;
++    }
++
++    /** FingerprintService keeps the list: there is nothing to compare it with. */
++    @Override
++    public int enumerate() throws RemoteException {
++        final int userId = mUserId;
++        final List<Fingerprint> all =
++                FingerprintUtils.getInstance().getFingerprintsForUser(mContext, userId);
++        if (all.isEmpty()) {
++            mCallback.onEnumerate(DEVICE_ID, 0 /* fingerId */, userId, 0 /* remaining */);
++        }
++        for (int i = 0; i < all.size(); i++) {
++            mCallback.onEnumerate(DEVICE_ID, all.get(i).getFingerId(), userId, all.size() - i - 1);
++        }
++        return RequestStatus.SYS_OK;
++    }
++
++    @Override
++    public int remove(int userId, int fingerId) throws RemoteException {
++        mCallback.onRemoved(DEVICE_ID, fingerId == 0 ? FACE_ID : fingerId, userId,
++                0 /* remaining */);
++        return RequestStatus.SYS_OK;
++    }
++
++    /** 0: there is no secure ID to tie keys to. */
++    @Override
++    public long getAuthenticatorId() {
++        return 0;
++    }
++
++    @Override
++    public int authenticate(long operationId, int userId) {
++        stopCheck();
++        if (!isSecure()) {
++            return RequestStatus.SYS_EACCES;
++        }
++        mLooking = true;
++        mLookUserId = mUserId;
++        mNobodyLimit = SystemClock.elapsedRealtime() + NOBODY_MS;
++        mCheck = new Check();
++        if (!mCheck.start()) {
++            stopCheck();
++            return RequestStatus.SYS_EIO;
++        }
++        return RequestStatus.SYS_OK;
++    }
++
++    @Override
++    public int cancel() throws RemoteException {
++        stopCheck();
++        mCallback.onError(DEVICE_ID, FingerprintError.ERROR_CANCELED, 0 /* vendorCode */);
++        return RequestStatus.SYS_OK;
++    }
++
++    private boolean isSecure() {
++        return mContext.getSystemService(KeyguardManager.class).isDeviceSecure(mUserId);
++    }
++
++    private void stopCheck() {
++        mLooking = false;
++        mHandler.removeCallbacks(mLook);
++        if (mCheck != null) {
++            mCheck.stop();
++            mCheck = null;
++        }
++    }
++
++    private void stopCheckOfOtherUser() {
++        if (mLooking && mLookUserId != mUserId) {
++            stopCheck();
++        }
++    }
++
++    private void look() {
++        if (!mLooking || mCheck != null) {
++            return;
++        }
++        mCheck = new Check();
++        if (!mCheck.start()) {
++            onResult(RESULT_UNAVAILABLE);
++        }
++    }
++
++    private void onResult(int result) {
++        stopCheck();
++        Slog.i(TAG, "result " + result);
++        try {
++            switch (result) {
++                case RESULT_OWNER:
++                    // No token: the key store refuses an empty one
++                    mCallback.onAuthenticated(DEVICE_ID, FACE_ID, mUserId, new ArrayList<>());
++                    break;
++                case RESULT_OTHER_FACE:
++                    mNobodyLimit = SystemClock.elapsedRealtime() + NOBODY_MS;
++                    mCallback.onAuthenticated(DEVICE_ID, 0 /* fingerId */, mUserId,
++                            new ArrayList<>());
++                    lookAgain();
++                    break;
++                case RESULT_NOBODY:
++                    if (SystemClock.elapsedRealtime() < mNobodyLimit) {
++                        lookAgain();
++                        break;
++                    }
++                    // Fall through: the message only says to try again
++                default:
++                    mCallback.onError(DEVICE_ID, FingerprintError.ERROR_UNABLE_TO_PROCESS,
++                            0 /* vendorCode */);
++                    break;
++            }
++        } catch (RemoteException e) {
++            // The callback is in this process
++            Slog.e(TAG, "result", e);
++        }
++    }
++
++    private void lookAgain() {
++        mLooking = true;
++        mHandler.postDelayed(mLook, AGAIN_MS);
++    }
++
++    /** One look at the front camera. The app only runs for that long. */
++    private final class Check implements ServiceConnection {
++
++        private final int mCheckedUserId = mUserId;
++        private final Runnable mTimeout = () -> finish(RESULT_UNAVAILABLE);
++        private final Messenger mReplies = new Messenger(new Handler(Looper.getMainLooper()) {
++            @Override
++            public void handleMessage(Message message) {
++                if (message.what == MSG_RESULT) {
++                    finish(message.arg1);
++                }
++            }
++        });
++
++        boolean start() {
++            mHandler.postDelayed(mTimeout, TIMEOUT_MS);
++            // In the foreground, or Android would not let it use the camera
++            return mContext.bindServiceAsUser(new Intent().setComponent(APP), this,
++                    Context.BIND_AUTO_CREATE | Context.BIND_FOREGROUND_SERVICE,
++                    UserHandle.of(mCheckedUserId));
++        }
++
++        void stop() {
++            mHandler.removeCallbacks(mTimeout);
++            mContext.unbindService(this);
++        }
++
++        private void finish(int result) {
++            // A result only counts for the user who was asked for
++            if (mCheck == this && mCheckedUserId == mUserId) {
++                onResult(result);
++            }
++        }
++
++        @Override
++        public void onServiceConnected(ComponentName name, IBinder service) {
++            if (mCheck != this) {
++                return;
++            }
++            final Message message = Message.obtain(null, MSG_CHECK);
++            message.replyTo = mReplies;
++            try {
++                new Messenger(service).send(message);
++            } catch (RemoteException e) {
++                finish(RESULT_UNAVAILABLE);
++            }
++        }
++
++        @Override
++        public void onServiceDisconnected(ComponentName name) {
++            finish(RESULT_UNAVAILABLE);
++        }
++
++        @Override
++        public void onNullBinding(ComponentName name) {
++            finish(RESULT_UNAVAILABLE);
++        }
++    }
++}
+--- a/services/core/java/com/android/server/fingerprint/FingerprintService.java
++++ b/services/core/java/com/android/server/fingerprint/FingerprintService.java
+@@ -290,7 +290,8 @@
+         if (mDaemon == null) {
+             Slog.v(TAG, "mDaemon was null, reconnect to fingerprint");
+             try {
+-                mDaemon = IBiometricsFingerprint.getService();
++                mDaemon = AppFingerprintDaemon.isAvailable(mContext)
++                        ? new AppFingerprintDaemon(mContext) : IBiometricsFingerprint.getService();
+             } catch (java.util.NoSuchElementException e) {
+                 // Service doesn't exist or cannot be opened. Logged below.
+             } catch (RemoteException e) {
+@@ -1603,7 +1604,8 @@
+                     }
+ 
+                     File fpDir = new File(baseDir, FP_DATA_DIR);
+-                    if (!fpDir.exists()) {
++                    // The app keeps its data itself
++                    if (!(daemon instanceof AppFingerprintDaemon) && !fpDir.exists()) {
+                         if (!fpDir.mkdir()) {
+                             Slog.v(TAG, "Cannot make directory: " + fpDir.getAbsolutePath());
+                             return;

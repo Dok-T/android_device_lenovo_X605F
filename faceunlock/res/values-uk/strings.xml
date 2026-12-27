@@ -3,6 +3,8 @@
     <string name="app_name">Розблокування обличчям</string>
     <string name="app_summary">Відкривайте планшет обличчям</string>
     <string name="use">Розблоковувати обличчям</string>
+    <string name="use_in_apps">Використовувати в інших застосунках</string>
+    <string name="use_in_apps_summary">Для застосунків, які запитують в Android, хто ви. Застосунки, яким потрібна надійна біометрія, як-от багато банків, і далі не прийматимуть ваше обличчя. Android 9 називає це відбитком пальця: подивіться на планшет.</string>
     <string name="add_face">Додати обличчя</string>
     <string name="add_face_summary">Дивіться в передню камеру кілька секунд</string>
     <string name="improve">Покращити розпізнавання</string>
