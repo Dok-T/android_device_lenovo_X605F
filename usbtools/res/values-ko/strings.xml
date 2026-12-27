@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="app_name">USB 도구</string>
+    <string name="app_summary">태블릿을 PC의 키보드, 드라이브 또는 웹캠으로 사용</string>
+    <string name="off">꺼짐</string>
+    <string name="off_summary">PC에 표시할 항목을 선택한 다음 USB 케이블을 연결하세요</string>
+    <string name="keyboard">키보드 및 마우스</string>
+    <string name="keyboard_summary">태블릿에서 PC에 입력하고 포인터를 움직입니다</string>
+    <string name="layout">PC 키보드 레이아웃</string>
+    <string name="drive">USB 드라이브</string>
+    <string name="drive_summary">ISO 또는 IMG 파일로 PC를 시작합니다</string>
+    <string name="writable">PC에서 쓰기 허용</string>
+    <string name="writable_summary">PC가 파일을 변경할 수 있습니다. ISO 파일은 읽기 전용입니다</string>
+    <string name="webcam">웹캠</string>
+    <string name="webcam_summary">PC에 카메라 화면이 표시됩니다(소리 없음)</string>
+    <string name="front_camera">전면 카메라</string>
+    <string name="connected">PC에서 태블릿을 사용하는 중</string>
+    <string name="waiting">PC를 기다리는 중</string>
+    <string name="stop">중지</string>
+    <string name="error_start">USB 포트를 사용할 수 없습니다</string>
+    <string name="error_file">이 파일은 드라이브로 사용할 수 없습니다</string>
+    <string name="error_camera">카메라를 사용할 수 없습니다</string>
+    <string name="camera_needed">웹캠을 사용하려면 카메라 권한이 필요합니다</string>
+    <string name="left_click">왼쪽</string>
+    <string name="right_click">오른쪽</string>
+    <string name="info">이 기능을 사용하는 동안 파일 전송과 USB 디버깅이 중지됩니다.</string>
+</resources>

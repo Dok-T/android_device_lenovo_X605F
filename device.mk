@@ -339,6 +339,15 @@ CREATE_SYMLINKS += \
 PRODUCT_PACKAGES += \
     X605FSettings
 
+# The tablet as a keyboard, a drive or a webcam for a PC
+PRODUCT_PACKAGES += \
+    X605FUsbTools \
+    x605f_usbd
+
+# Firmware of USB Wi-Fi and Ethernet adapters
+PRODUCT_COPY_FILES += \
+    $(call find-copy-subdir-files,*,$(LOCAL_PATH)/prebuilt/usb-wifi-firmware,$(TARGET_COPY_OUT_VENDOR)/firmware)
+
 # Face unlock with the front camera
 PRODUCT_PACKAGES += \
     X605FFaceUnlock

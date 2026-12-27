@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="app_name">Strumenti USB</string>
+    <string name="app_summary">Usa il tablet come tastiera, unità o webcam per un PC</string>
+    <string name="off">Disattivato</string>
+    <string name="off_summary">Scegli cosa vedrà il PC, poi collega il cavo USB</string>
+    <string name="keyboard">Tastiera e mouse</string>
+    <string name="keyboard_summary">Scrivi e muovi il puntatore del PC dal tablet</string>
+    <string name="layout">Layout della tastiera del PC</string>
+    <string name="drive">Unità USB</string>
+    <string name="drive_summary">Avvia un PC da un file ISO o IMG</string>
+    <string name="writable">Consenti al PC di scrivere</string>
+    <string name="writable_summary">Il PC può modificare il file. I file ISO restano di sola lettura</string>
+    <string name="webcam">Webcam</string>
+    <string name="webcam_summary">Il PC vede l\'immagine della fotocamera, senza audio</string>
+    <string name="front_camera">Fotocamera anteriore</string>
+    <string name="connected">Il PC usa il tablet</string>
+    <string name="waiting">In attesa del PC</string>
+    <string name="stop">Interrompi</string>
+    <string name="error_start">Impossibile usare la porta USB</string>
+    <string name="error_file">Questo file non può essere usato come unità</string>
+    <string name="error_camera">Impossibile usare la fotocamera</string>
+    <string name="camera_needed">La webcam richiede l\'autorizzazione per la fotocamera</string>
+    <string name="left_click">Sinistro</string>
+    <string name="right_click">Destro</string>
+    <string name="info">Il trasferimento di file e il debug USB si interrompono mentre una di queste funzioni è attiva.</string>
+</resources>

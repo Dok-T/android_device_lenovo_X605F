@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="app_name">Công cụ USB</string>
+    <string name="app_summary">Dùng máy tính bảng làm bàn phím, ổ đĩa hoặc webcam cho PC</string>
+    <string name="off">Đang tắt</string>
+    <string name="off_summary">Chọn nội dung PC sẽ thấy rồi cắm cáp USB</string>
+    <string name="keyboard">Bàn phím và chuột</string>
+    <string name="keyboard_summary">Nhập và di chuyển con trỏ trên PC từ máy tính bảng</string>
+    <string name="layout">Bố cục bàn phím của PC</string>
+    <string name="drive">Ổ USB</string>
+    <string name="drive_summary">Khởi động PC từ tệp ISO hoặc IMG</string>
+    <string name="writable">Cho phép PC ghi</string>
+    <string name="writable_summary">PC có thể thay đổi tệp. Tệp ISO vẫn chỉ đọc</string>
+    <string name="webcam">Webcam</string>
+    <string name="webcam_summary">PC thấy hình ảnh của máy ảnh, không có âm thanh</string>
+    <string name="front_camera">Máy ảnh trước</string>
+    <string name="connected">PC đang dùng máy tính bảng</string>
+    <string name="waiting">Đang chờ PC</string>
+    <string name="stop">Dừng</string>
+    <string name="error_start">Không thể dùng cổng USB</string>
+    <string name="error_file">Không thể dùng tệp này làm ổ đĩa</string>
+    <string name="error_camera">Không thể dùng máy ảnh</string>
+    <string name="camera_needed">Webcam cần quyền truy cập máy ảnh</string>
+    <string name="left_click">Trái</string>
+    <string name="right_click">Phải</string>
+    <string name="info">Tính năng truyền tệp và gỡ lỗi USB sẽ dừng khi một trong các chức năng này đang bật.</string>
+</resources>

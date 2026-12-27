@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="app_name">USB tools</string>
+    <string name="app_summary">Use the tablet as a keyboard, a drive or a webcam for a PC</string>
+    <string name="off">Off</string>
+    <string name="off_summary">Choose what the PC sees, then connect the USB cable</string>
+    <string name="keyboard">Keyboard and mouse</string>
+    <string name="keyboard_summary">Type and point on the PC from the tablet</string>
+    <string name="layout">Keyboard layout of the PC</string>
+    <string name="drive">USB drive</string>
+    <string name="drive_summary">Start a PC from an ISO or IMG file</string>
+    <string name="writable">Let the PC write</string>
+    <string name="writable_summary">The PC can change the file. ISO files stay read-only</string>
+    <string name="webcam">Webcam</string>
+    <string name="webcam_summary">The PC sees the picture of the camera, without sound</string>
+    <string name="front_camera">Front camera</string>
+    <string name="connected">The PC uses the tablet</string>
+    <string name="waiting">Waiting for the PC</string>
+    <string name="stop">Stop</string>
+    <string name="error_start">The USB port could not be used</string>
+    <string name="error_file">This file cannot be used as a drive</string>
+    <string name="error_camera">The camera could not be used</string>
+    <string name="camera_needed">The webcam needs the camera permission</string>
+    <string name="left_click">Left</string>
+    <string name="right_click">Right</string>
+    <string name="info">File transfer and USB debugging stop while one of these is on.</string>
+</resources>

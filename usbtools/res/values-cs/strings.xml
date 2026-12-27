@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="app_name">Nástroje USB</string>
+    <string name="app_summary">Použijte tablet jako klávesnici, disk nebo webkameru pro počítač</string>
+    <string name="off">Vypnuto</string>
+    <string name="off_summary">Zvolte, co počítač uvidí, a připojte kabel USB</string>
+    <string name="keyboard">Klávesnice a myš</string>
+    <string name="keyboard_summary">Pište a ovládejte ukazatel na počítači z tabletu</string>
+    <string name="layout">Rozložení klávesnice počítače</string>
+    <string name="drive">Disk USB</string>
+    <string name="drive_summary">Spusťte počítač ze souboru ISO nebo IMG</string>
+    <string name="writable">Povolit počítači zápis</string>
+    <string name="writable_summary">Počítač může soubor měnit. Soubory ISO zůstávají jen pro čtení</string>
+    <string name="webcam">Webkamera</string>
+    <string name="webcam_summary">Počítač vidí obraz fotoaparátu, bez zvuku</string>
+    <string name="front_camera">Přední fotoaparát</string>
+    <string name="connected">Počítač tablet používá</string>
+    <string name="waiting">Čeká se na počítač</string>
+    <string name="stop">Zastavit</string>
+    <string name="error_start">Port USB nelze použít</string>
+    <string name="error_file">Tento soubor nelze použít jako disk</string>
+    <string name="error_camera">Fotoaparát nelze použít</string>
+    <string name="camera_needed">Webkamera potřebuje oprávnění k fotoaparátu</string>
+    <string name="left_click">Levé</string>
+    <string name="right_click">Pravé</string>
+    <string name="info">Když je některá funkce zapnutá, přenos souborů a ladění USB nefungují.</string>
+</resources>

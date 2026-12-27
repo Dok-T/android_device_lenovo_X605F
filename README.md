@@ -105,6 +105,20 @@ Battery | capacity, cycles, current, voltage, temperature, charge limit, charge 
 - "Use in other apps" is for the apps that only ask who is there. Android 9 knows no other biometric than the fingerprint, so apps talk about a fingerprint. Apps with keys that need a biometric, like many banks, refuse the face: nothing runs in the secure hardware, so Android gets no proof to open these keys. Compiled and simulated on a PC, not tested on the tablet.
 - Tested on a PC only (Robolectric tests of the app, unit tests of the light service). Not tested on the tablet.
 
+## USB
+
+`usbtools/` adds "USB tools" to the apps and to the connected devices of the Android settings. The tablet becomes one of these for a PC:
+
+- a keyboard and a mouse, with the US, UK, French, German and Spanish layouts;
+- a USB drive that starts the PC from an ISO or IMG file. ISO files without a hard disk part are shown as a CD drive;
+- a webcam, 1280x720 or 640x480, without sound.
+
+The `x605f_usbd` daemon takes the USB port from Android for this, and gives it back at the end: file transfer and USB debugging stop meanwhile. Needs the 4.19 kernel.
+
+With the 4.19 kernel, USB Wi-Fi adapters get a `wlanusb0` interface. Android 9 and 10 only manage the internal Wi-Fi: these adapters are for root tools. Their firmware is in `prebuilt/usb-wifi-firmware/`.
+
+Tested on a PC only: the app with Robolectric on Android 9 and 10, the daemon with the 4.19 kernel in QEMU against a virtual computer (keyboard, mouse, CD drive, USB drive, webcam). Not tested on the tablet.
+
 ## Face unlock
 
 `faceunlock/` adds "Face unlock" to Settings > Security, and a patch of the Settings app lists it with the pattern, the PIN and the password. A patch of the setup wizard offers it at the first start: screen lock, then face. It works on the tablet only, without Google services: no network permission, no picture kept, only 128 numbers for each sample of the face.

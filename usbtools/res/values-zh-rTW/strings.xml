@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="app_name">USB 工具</string>
+    <string name="app_summary">將平板電腦當成電腦的鍵盤、隨身碟或網路攝影機</string>
+    <string name="off">已關閉</string>
+    <string name="off_summary">選擇電腦看到的裝置，然後連接 USB 傳輸線</string>
+    <string name="keyboard">鍵盤和滑鼠</string>
+    <string name="keyboard_summary">在平板電腦上為電腦打字和移動游標</string>
+    <string name="layout">電腦的鍵盤配置</string>
+    <string name="drive">USB 隨身碟</string>
+    <string name="drive_summary">使用 ISO 或 IMG 檔案啟動電腦</string>
+    <string name="writable">允許電腦寫入</string>
+    <string name="writable_summary">電腦可以變更檔案。ISO 檔案一律為唯讀</string>
+    <string name="webcam">網路攝影機</string>
+    <string name="webcam_summary">電腦可看到相機畫面，沒有聲音</string>
+    <string name="front_camera">前置鏡頭</string>
+    <string name="connected">電腦正在使用平板電腦</string>
+    <string name="waiting">正在等待電腦</string>
+    <string name="stop">停止</string>
+    <string name="error_start">無法使用 USB 連接埠</string>
+    <string name="error_file">這個檔案無法當成隨身碟</string>
+    <string name="error_camera">無法使用相機</string>
+    <string name="camera_needed">網路攝影機需要相機權限</string>
+    <string name="left_click">左鍵</string>
+    <string name="right_click">右鍵</string>
+    <string name="info">啟用其中一項功能時，檔案傳輸和 USB 偵錯會停止。</string>
+</resources>

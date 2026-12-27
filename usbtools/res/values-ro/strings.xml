@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="app_name">Instrumente USB</string>
+    <string name="app_summary">Folosiți tableta ca tastatură, unitate sau cameră web pentru un PC</string>
+    <string name="off">Dezactivat</string>
+    <string name="off_summary">Alegeți ce va vedea PC-ul, apoi conectați cablul USB</string>
+    <string name="keyboard">Tastatură și mouse</string>
+    <string name="keyboard_summary">Scrieți și mutați cursorul pe PC de pe tabletă</string>
+    <string name="layout">Aspectul tastaturii PC-ului</string>
+    <string name="drive">Unitate USB</string>
+    <string name="drive_summary">Porniți un PC dintr-un fișier ISO sau IMG</string>
+    <string name="writable">Permiteți PC-ului să scrie</string>
+    <string name="writable_summary">PC-ul poate modifica fișierul. Fișierele ISO rămân doar pentru citire</string>
+    <string name="webcam">Cameră web</string>
+    <string name="webcam_summary">PC-ul vede imaginea camerei, fără sunet</string>
+    <string name="front_camera">Camera frontală</string>
+    <string name="connected">PC-ul folosește tableta</string>
+    <string name="waiting">Se așteaptă PC-ul</string>
+    <string name="stop">Opriți</string>
+    <string name="error_start">Portul USB nu a putut fi folosit</string>
+    <string name="error_file">Acest fișier nu poate fi folosit ca unitate</string>
+    <string name="error_camera">Camera nu a putut fi folosită</string>
+    <string name="camera_needed">Camera web are nevoie de permisiunea pentru cameră</string>
+    <string name="left_click">Stânga</string>
+    <string name="right_click">Dreapta</string>
+    <string name="info">Transferul de fișiere și remedierea erorilor prin USB se opresc cât timp una dintre aceste funcții este activă.</string>
+</resources>
