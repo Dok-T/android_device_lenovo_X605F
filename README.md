@@ -13,9 +13,35 @@ Analysis of the whole source tree | passes in the CI, [run 51514082654](https://
 SELinux policy with its `neverallow` rules, light service, touch service, libinit | compiled in the same run, never executed
 `system`, `vendor` and `boot`, without the Lenovo files | compiled in the CI, [run 51686452157](https://github.com/Dok-T/android_device_lenovo_X605F/actions/runs/51686452157), interfaces declared compatible
 ROM with the Lenovo files, signed | written (`rom` input of the workflow, `tools/ci/rom.sh`), never run
+Additions of the LineageOS 17.1 ROM (next section) | checked on a PC, not compiled by the CI yet
 Start on the tablet | to do
 
-Not ported yet, the files are here but not built: `parts/` (tablet settings), `viper/`, `ksu-next/`, `bootanimation/`, `x605l/` (4G model). The `Android.mk` of this folder keeps the build away from them.
+### What this tree adds
+
+addition | where | on Android 15
+:--------|:------|:-------------
+Tablet settings: profiles, screen, sound, memory | `parts/` | the charge limit is gone, LineageOS has its own
+Tablet as a keyboard, a USB drive or a webcam for a PC | `usbtools/` | the daemon is in `vendor`: Android keeps the USB gadget from the system image
+CD and DVD drives, audio CD player | `cdplayer/`, `patches/system/vold` | LineageOS 22.2 reads a disc that already turns when the drive is plugged in. The patch adds the change of disc and the eject button
+Face unlock | `faceunlock/`, `patches/frameworks/base/0004` | the application is the face sensor of Android: lock screen, Settings, setup wizard and applications use it as they are. Weak biometric (class 2): applications that ask for a strong one, such as many banks, refuse it
+ViPER4Android | `viper/` | replaces AudioFX
+KernelSU Next manager | `ksu-next/` |
+Restart to EDL | `patches/frameworks/base/0001`, `overlay-lineage/` |
+Charging current and voltage on the lock screen | `patches/frameworks/base/0002` |
+Landscape boot animation | `patches/vendor/lineage` | changes the script of LineageOS
+Firmware of USB Wi-Fi adapters | `prebuilt/usb-wifi-firmware/` |
+Wi-Fi country of the tablet, for the 5 GHz hotspot | `rootdir/bin/init.x605f.persist.sh` |
+
+LineageOS 22.2 already has these, so nothing is added: charge limit (`vendor.lineage.health`), hotspot band, touch gestures, extended restart menu, aptX and aptX HD, RGB LED settings. Its FM radio application turns with the tablet and has its own speaker button.
+
+Left out:
+
+- **KSM**, the sharing of identical memory pages. The C library of Android 15 does not mark memory for it any more, so it would find nothing to share.
+- **`x605l/`**, the 4G model TB-X605L. Its radio service speaks version 1.2 of the radio interface and Android 15 needs [1.4 or later](https://github.com/LineageOS/android_frameworks_opt_telephony/blob/lineage-22.2/src/java/com/android/internal/telephony/RIL.java). The files are here but not built.
+
+### Updates
+
+The Updater of LineageOS reads [`22.2/X605F.json`](https://github.com/Dok-T/android_device_lenovo_X605F/blob/ota/22.2/X605F.json) of the `ota` branch. The publish job adds each ROM to it, except the ROMs for the first starts (`bringup`): the update channel must not give a ROM with ADB open.
 
 ### Changes of the Android sources
 
@@ -27,6 +53,8 @@ project | change | without it
 `frameworks/native` | `Parcel` keeps the size of Android 9 | memory of the camera service overwritten
 `system/libhidl` | the constructor tables of Android 9 are back | 16 services do not start, with Bluetooth, GPS and display colours
 `system/core` | the vendor `libcutils` loads `libprocessgroup` | the GPS service does not start
+
+The other patches belong to the additions above.
 
 The first line of each patch is its date. Change it when you change the patch, otherwise a build that goes on from an older state does not compile the file again.
 
