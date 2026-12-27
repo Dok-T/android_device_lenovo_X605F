@@ -40,7 +40,7 @@ adb shell getprop ro.boot.wificountrycode
 
 ## WPA3 on 17.1
 
-`wpa_supplicant` has `CONFIG_SAE` and the 4.19 driver announces SAE. Nothing proves that the firmware of the chip does it, and LineageOS turns it off on phones with the same driver. So:
+`wpa_supplicant` has `CONFIG_SAE` and the 4.19 driver announces SAE. The owner reports a working WPA3 connection on the tablet, but `key_mgmt=SAE` was not read in a log yet, and LineageOS turns SAE off on phones with the same driver. So:
 
 - a network that accepts WPA2 and WPA3 is saved as WPA2 (`patches/frameworks/base/0002`);
 - `pmf=0` by default: protected management frames [stop this driver on mixed networks](https://github.com/LineageOS/android_device_fairphone_FP3/commit/fb6f72c538aaf59c31b9297256e99d8d10165ab9). Android still asks for them on a WPA3 network.
