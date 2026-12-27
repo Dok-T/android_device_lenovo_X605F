@@ -37,43 +37,78 @@ final class Webcam {
         }
     }
 
+    /** Between two sizes, a PC closes the webcam for a few milliseconds: the camera stays ours. */
+    private static final int RELEASE_DELAY = 1000;
+    private static final int RETRY_DELAY = 500;
+    private static final int TRIES = 20;
+
     private final HandlerThread mThread = new HandlerThread("Webcam");
     private final Handler mHandler;
     private final Jpeg mJpeg = new Jpeg();
     private final UsbPort mPort;
     private final Display mDisplay;
     private final Runnable mOnLost;
+    private final Camera.CameraInfo mInfo = new Camera.CameraInfo();
     private SurfaceTexture mTexture;
     private Camera mCamera;
-    private int mQuality = QUALITY;
+    private int mQuality;
 
-    Webcam(UsbPort port, Display display, boolean front, int width, int height, int speed, Runnable onLost) {
+    /** One for all the sizes that the PC asks: two of them would take the camera from each other. */
+    Webcam(UsbPort port, Display display, Runnable onLost) {
         mPort = port;
         mDisplay = display;
         mOnLost = onLost;
         mThread.start();
         mHandler = new Handler(mThread.getLooper());
-        mHandler.post(() -> open(front, width, height, speed));
     }
 
-    private void open(boolean front, int width, int height, int speed) {
+    /** The PC opens the webcam, or closes it when all is 0. Only its last word counts. */
+    void show(boolean front, int width, int height, int speed) {
+        mHandler.removeCallbacksAndMessages(null);
+        if (width == 0) {
+            mHandler.post(this::pause);
+            mHandler.postDelayed(this::release, RELEASE_DELAY);
+        } else {
+            mHandler.post(() -> open(front, width, height, speed, TRIES));
+        }
+    }
+
+    private void open(boolean front, int width, int height, int speed, int tries) {
         final int facing = front ? Camera.CameraInfo.CAMERA_FACING_FRONT : Camera.CameraInfo.CAMERA_FACING_BACK;
-        final Camera.CameraInfo info = new Camera.CameraInfo();
         try {
-            for (int id = 0; id < Camera.getNumberOfCameras(); id++) {
-                Camera.getCameraInfo(id, info);
-                if (info.facing == facing) {
+            pause();
+            if (mCamera != null && mInfo.facing != facing) {
+                release();
+            }
+            for (int id = 0; mCamera == null && id < Camera.getNumberOfCameras(); id++) {
+                Camera.getCameraInfo(id, mInfo);
+                if (mInfo.facing == facing) {
                     mCamera = Camera.open(id);
-                    start(info, width, height, speed);
-                    return;
                 }
+            }
+            if (mCamera != null) {
+                // Another app took the camera, for example to unlock the tablet with the face
+                mCamera.setErrorCallback((error, camera) -> {
+                    Log.w(TAG, "webcam: error " + error);
+                    retry(front, width, height, speed, TRIES);
+                });
+                start(mInfo, width, height, speed);
+                return;
             }
             Log.w(TAG, "no camera");
         } catch (RuntimeException | IOException e) {
             Log.w(TAG, "webcam", e);
         }
+        retry(front, width, height, speed, tries - 1);
+    }
+
+    private void retry(boolean front, int width, int height, int speed, int tries) {
         release();
-        mOnLost.run();
+        if (tries == 0) {
+            mOnLost.run();
+        } else {
+            mHandler.postDelayed(() -> open(front, width, height, speed, tries), RETRY_DELAY);
+        }
     }
 
     private void start(Camera.CameraInfo info, int width, int height, int speed) throws IOException {
@@ -95,9 +130,9 @@ final class Webcam {
             parameters.setFocusMode(Camera.Parameters.FOCUS_MODE_CONTINUOUS_VIDEO);
         }
         mCamera.setParameters(parameters);
+        mQuality = QUALITY;
         mTexture = new SurfaceTexture(0);
         mCamera.setPreviewTexture(mTexture);
-        mCamera.setErrorCallback((error, camera) -> mOnLost.run());
         for (int i = 0; i < 3; i++) {
             mCamera.addCallbackBuffer(new byte[width * height * 3 / 2]);
         }
@@ -171,13 +206,10 @@ final class Webcam {
         }
     }
 
-    private void release() {
+    private void pause() {
         if (mCamera != null) {
             mCamera.setPreviewCallbackWithBuffer(null);
-            mCamera.setErrorCallback(null);
             mCamera.stopPreview();
-            mCamera.release();
-            mCamera = null;
         }
         if (mTexture != null) {
             mTexture.release();
@@ -185,7 +217,17 @@ final class Webcam {
         }
     }
 
+    private void release() {
+        if (mCamera != null) {
+            mCamera.setErrorCallback(null);
+            pause();
+            mCamera.release();
+            mCamera = null;
+        }
+    }
+
     void close() {
+        mHandler.removeCallbacksAndMessages(null);
         mHandler.post(this::release);
         mThread.quitSafely();
     }

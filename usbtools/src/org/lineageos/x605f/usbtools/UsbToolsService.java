@@ -220,13 +220,12 @@ public class UsbToolsService extends Service {
         @Override
         public void onWebcam(int width, int height, int speed) {
             post(() -> {
-                closeWebcam();
-                if (width != 0) {
+                if (mWebcam == null) {
                     mWebcam = new Webcam(mPort, getSystemService(WindowManager.class).getDefaultDisplay(),
-                            PreferenceManager.getDefaultSharedPreferences(UsbToolsService.this)
-                                    .getBoolean(KEY_FRONT_CAMERA, true),
-                            width, height, speed, () -> post(() -> end(R.string.error_camera)));
+                            () -> post(() -> end(R.string.error_camera)));
                 }
+                mWebcam.show(PreferenceManager.getDefaultSharedPreferences(UsbToolsService.this)
+                        .getBoolean(KEY_FRONT_CAMERA, true), width, height, speed);
             });
         }
 
@@ -253,16 +252,12 @@ public class UsbToolsService extends Service {
                 .build();
     }
 
-    private void closeWebcam() {
+    private void close() {
+        mStarts++;
         if (mWebcam != null) {
             mWebcam.close();
             mWebcam = null;
         }
-    }
-
-    private void close() {
-        mStarts++;
-        closeWebcam();
         if (mPort != null) {
             mPort.close();
             mPort = null;
