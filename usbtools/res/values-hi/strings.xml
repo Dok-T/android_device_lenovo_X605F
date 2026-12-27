@@ -24,5 +24,15 @@
     <string name="camera_needed">वेबकैम को कैमरे की अनुमति चाहिए</string>
     <string name="left_click">बायां</string>
     <string name="right_click">दायां</string>
+    <string name="trackpad">टचपैड</string>
+    <string name="tablet">ग्राफ़िक्स टैबलेट</string>
+    <string name="keys">कीबोर्ड</string>
+    <string name="place">स्थान</string>
+    <string name="wheel">माउस व्हील</string>
+    <string name="pen_move">केवल ले जाएं</string>
+    <string name="rubber">इरेज़र</string>
+    <string name="undo">पूर्ववत करें</string>
+    <string name="pressure">दबाव</string>
+    <string name="tablet_summary">उंगली या स्टाइलस से पीसी पर ड्रॉ करें</string>
     <string name="info">इनमें से कुछ चालू होने पर फ़ाइल ट्रांसफ़र और USB डीबगिंग रुक जाते हैं.</string>
 </resources>

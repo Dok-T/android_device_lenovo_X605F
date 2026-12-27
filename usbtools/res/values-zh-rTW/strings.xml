@@ -24,5 +24,15 @@
     <string name="camera_needed">網路攝影機需要相機權限</string>
     <string name="left_click">左鍵</string>
     <string name="right_click">右鍵</string>
+    <string name="trackpad">觸控板</string>
+    <string name="tablet">繪圖板</string>
+    <string name="keys">鍵盤</string>
+    <string name="place">位置</string>
+    <string name="wheel">滑鼠滾輪</string>
+    <string name="pen_move">僅移動</string>
+    <string name="rubber">橡皮擦</string>
+    <string name="undo">復原</string>
+    <string name="pressure">壓感</string>
+    <string name="tablet_summary">用手指或觸控筆在電腦上繪畫</string>
     <string name="info">啟用其中一項功能時，檔案傳輸和 USB 偵錯會停止。</string>
 </resources>

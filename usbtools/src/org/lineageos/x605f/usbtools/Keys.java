@@ -22,6 +22,12 @@ final class Keys {
     static final int RIGHT_SHIFT = 0xe5;
     static final int ALT_GR = 0xe6;
     static final int CAPS_LOCK = 0x39;
+    static final int TAB = 0x2b;
+    static final int D = 0x07;
+    static final int RIGHT = 0x4f;
+    static final int LEFT = 0x50;
+    static final int CTRL_BIT = 1;
+    static final int WIN_BIT = 8;
 
     static final String[] LAYOUTS = {"us", "gb", "fr", "de", "es"};
     static final String[] LAYOUT_NAMES = {"QWERTY (US)", "QWERTY (UK)", "AZERTY (FR)", "QWERTZ (DE)", "QWERTY (ES)"};
@@ -100,6 +106,18 @@ final class Keys {
             default:
                 return "us";
         }
+    }
+
+    /** The key of a letter: it changes its place with the layout. */
+    static int find(String layout, char letter) {
+        for (List<Key> row : getRows(layout)) {
+            for (Key key : row) {
+                if (key.isCharacter() && key.label.charAt(0) == letter) {
+                    return key.code;
+                }
+            }
+        }
+        throw new IllegalArgumentException(layout + " " + letter);
     }
 
     private static void addCharacters(List<Key> row, int[] codes, String labels) {

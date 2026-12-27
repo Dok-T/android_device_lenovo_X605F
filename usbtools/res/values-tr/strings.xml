@@ -24,5 +24,15 @@
     <string name="camera_needed">Web kamerası için kamera izni gerekiyor</string>
     <string name="left_click">Sol</string>
     <string name="right_click">Sağ</string>
+    <string name="trackpad">Dokunmatik yüzey</string>
+    <string name="tablet">Grafik tablet</string>
+    <string name="keys">Klavye</string>
+    <string name="place">Konum</string>
+    <string name="wheel">Fare tekerleği</string>
+    <string name="pen_move">Yalnızca taşı</string>
+    <string name="rubber">Silgi</string>
+    <string name="undo">Geri al</string>
+    <string name="pressure">Basınç</string>
+    <string name="tablet_summary">Parmakla veya kalemle PC\'de çizin</string>
     <string name="info">Bunlardan biri açıkken dosya aktarımı ve USB hata ayıklaması durur.</string>
 </resources>

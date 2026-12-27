@@ -24,5 +24,15 @@
     <string name="camera_needed">웹캠을 사용하려면 카메라 권한이 필요합니다</string>
     <string name="left_click">왼쪽</string>
     <string name="right_click">오른쪽</string>
+    <string name="trackpad">터치패드</string>
+    <string name="tablet">그래픽 태블릿</string>
+    <string name="keys">키보드</string>
+    <string name="place">위치</string>
+    <string name="wheel">마우스 휠</string>
+    <string name="pen_move">이동만</string>
+    <string name="rubber">지우개</string>
+    <string name="undo">실행취소</string>
+    <string name="pressure">필압</string>
+    <string name="tablet_summary">손가락이나 스타일러스로 PC에 그리기</string>
     <string name="info">이 기능을 사용하는 동안 파일 전송과 USB 디버깅이 중지됩니다.</string>
 </resources>

@@ -24,5 +24,15 @@
     <string name="camera_needed">Вебкамері потрібен дозвіл на доступ до камери</string>
     <string name="left_click">Ліва</string>
     <string name="right_click">Права</string>
+    <string name="trackpad">Тачпад</string>
+    <string name="tablet">Графічний планшет</string>
+    <string name="keys">Клавіатура</string>
+    <string name="place">Положення</string>
+    <string name="wheel">Коліщатко миші</string>
+    <string name="pen_move">Лише рух</string>
+    <string name="rubber">Гумка</string>
+    <string name="undo">Скасувати</string>
+    <string name="pressure">Натиск</string>
+    <string name="tablet_summary">Малюйте на ПК пальцем або стилусом</string>
     <string name="info">Поки одна з функцій увімкнена, передавання файлів і налагодження USB не працюють.</string>
 </resources>

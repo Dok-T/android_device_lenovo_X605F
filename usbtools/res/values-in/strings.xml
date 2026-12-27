@@ -24,5 +24,15 @@
     <string name="camera_needed">Webcam memerlukan izin kamera</string>
     <string name="left_click">Kiri</string>
     <string name="right_click">Kanan</string>
+    <string name="trackpad">Touchpad</string>
+    <string name="tablet">Tablet grafis</string>
+    <string name="keys">Keyboard</string>
+    <string name="place">Posisi</string>
+    <string name="wheel">Roda mouse</string>
+    <string name="pen_move">Hanya gerak</string>
+    <string name="rubber">Penghapus</string>
+    <string name="undo">Urungkan</string>
+    <string name="pressure">Tekanan</string>
+    <string name="tablet_summary">Gambar di PC dengan jari atau stilus</string>
     <string name="info">Transfer file dan proses debug USB berhenti selama salah satu fungsi ini aktif.</string>
 </resources>

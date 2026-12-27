@@ -17,6 +17,11 @@
         android:title="@string/keyboard"
         android:summary="@string/keyboard_summary" />
 
+    <Preference
+        android:key="tablet"
+        android:title="@string/tablet"
+        android:summary="@string/tablet_summary" />
+
     <ListPreference
         android:key="layout"
         android:title="@string/layout"

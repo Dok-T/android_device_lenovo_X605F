@@ -24,5 +24,15 @@
     <string name="camera_needed">Camera web are nevoie de permisiunea pentru cameră</string>
     <string name="left_click">Stânga</string>
     <string name="right_click">Dreapta</string>
+    <string name="trackpad">Touchpad</string>
+    <string name="tablet">Tabletă grafică</string>
+    <string name="keys">Tastatură</string>
+    <string name="place">Poziție</string>
+    <string name="wheel">Rotița mouse-ului</string>
+    <string name="pen_move">Doar mutare</string>
+    <string name="rubber">Radieră</string>
+    <string name="undo">Anulați</string>
+    <string name="pressure">Presiune</string>
+    <string name="tablet_summary">Desenați pe PC cu degetul sau cu un stylus</string>
     <string name="info">Transferul de fișiere și remedierea erorilor prin USB se opresc cât timp una dintre aceste funcții este activă.</string>
 </resources>
