@@ -73,7 +73,7 @@ jobs:
         run: |
           test -n "$FROM" || { echo "::error::The ROM needs the state of a trial (from)"; exit 1; }
           test -n "$SIGNING_KEYS" || { echo "::error::The X605F_SIGNING_KEYS secret is missing"; exit 1; }
-          keys=$(mktemp -d)
+          keys=$(mktemp -d -p /dev/shm)
           trap 'rm -rf "$keys"' EXIT
           printf '%s' "$SIGNING_KEYS" | base64 -di | tar -xz -C "$keys"
           python3 tools/ci/signing.py keys "$keys/x605f" releasekey platform shared media networkstack sdk_sandbox bluetooth
