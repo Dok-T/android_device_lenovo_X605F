@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Buka kunci dengan wajah</string>
+    <string name="add_face">Tambahkan wajah Anda</string>
+    <string name="preview">Gambar kamera depan</string>
+    <string name="hint_look">Lihat ke tablet</string>
+    <string name="hint_turn">Putar kepala perlahan ke setiap sisi</string>
+    <string name="hint_closer">Mendekatlah</string>
+    <string name="hint_farther">Mundur sedikit</string>
+    <string name="hint_center">Tempatkan wajah di tengah lingkaran</string>
+    <string name="hint_light">Cari tempat yang lebih terang</string>
+    <string name="hint_other_face">Ini bukan wajah yang sama</string>
+    <string name="enroll_done">Wajah Anda telah ditambahkan</string>
+    <string name="enroll_photos_off">Pemeriksaan foto tidak bekerja baik dengan wajah Anda dan kamera ini. Fitur ini tetap nonaktif.</string>
+    <string name="enroll_failed">Kamera tidak merespons. Tutup aplikasi kamera lain dan coba lagi.</string>
+    <string name="done">Selesai</string>
+</resources>

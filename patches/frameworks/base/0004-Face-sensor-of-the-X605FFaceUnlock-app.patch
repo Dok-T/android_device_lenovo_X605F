@@ -1,0 +1,670 @@
+Date: Sun, 27 Dec 2026 16:10:29 +0000
+Subject: [PATCH] Let the X605FFaceUnlock app be the face sensor
+
+The tablet has no face sensor. When the system has the X605FFaceUnlock app, a face
+sensor of the system server binds to this app for each check: it looks for the owner
+with the front camera. The lock screen, Settings, the setup wizard and BiometricPrompt
+of Android 15 then work with it as they are.
+
+The app only says yes or no. It is a weak biometric (class 2), with no authenticator ID
+and an empty auth token, because nothing runs in the secure environment: keys that need
+a biometric still refuse the face. Five other faces or photos in a row lock the face
+until the screen lock is used.
+---
+--- a/core/java/android/hardware/face/FaceSensorConfigurations.java
++++ b/core/java/android/hardware/face/FaceSensorConfigurations.java
+@@ -46,6 +46,11 @@ import java.util.Optional;
+ public class FaceSensorConfigurations implements Parcelable {
+     private static final String TAG = "FaceSensorConfigurations";
+ 
++    /** Name of the face sensor that {@link #setLocalFace} gives. */
++    public static final String LOCAL_INSTANCE = "app";
++    @Nullable
++    private static volatile IFace sLocalFace;
++
+     private final boolean mResetLockoutRequiresChallenge;
+     private final Map<String, SensorProps[]> mSensorPropsMap;
+ 
+@@ -175,11 +180,39 @@ public class FaceSensorConfigurations implements Parcelable {
+             return fqName.replace("IFace", "virtualhal.IVirtualHal");
+         }
+     }
++    /**
++     * Use a face sensor of this process, on a device whose vendor partition declares none.
++     */
++    public static void setLocalFace(@Nullable IFace face) {
++        sLocalFace = face;
++    }
++
++    /**
++     * Returns true if {@link #setLocalFace} gave a face sensor.
++     */
++    public static boolean hasLocalFace() {
++        return sLocalFace != null;
++    }
++
++    /**
++     * Returns true if the face sensor of this name runs.
++     */
++    public static boolean isFaceRunning(@NonNull String fqName) {
++        return isLocalFace(fqName) || ServiceManager.checkService(remapFqName(fqName)) != null;
++    }
++
++    private static boolean isLocalFace(String fqName) {
++        return hasLocalFace() && fqName.equals(IFace.DESCRIPTOR + "/" + LOCAL_INSTANCE);
++    }
++
+     /**
+      * @param fqName aidl interface instance name
+      * @return aidl interface
+      */
+     public static IFace getIFace(String fqName) {
++        if (isLocalFace(fqName)) {
++            return sLocalFace;
++        }
+         if (fqName.contains("virtual")) {
+             String fqNameMapped = remapFqName(fqName);
+             Slog.i(TAG, "getIFace fqName is mapped: " + fqName + "->" + fqNameMapped);
+--- a/services/core/java/com/android/server/biometrics/sensors/face/FaceService.java
++++ b/services/core/java/com/android/server/biometrics/sensors/face/FaceService.java
+@@ -73,6 +73,7 @@ import com.android.server.biometrics.sensors.BiometricStateCallback;
+ import com.android.server.biometrics.sensors.ClientMonitorCallbackConverter;
+ import com.android.server.biometrics.sensors.LockoutResetDispatcher;
+ import com.android.server.biometrics.sensors.LockoutTracker;
++import com.android.server.biometrics.sensors.face.aidl.AppFaceHal;
+ import com.android.server.biometrics.sensors.face.aidl.FaceProvider;
+ 
+ import java.io.FileDescriptor;
+@@ -756,6 +757,10 @@ public class FaceService extends SystemService {
+         this(context, null /* faceProviderFunction */, () -> IBiometricService.Stub.asInterface(
+                 ServiceManager.getService(Context.BIOMETRIC_SERVICE)), null /* faceProvider */,
+                 () -> getDeclaredInstances());
++        // A tablet without a face sensor: the app of the system does its work
++        if (AppFaceHal.isAvailable(context)) {
++            FaceSensorConfigurations.setLocalFace(new AppFaceHal(context));
++        }
+     }
+ 
+     @VisibleForTesting FaceService(Context context,
+@@ -844,6 +849,9 @@ public class FaceService extends SystemService {
+         String[] a = ServiceManager.getDeclaredInstances(IFace.DESCRIPTOR);
+         Slog.i(TAG, "Before:getDeclaredInstances: IFace instance found, a.length="
+                 + a.length);
++        if (a.length == 0 && FaceSensorConfigurations.hasLocalFace()) {
++            a = ArrayUtils.appendElement(String.class, a, FaceSensorConfigurations.LOCAL_INSTANCE);
++        }
+         if (!ArrayUtils.contains(a, "virtual")) {
+             // Now, the virtual hal is registered with IVirtualHal interface and it is also
+             //   moved from vendor to system_ext partition without a device manifest. So
+--- /dev/null
++++ b/services/core/java/com/android/server/biometrics/sensors/face/aidl/AppFaceHal.java
+@@ -0,0 +1,505 @@
++/*
++ * Copyright (C) 2026 The LineageOS Project
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++package com.android.server.biometrics.sensors.face.aidl;
++
++import android.annotation.NonNull;
++import android.annotation.Nullable;
++import android.content.ComponentName;
++import android.content.Context;
++import android.content.Intent;
++import android.content.ServiceConnection;
++import android.content.pm.ApplicationInfo;
++import android.content.pm.PackageManager;
++import android.hardware.biometrics.common.CommonProps;
++import android.hardware.biometrics.common.ComponentInfo;
++import android.hardware.biometrics.common.ICancellationSignal;
++import android.hardware.biometrics.common.OperationContext;
++import android.hardware.biometrics.common.SensorStrength;
++import android.hardware.biometrics.face.EnrollmentStageConfig;
++import android.hardware.biometrics.face.Error;
++import android.hardware.biometrics.face.FaceEnrollOptions;
++import android.hardware.biometrics.face.FaceSensorType;
++import android.hardware.biometrics.face.IFace;
++import android.hardware.biometrics.face.ISession;
++import android.hardware.biometrics.face.ISessionCallback;
++import android.hardware.biometrics.face.SensorProps;
++import android.hardware.common.NativeHandle;
++import android.hardware.face.Face;
++import android.hardware.keymaster.HardwareAuthToken;
++import android.hardware.keymaster.HardwareAuthenticatorType;
++import android.hardware.keymaster.Timestamp;
++import android.os.Handler;
++import android.os.IBinder;
++import android.os.Looper;
++import android.os.Message;
++import android.os.Messenger;
++import android.os.RemoteException;
++import android.os.UserHandle;
++import android.util.ArraySet;
++import android.util.Slog;
++import android.util.SparseIntArray;
++
++import com.android.server.biometrics.sensors.face.FaceUtils;
++
++import java.security.SecureRandom;
++
++/**
++ * Face sensor of a tablet that has none: the X605FFaceUnlock app, which is part of the system, looks
++ * for the owner with the front camera. Android uses it like the face sensor of a phone, for the lock
++ * screen, the settings and the apps.
++ *
++ * It is a weak biometric (class 2). Nothing here runs in the secure environment, so there is no
++ * authenticator ID and the auth token of a success is empty: apps cannot create keys that need a
++ * biometric, and the key store does not open such keys after a success here.
++ *
++ * Everything happens on the main thread.
++ */
++public final class AppFaceHal extends IFace.Stub {
++
++    private static final String TAG = "AppFaceHal";
++
++    private static final ComponentName APP = new ComponentName("org.lineageos.x605f.faceunlock",
++            "org.lineageos.x605f.faceunlock.CheckService");
++
++    // Same values in CheckService
++    private static final int MSG_CHECK = 1;
++    private static final int MSG_RESULT = 2;
++    private static final int MSG_DELETE = 3;
++    private static final int RESULT_OWNER = 0;
++    private static final int RESULT_OTHER_FACE = 1;
++    private static final int RESULT_NOBODY = 2;
++    private static final int RESULT_UNAVAILABLE = 3;
++
++    private static final int SENSOR_ID = 0;
++    /** The app has one face for each user. */
++    private static final int FACE_ID = 1;
++    /** The app gives up after 8 seconds. It may have to start first. */
++    private static final long TIMEOUT_MS = 15000;
++    /** Other faces or photos in a row before the screen lock is needed. */
++    private static final int MAX_REFUSALS = 5;
++
++    private final Context mContext;
++    private final Handler mHandler = new Handler(Looper.getMainLooper());
++    /** For each user. */
++    private final SparseIntArray mRefusals = new SparseIntArray();
++
++    public AppFaceHal(@NonNull Context context) {
++        mContext = context;
++    }
++
++    /** Only the app that comes with the system can say who is in front of the tablet. */
++    public static boolean isAvailable(@NonNull Context context) {
++        try {
++            final ApplicationInfo app = context.getPackageManager().getApplicationInfo(
++                    APP.getPackageName(), PackageManager.MATCH_SYSTEM_ONLY
++                            | PackageManager.MATCH_DIRECT_BOOT_AWARE
++                            | PackageManager.MATCH_DIRECT_BOOT_UNAWARE);
++            return app.isSignedWithPlatformKey();
++        } catch (PackageManager.NameNotFoundException e) {
++            return false;
++        }
++    }
++
++    @Override
++    public int getInterfaceVersion() {
++        return this.VERSION;
++    }
++
++    @Override
++    public String getInterfaceHash() {
++        return this.HASH;
++    }
++
++    @Override
++    public SensorProps[] getSensorProps() {
++        final CommonProps common = new CommonProps();
++        common.sensorId = SENSOR_ID;
++        common.sensorStrength = SensorStrength.WEAK;
++        common.maxEnrollmentsPerUser = 1;
++        common.componentInfo = new ComponentInfo[0];
++        final SensorProps props = new SensorProps();
++        props.commonProps = common;
++        props.sensorType = FaceSensorType.RGB;
++        // The app shows the picture of the camera by itself
++        props.halControlsPreview = true;
++        props.supportsDetectInteraction = false;
++        return new SensorProps[] {props};
++    }
++
++    @Override
++    public ISession createSession(int sensorId, int userId, ISessionCallback callback) {
++        return new Session(userId, callback);
++    }
++
++    /** The key store refuses it. */
++    private static HardwareAuthToken emptyToken() {
++        final HardwareAuthToken token = new HardwareAuthToken();
++        token.timestamp = new Timestamp();
++        token.mac = new byte[32];
++        return token;
++    }
++
++    private final class Session extends ISession.Stub {
++
++        private final int mUserId;
++        private final ISessionCallback mCallback;
++        private final ArraySet<Long> mChallenges = new ArraySet<>();
++        private Check mCheck;
++
++        Session(int userId, ISessionCallback callback) {
++            mUserId = userId;
++            mCallback = callback;
++        }
++
++        @Override
++        public int getInterfaceVersion() {
++            return this.VERSION;
++        }
++
++        @Override
++        public String getInterfaceHash() {
++            return this.HASH;
++        }
++
++        @Override
++        public void generateChallenge() {
++            post(() -> {
++                final long challenge = new SecureRandom().nextLong();
++                mChallenges.add(challenge);
++                mCallback.onChallengeGenerated(challenge);
++            });
++        }
++
++        @Override
++        public void revokeChallenge(long challenge) {
++            post(() -> {
++                mChallenges.remove(challenge);
++                mCallback.onChallengeRevoked(challenge);
++            });
++        }
++
++        @Override
++        public EnrollmentStageConfig[] getEnrollmentConfig(byte enrollmentType) {
++            return new EnrollmentStageConfig[0];
++        }
++
++        /**
++         * The app already has the face when it asks for this. The token shows that the owner gave
++         * the screen lock for this face: it has the number that Settings got from this session.
++         */
++        @Override
++        public ICancellationSignal enroll(HardwareAuthToken token, byte enrollmentType,
++                byte[] features, NativeHandle previewSurface) {
++            post(() -> {
++                if (token == null || !mChallenges.contains(token.challenge)
++                        || (token.authenticatorType & HardwareAuthenticatorType.PASSWORD) == 0) {
++                    Slog.e(TAG, "enroll without the screen lock");
++                    mCallback.onError(Error.UNABLE_TO_PROCESS, 0 /* vendorCode */);
++                    return;
++                }
++                mRefusals.delete(mUserId);
++                mCallback.onEnrollmentProgress(FACE_ID, 0 /* remaining */);
++            });
++            // Nothing to stop: it is over at once
++            return new Signal(() -> { });
++        }
++
++        @Override
++        public ICancellationSignal authenticate(long operationId) {
++            final Check check = new Check(this);
++            post(() -> {
++                stopCheck();
++                if (mRefusals.get(mUserId) >= MAX_REFUSALS) {
++                    mCallback.onLockoutPermanent();
++                    return;
++                }
++                mCheck = check;
++                if (!check.start()) {
++                    onResult(check, RESULT_UNAVAILABLE);
++                }
++            });
++            return new Signal(() -> {
++                if (mCheck == check) {
++                    stopCheck();
++                    mCallback.onError(Error.CANCELED, 0 /* vendorCode */);
++                }
++            });
++        }
++
++        @Override
++        public ICancellationSignal detectInteraction() {
++            post(() -> mCallback.onError(Error.UNABLE_TO_PROCESS, 0 /* vendorCode */));
++            return new Signal(() -> { });
++        }
++
++        /** Android keeps the list: there is nothing to compare it with. */
++        @Override
++        public void enumerateEnrollments() {
++            post(() -> mCallback.onEnrollmentsEnumerated(
++                    FaceUtils.getInstance(SENSOR_ID).getBiometricsForUser(mContext, mUserId)
++                            .stream().mapToInt(Face::getBiometricId).toArray()));
++        }
++
++        /** Without an answer of the app, the old measures stay but nothing asks for them. */
++        @Override
++        public void removeEnrollments(int[] enrollmentIds) {
++            post(() -> {
++                stopCheck();
++                if (enrollmentIds.length > 0) {
++                    new Deletion(mUserId).start();
++                }
++                mCallback.onEnrollmentsRemoved(enrollmentIds);
++            });
++        }
++
++        @Override
++        public void getFeatures() {
++            post(() -> mCallback.onFeaturesRetrieved(new byte[0]));
++        }
++
++        @Override
++        public void setFeature(HardwareAuthToken token, byte feature, boolean enabled) {
++            post(() -> mCallback.onError(Error.UNABLE_TO_PROCESS, 0 /* vendorCode */));
++        }
++
++        /** 0: there is no secure ID to tie keys to. */
++        @Override
++        public void getAuthenticatorId() {
++            post(() -> mCallback.onAuthenticatorIdRetrieved(0));
++        }
++
++        @Override
++        public void invalidateAuthenticatorId() {
++            post(() -> mCallback.onAuthenticatorIdInvalidated(0));
++        }
++
++        /** The owner used the screen lock. */
++        @Override
++        public void resetLockout(HardwareAuthToken token) {
++            post(() -> {
++                mRefusals.delete(mUserId);
++                mCallback.onLockoutCleared();
++            });
++        }
++
++        @Override
++        public void close() {
++            post(() -> {
++                stopCheck();
++                mCallback.onSessionClosed();
++            });
++        }
++
++        @Override
++        public ICancellationSignal authenticateWithContext(long operationId,
++                OperationContext context) {
++            return authenticate(operationId);
++        }
++
++        @Override
++        public ICancellationSignal enrollWithContext(HardwareAuthToken token, byte enrollmentType,
++                byte[] features, NativeHandle previewSurface, OperationContext context) {
++            return enroll(token, enrollmentType, features, previewSurface);
++        }
++
++        @Override
++        public ICancellationSignal detectInteractionWithContext(OperationContext context) {
++            return detectInteraction();
++        }
++
++        @Override
++        public void onContextChanged(OperationContext context) {
++        }
++
++        @Override
++        public ICancellationSignal enrollWithOptions(FaceEnrollOptions options) {
++            return enroll(options.hardwareAuthToken, options.enrollmentType, options.features,
++                    null /* previewSurface */);
++        }
++
++        private void stopCheck() {
++            if (mCheck != null) {
++                mCheck.stop();
++                mCheck = null;
++            }
++        }
++
++        void onResult(Check check, int result) {
++            if (mCheck != check) {
++                return;
++            }
++            stopCheck();
++            Slog.i(TAG, "result " + result + ", refusals before: " + mRefusals.get(mUserId));
++            post(() -> {
++                switch (result) {
++                    case RESULT_OWNER:
++                        mRefusals.delete(mUserId);
++                        mCallback.onAuthenticationSucceeded(FACE_ID, emptyToken());
++                        break;
++                    case RESULT_OTHER_FACE:
++                        mRefusals.put(mUserId, mRefusals.get(mUserId) + 1);
++                        if (mRefusals.get(mUserId) >= MAX_REFUSALS) {
++                            mCallback.onLockoutPermanent();
++                        } else {
++                            mCallback.onAuthenticationFailed();
++                        }
++                        break;
++                    case RESULT_NOBODY:
++                        mCallback.onError(Error.TIMEOUT, 0 /* vendorCode */);
++                        break;
++                    default:
++                        mCallback.onError(Error.HW_UNAVAILABLE, 0 /* vendorCode */);
++                        break;
++                }
++            });
++        }
++    }
++
++    private interface Action {
++        void run() throws RemoteException;
++    }
++
++    private void post(Action action) {
++        mHandler.post(() -> {
++            try {
++                action.run();
++            } catch (RemoteException e) {
++                // The callback is in this process
++                Slog.e(TAG, "callback", e);
++            }
++        });
++    }
++
++    private final class Signal extends ICancellationSignal.Stub {
++        private final Action mAction;
++
++        Signal(Action action) {
++            mAction = action;
++        }
++
++        @Override
++        public void cancel() {
++            post(mAction);
++        }
++
++        @Override
++        public int getInterfaceVersion() {
++            return this.VERSION;
++        }
++
++        @Override
++        public String getInterfaceHash() {
++            return this.HASH;
++        }
++    }
++
++    /** The app only runs as long as this is bound to it. */
++    private abstract class Connection implements ServiceConnection {
++
++        private final int mUserId;
++        private final Runnable mTimeout = this::onFailure;
++        private boolean mBound;
++
++        Connection(int userId) {
++            mUserId = userId;
++        }
++
++        abstract void onReady(Messenger app) throws RemoteException;
++
++        abstract void onFailure();
++
++        boolean start() {
++            mBound = true;
++            mHandler.postDelayed(mTimeout, TIMEOUT_MS);
++            // With the rights of the system server, or Android would not let it use the camera
++            return mContext.bindServiceAsUser(new Intent().setComponent(APP), this,
++                    Context.BIND_AUTO_CREATE | Context.BIND_FOREGROUND_SERVICE
++                            | Context.BIND_INCLUDE_CAPABILITIES,
++                    UserHandle.of(mUserId));
++        }
++
++        void stop() {
++            if (mBound) {
++                mBound = false;
++                mHandler.removeCallbacks(mTimeout);
++                mContext.unbindService(this);
++            }
++        }
++
++        @Override
++        public void onServiceConnected(ComponentName name, @Nullable IBinder service) {
++            if (!mBound) {
++                return;
++            }
++            try {
++                onReady(new Messenger(service));
++            } catch (RemoteException e) {
++                onFailure();
++            }
++        }
++
++        @Override
++        public void onServiceDisconnected(ComponentName name) {
++            onFailure();
++        }
++
++        @Override
++        public void onNullBinding(ComponentName name) {
++            onFailure();
++        }
++    }
++
++    /** One look at the front camera. */
++    private final class Check extends Connection {
++
++        private final Session mSession;
++        private final Messenger mReplies = new Messenger(new Handler(Looper.getMainLooper()) {
++            @Override
++            public void handleMessage(Message message) {
++                if (message.what == MSG_RESULT) {
++                    mSession.onResult(Check.this, message.arg1);
++                }
++            }
++        });
++
++        Check(Session session) {
++            super(session.mUserId);
++            mSession = session;
++        }
++
++        @Override
++        void onReady(Messenger app) throws RemoteException {
++            final Message message = Message.obtain(null, MSG_CHECK);
++            message.replyTo = mReplies;
++            app.send(message);
++        }
++
++        @Override
++        void onFailure() {
++            mSession.onResult(this, RESULT_UNAVAILABLE);
++        }
++    }
++
++    /** Deletes the measures of the face in the app. */
++    private final class Deletion extends Connection {
++
++        Deletion(int userId) {
++            super(userId);
++        }
++
++        @Override
++        void onReady(Messenger app) throws RemoteException {
++            app.send(Message.obtain(null, MSG_DELETE));
++            // Unbound a little later: the app stops with the last connection
++            mHandler.postDelayed(this::stop, 1000);
++        }
++
++        @Override
++        void onFailure() {
++            stop();
++        }
++    }
++}
+--- a/services/core/java/com/android/server/biometrics/sensors/face/aidl/FaceProvider.java
++++ b/services/core/java/com/android/server/biometrics/sensors/face/aidl/FaceProvider.java
+@@ -17,7 +17,6 @@
+ package com.android.server.biometrics.sensors.face.aidl;
+ 
+ import static android.hardware.face.FaceSensorConfigurations.getIFace;
+-import static android.hardware.face.FaceSensorConfigurations.remapFqName;
+ 
+ import android.annotation.NonNull;
+ import android.annotation.Nullable;
+@@ -39,6 +38,7 @@ import android.hardware.biometrics.face.virtualhal.IVirtualHal;
+ import android.hardware.face.Face;
+ import android.hardware.face.FaceAuthenticateOptions;
+ import android.hardware.face.FaceEnrollOptions;
++import android.hardware.face.FaceSensorConfigurations;
+ import android.hardware.face.FaceSensorPropertiesInternal;
+ import android.hardware.face.IFaceServiceReceiver;
+ import android.os.Binder;
+@@ -296,8 +296,8 @@ public class FaceProvider implements IBinder.DeathRecipient, ServiceProvider {
+         if (mTestHalEnabled) {
+             return true;
+         }
+-        return ServiceManager.checkService(
+-                remapFqName(IFace.DESCRIPTOR + "/" + mHalInstanceName)) != null;
++        return FaceSensorConfigurations.isFaceRunning(
++                IFace.DESCRIPTOR + "/" + mHalInstanceName);
+     }
+ 
+     @Nullable
+--- a/services/core/java/com/android/server/biometrics/sensors/face/aidl/Sensor.java
++++ b/services/core/java/com/android/server/biometrics/sensors/face/aidl/Sensor.java
+@@ -17,7 +17,6 @@
+ package com.android.server.biometrics.sensors.face.aidl;
+ 
+ import static android.hardware.biometrics.BiometricFaceConstants.FACE_ERROR_HW_UNAVAILABLE;
+-import static android.hardware.face.FaceSensorConfigurations.remapFqName;
+ 
+ import android.annotation.NonNull;
+ import android.annotation.Nullable;
+@@ -31,12 +30,12 @@ import android.hardware.biometrics.common.ComponentInfo;
+ import android.hardware.biometrics.face.IFace;
+ import android.hardware.biometrics.face.ISession;
+ import android.hardware.biometrics.face.SensorProps;
++import android.hardware.face.FaceSensorConfigurations;
+ import android.hardware.face.FaceSensorPropertiesInternal;
+ import android.os.Binder;
+ import android.os.Handler;
+ import android.os.IBinder;
+ import android.os.RemoteException;
+-import android.os.ServiceManager;
+ import android.os.UserHandle;
+ import android.os.UserManager;
+ import android.util.Slog;
+@@ -338,8 +337,8 @@ public class Sensor {
+         if (mTestHalEnabled) {
+             return true;
+         }
+-        return ServiceManager.checkService(
+-                remapFqName(IFace.DESCRIPTOR + "/" + halInstanceName)) != null;
++        return FaceSensorConfigurations.isFaceRunning(
++                IFace.DESCRIPTOR + "/" + halInstanceName);
+     }
+ 
+     /**

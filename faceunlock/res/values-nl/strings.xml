@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Gezichtsontgrendeling</string>
+    <string name="add_face">Je gezicht toevoegen</string>
+    <string name="preview">Beeld van de camera aan de voorkant</string>
+    <string name="hint_look">Kijk naar de tablet</string>
+    <string name="hint_turn">Draai je hoofd langzaam naar beide kanten</string>
+    <string name="hint_closer">Kom dichterbij</string>
+    <string name="hint_farther">Ga iets achteruit</string>
+    <string name="hint_center">Plaats je gezicht in het midden van de cirkel</string>
+    <string name="hint_light">Zoek een lichtere plek</string>
+    <string name="hint_other_face">Dit is niet hetzelfde gezicht</string>
+    <string name="enroll_done">Je gezicht is toegevoegd</string>
+    <string name="enroll_photos_off">De fotocontrole werkt niet goed met je gezicht en deze camera. Hij blijft uit.</string>
+    <string name="enroll_failed">De camera reageert niet. Sluit de andere camera-apps en probeer het opnieuw.</string>
+    <string name="done">Klaar</string>
+</resources>

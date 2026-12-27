@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Odemknutí obličejem</string>
+    <string name="add_face">Přidat obličej</string>
+    <string name="preview">Obraz přední kamery</string>
+    <string name="hint_look">Podívejte se na tablet</string>
+    <string name="hint_turn">Pomalu otočte hlavu na obě strany</string>
+    <string name="hint_closer">Přibližte se</string>
+    <string name="hint_farther">Trochu se vzdalte</string>
+    <string name="hint_center">Umístěte obličej doprostřed kruhu</string>
+    <string name="hint_light">Najděte světlejší místo</string>
+    <string name="hint_other_face">Toto není stejný obličej</string>
+    <string name="enroll_done">Obličej byl přidán</string>
+    <string name="enroll_photos_off">Kontrola fotografií s vaším obličejem a touto kamerou nefunguje dobře. Zůstává vypnutá.</string>
+    <string name="enroll_failed">Kamera neodpovídá. Zavřete ostatní aplikace s kamerou a zkuste to znovu.</string>
+    <string name="done">Hotovo</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Desbloqueo facial</string>
+    <string name="add_face">Añadir tu cara</string>
+    <string name="preview">Imagen de la cámara delantera</string>
+    <string name="hint_look">Mira a la tableta</string>
+    <string name="hint_turn">Gira la cabeza despacio hacia cada lado</string>
+    <string name="hint_closer">Acércate</string>
+    <string name="hint_farther">Aléjate un poco</string>
+    <string name="hint_center">Pon la cara en el centro del círculo</string>
+    <string name="hint_light">Busca un lugar con más luz</string>
+    <string name="hint_other_face">No es la misma cara</string>
+    <string name="enroll_done">Tu cara se ha añadido</string>
+    <string name="enroll_photos_off">El control de fotos no funciona bien con tu cara y esta cámara. Sigue desactivado.</string>
+    <string name="enroll_failed">La cámara no responde. Cierra las otras aplicaciones de cámara e inténtalo de nuevo.</string>
+    <string name="done">Listo</string>
+</resources>

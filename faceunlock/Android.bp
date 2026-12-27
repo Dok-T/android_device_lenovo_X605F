@@ -1,0 +1,33 @@
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+cc_library_shared {
+    name: "libx605f_face",
+    compile_multilib: "64",
+    srcs: [
+        "jni/face.cpp",
+        "jni/face_jni.cpp",
+        "jni/net.cpp",
+    ],
+    cflags: [
+        "-O3",
+        "-Wall",
+        "-Wextra",
+    ],
+    header_libs: ["jni_headers"],
+}
+
+android_app {
+    name: "X605FFaceUnlock",
+    srcs: ["src/**/*.java"],
+    certificate: "platform",
+    platform_apis: true,
+    jni_libs: ["libx605f_face"],
+    // The models are read in place: no compression
+    aaptflags: ["-0 .bin"],
+    // The JNI functions and their class keep their names
+    optimize: {
+        enabled: false,
+    },
+}

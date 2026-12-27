@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Face sensor of the tablet for Android 15: the front camera. AppFaceHal of the Android framework
+     (patches/frameworks/base) binds to CheckService. Settings opens EnrollActivity to add the face. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.lineageos.x605f.faceunlock">
+
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- FaceManager.enroll() -->
+    <uses-permission android:name="android.permission.MANAGE_BIOMETRIC" />
+    <uses-permission android:name="android.permission.USE_BIOMETRIC_INTERNAL" />
+
+    <application
+        android:label="@string/app_name"
+        android:allowBackup="false"
+        android:icon="@drawable/ic_face"
+        android:supportsRtl="true"
+        android:theme="@style/Settings">
+
+        <service
+            android:name=".CheckService"
+            android:exported="true"
+            android:permission="android.permission.MANAGE_BIOMETRIC" />
+
+        <activity
+            android:name=".EnrollActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:label="@string/add_face"
+            android:permission="android.permission.MANAGE_BIOMETRIC"
+            android:screenOrientation="locked" />
+    </application>
+</manifest>

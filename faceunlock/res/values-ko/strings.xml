@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">얼굴 인식 잠금 해제</string>
+    <string name="add_face">얼굴 추가</string>
+    <string name="preview">전면 카메라 화면</string>
+    <string name="hint_look">태블릿을 바라보세요</string>
+    <string name="hint_turn">고개를 양쪽으로 천천히 돌리세요</string>
+    <string name="hint_closer">더 가까이 오세요</string>
+    <string name="hint_farther">조금 뒤로 가세요</string>
+    <string name="hint_center">얼굴을 원 가운데에 맞추세요</string>
+    <string name="hint_light">더 밝은 곳으로 이동하세요</string>
+    <string name="hint_other_face">같은 얼굴이 아닙니다</string>
+    <string name="enroll_done">얼굴이 추가되었습니다</string>
+    <string name="enroll_photos_off">사진 확인 기능이 이 얼굴과 카메라에서 잘 작동하지 않아 꺼진 상태로 유지됩니다.</string>
+    <string name="enroll_failed">카메라가 응답하지 않습니다. 다른 카메라 앱을 닫고 다시 시도하세요.</string>
+    <string name="done">완료</string>
+</resources>

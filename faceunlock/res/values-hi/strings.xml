@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">चेहरे से अनलॉक</string>
+    <string name="add_face">अपना चेहरा जोड़ें</string>
+    <string name="preview">सामने वाले कैमरे की तस्वीर</string>
+    <string name="hint_look">टैबलेट की ओर देखें</string>
+    <string name="hint_turn">अपना सिर धीरे-धीरे दोनों तरफ़ घुमाएं</string>
+    <string name="hint_closer">पास आएं</string>
+    <string name="hint_farther">थोड़ा पीछे जाएं</string>
+    <string name="hint_center">अपना चेहरा गोले के बीच में रखें</string>
+    <string name="hint_light">ज़्यादा रोशनी वाली जगह पर जाएं</string>
+    <string name="hint_other_face">यह वही चेहरा नहीं है</string>
+    <string name="enroll_done">आपका चेहरा जोड़ दिया गया</string>
+    <string name="enroll_photos_off">फ़ोटो की जांच आपके चेहरे और इस कैमरे के साथ ठीक से काम नहीं करती। यह बंद रहेगी।</string>
+    <string name="enroll_failed">कैमरा जवाब नहीं दे रहा है। कैमरे वाले दूसरे ऐप्लिकेशन बंद करें और फिर कोशिश करें।</string>
+    <string name="done">हो गया</string>
+</resources>

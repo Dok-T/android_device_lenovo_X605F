@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Yüzle kilit açma</string>
+    <string name="add_face">Yüzünüzü ekleyin</string>
+    <string name="preview">Ön kameranın görüntüsü</string>
+    <string name="hint_look">Tablete bakın</string>
+    <string name="hint_turn">Başınızı yavaşça iki yana çevirin</string>
+    <string name="hint_closer">Yaklaşın</string>
+    <string name="hint_farther">Biraz uzaklaşın</string>
+    <string name="hint_center">Yüzünüzü dairenin ortasına getirin</string>
+    <string name="hint_light">Daha aydınlık bir yer bulun</string>
+    <string name="hint_other_face">Bu aynı yüz değil</string>
+    <string name="enroll_done">Yüzünüz eklendi</string>
+    <string name="enroll_photos_off">Fotoğraf denetimi yüzünüzle ve bu kamerayla iyi çalışmıyor. Kapalı kalacak.</string>
+    <string name="enroll_failed">Kamera yanıt vermiyor. Diğer kamera uygulamalarını kapatıp yeniden deneyin.</string>
+    <string name="done">Bitti</string>
+</resources>

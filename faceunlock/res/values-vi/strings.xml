@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mở khóa bằng khuôn mặt</string>
+    <string name="add_face">Thêm khuôn mặt của bạn</string>
+    <string name="preview">Hình ảnh từ camera trước</string>
+    <string name="hint_look">Nhìn vào máy tính bảng</string>
+    <string name="hint_turn">Từ từ quay đầu sang từng bên</string>
+    <string name="hint_closer">Lại gần hơn</string>
+    <string name="hint_farther">Lùi ra một chút</string>
+    <string name="hint_center">Đặt khuôn mặt vào giữa vòng tròn</string>
+    <string name="hint_light">Tìm nơi sáng hơn</string>
+    <string name="hint_other_face">Đây không phải cùng một khuôn mặt</string>
+    <string name="enroll_done">Đã thêm khuôn mặt của bạn</string>
+    <string name="enroll_photos_off">Tính năng kiểm tra ảnh không hoạt động tốt với khuôn mặt của bạn và camera này. Tính năng này vẫn tắt.</string>
+    <string name="enroll_failed">Camera không phản hồi. Hãy đóng các ứng dụng camera khác rồi thử lại.</string>
+    <string name="done">Xong</string>
+</resources>

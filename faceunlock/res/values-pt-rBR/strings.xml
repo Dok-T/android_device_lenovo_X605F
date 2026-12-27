@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Desbloqueio facial</string>
+    <string name="add_face">Adicionar seu rosto</string>
+    <string name="preview">Imagem da câmera frontal</string>
+    <string name="hint_look">Olhe para o tablet</string>
+    <string name="hint_turn">Vire a cabeça devagar para cada lado</string>
+    <string name="hint_closer">Chegue mais perto</string>
+    <string name="hint_farther">Afaste-se um pouco</string>
+    <string name="hint_center">Coloque o rosto no meio do círculo</string>
+    <string name="hint_light">Procure um lugar mais claro</string>
+    <string name="hint_other_face">Este não é o mesmo rosto</string>
+    <string name="enroll_done">Seu rosto foi adicionado</string>
+    <string name="enroll_photos_off">A verificação de fotos não funciona bem com seu rosto e esta câmera. Ela continua desativada.</string>
+    <string name="enroll_failed">A câmera não responde. Feche os outros apps de câmera e tente de novo.</string>
+    <string name="done">Concluído</string>
+</resources>

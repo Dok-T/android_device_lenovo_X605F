@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">臉部解鎖</string>
+    <string name="add_face">新增你的臉部</string>
+    <string name="preview">前置鏡頭畫面</string>
+    <string name="hint_look">請注視平板電腦</string>
+    <string name="hint_turn">請慢慢向兩側轉頭</string>
+    <string name="hint_closer">請靠近一點</string>
+    <string name="hint_farther">請稍微後退</string>
+    <string name="hint_center">請將臉部置於圓圈中央</string>
+    <string name="hint_light">請到更明亮的地方</string>
+    <string name="hint_other_face">這不是同一張臉</string>
+    <string name="enroll_done">已新增你的臉部</string>
+    <string name="enroll_photos_off">相片檢查功能不太適合你的臉部和這個鏡頭，將保持關閉。</string>
+    <string name="enroll_failed">相機沒有回應。請關閉其他相機應用程式，然後再試一次。</string>
+    <string name="done">完成</string>
+</resources>

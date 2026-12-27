@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Déverrouillage par le visage</string>
+    <string name="add_face">Ajouter votre visage</string>
+    <string name="preview">Image de la caméra avant</string>
+    <string name="hint_look">Regardez la tablette</string>
+    <string name="hint_turn">Tournez lentement la tête de chaque côté</string>
+    <string name="hint_closer">Approchez-vous</string>
+    <string name="hint_farther">Reculez un peu</string>
+    <string name="hint_center">Placez votre visage au milieu du cercle</string>
+    <string name="hint_light">Cherchez un endroit plus éclairé</string>
+    <string name="hint_other_face">Ce n’est pas le même visage</string>
+    <string name="enroll_done">Votre visage est ajouté</string>
+    <string name="enroll_photos_off">Le contrôle des photos marche mal avec votre visage et cette caméra. Il reste désactivé.</string>
+    <string name="enroll_failed">La caméra ne répond pas. Fermez les autres applications qui l’utilisent et réessayez.</string>
+    <string name="done">Terminé</string>
+</resources>

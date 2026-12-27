@@ -180,6 +180,13 @@ PRODUCT_PACKAGES += \
     android.hardware.drm-service.clearkey \
     android.hardware.drm@1.4.vendor
 
+# Face unlock with the front camera. The application is the face sensor of Android
+PRODUCT_PACKAGES += \
+    X605FFaceUnlock
+
+PRODUCT_COPY_FILES += \
+    frameworks/native/data/etc/android.hardware.biometrics.face.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.biometrics.face.xml
+
 # FM radio
 PRODUCT_PACKAGES += \
     FMRadio \

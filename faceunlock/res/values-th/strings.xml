@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ปลดล็อกด้วยใบหน้า</string>
+    <string name="add_face">เพิ่มใบหน้าของคุณ</string>
+    <string name="preview">ภาพจากกล้องหน้า</string>
+    <string name="hint_look">มองที่แท็บเล็ต</string>
+    <string name="hint_turn">หันศีรษะช้าๆ ไปแต่ละด้าน</string>
+    <string name="hint_closer">เข้ามาใกล้อีก</string>
+    <string name="hint_farther">ถอยออกไปเล็กน้อย</string>
+    <string name="hint_center">วางใบหน้าไว้กลางวงกลม</string>
+    <string name="hint_light">หาที่ที่สว่างกว่านี้</string>
+    <string name="hint_other_face">นี่ไม่ใช่ใบหน้าเดียวกัน</string>
+    <string name="enroll_done">เพิ่มใบหน้าของคุณแล้ว</string>
+    <string name="enroll_photos_off">การตรวจสอบรูปถ่ายทำงานได้ไม่ดีกับใบหน้าของคุณและกล้องนี้ จึงยังคงปิดอยู่</string>
+    <string name="enroll_failed">กล้องไม่ตอบสนอง ปิดแอปอื่นที่ใช้กล้องแล้วลองอีกครั้ง</string>
+    <string name="done">เสร็จสิ้น</string>
+</resources>

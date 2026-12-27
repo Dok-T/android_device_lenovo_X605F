@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">人脸解锁</string>
+    <string name="add_face">添加您的面部</string>
+    <string name="preview">前置摄像头画面</string>
+    <string name="hint_look">请注视平板电脑</string>
+    <string name="hint_turn">请慢慢向两侧转头</string>
+    <string name="hint_closer">请靠近一些</string>
+    <string name="hint_farther">请稍微后退</string>
+    <string name="hint_center">请将面部置于圆圈中央</string>
+    <string name="hint_light">请到更明亮的地方</string>
+    <string name="hint_other_face">这不是同一张面孔</string>
+    <string name="enroll_done">已添加您的面部</string>
+    <string name="enroll_photos_off">照片检测功能不太适合您的面部和此摄像头，将保持关闭。</string>
+    <string name="enroll_failed">相机没有响应。请关闭其他相机应用，然后重试。</string>
+    <string name="done">完成</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">სახით განბლოკვა</string>
+    <string name="add_face">თქვენი სახის დამატება</string>
+    <string name="preview">წინა კამერის გამოსახულება</string>
+    <string name="hint_look">შეხედეთ ტაბლეტს</string>
+    <string name="hint_turn">ნელა მიაბრუნეთ თავი ორივე მხარეს</string>
+    <string name="hint_closer">მოდით უფრო ახლოს</string>
+    <string name="hint_farther">ცოტა უკან დაიხიეთ</string>
+    <string name="hint_center">მოათავსეთ სახე წრის შუაში</string>
+    <string name="hint_light">იპოვეთ უფრო ნათელი ადგილი</string>
+    <string name="hint_other_face">ეს სხვა სახეა</string>
+    <string name="enroll_done">თქვენი სახე დაემატა</string>
+    <string name="enroll_photos_off">ფოტოების შემოწმება თქვენს სახესთან და ამ კამერასთან კარგად არ მუშაობს. ის გამორთული რჩება.</string>
+    <string name="enroll_failed">კამერა არ პასუხობს. დახურეთ სხვა კამერის აპები და სცადეთ ხელახლა.</string>
+    <string name="done">მზადაა</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Deblocare facială</string>
+    <string name="add_face">Adaugă fața ta</string>
+    <string name="preview">Imaginea camerei frontale</string>
+    <string name="hint_look">Privește spre tabletă</string>
+    <string name="hint_turn">Întoarce capul încet în fiecare parte</string>
+    <string name="hint_closer">Apropie-te</string>
+    <string name="hint_farther">Depărtează-te puțin</string>
+    <string name="hint_center">Pune fața în mijlocul cercului</string>
+    <string name="hint_light">Caută un loc mai luminos</string>
+    <string name="hint_other_face">Nu este aceeași față</string>
+    <string name="enroll_done">Fața ta a fost adăugată</string>
+    <string name="enroll_photos_off">Verificarea fotografiilor nu funcționează bine cu fața ta și cu această cameră. Rămâne dezactivată.</string>
+    <string name="enroll_failed">Camera nu răspunde. Închide celelalte aplicații care folosesc camera și încearcă din nou.</string>
+    <string name="done">Gata</string>
+</resources>

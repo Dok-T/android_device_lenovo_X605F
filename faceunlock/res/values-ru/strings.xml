@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Разблокировка по лицу</string>
+    <string name="add_face">Добавить лицо</string>
+    <string name="preview">Изображение передней камеры</string>
+    <string name="hint_look">Посмотрите на планшет</string>
+    <string name="hint_turn">Медленно поверните голову в обе стороны</string>
+    <string name="hint_closer">Подойдите ближе</string>
+    <string name="hint_farther">Отодвиньтесь немного</string>
+    <string name="hint_center">Поместите лицо в центр круга</string>
+    <string name="hint_light">Найдите более светлое место</string>
+    <string name="hint_other_face">Это другое лицо</string>
+    <string name="enroll_done">Лицо добавлено</string>
+    <string name="enroll_photos_off">Проверка фотографий плохо работает с вашим лицом и этой камерой. Она остаётся выключенной.</string>
+    <string name="enroll_failed">Камера не отвечает. Закройте другие приложения с камерой и повторите попытку.</string>
+    <string name="done">Готово</string>
+</resources>

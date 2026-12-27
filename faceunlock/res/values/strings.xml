@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Face unlock</string>
+    <string name="add_face">Add your face</string>
+    <string name="preview">Picture of the front camera</string>
+    <string name="hint_look">Look at the tablet</string>
+    <string name="hint_turn">Turn your head slowly to each side</string>
+    <string name="hint_closer">Come closer</string>
+    <string name="hint_farther">Move back a little</string>
+    <string name="hint_center">Put your face in the middle of the circle</string>
+    <string name="hint_light">Find a brighter place</string>
+    <string name="hint_other_face">This is not the same face</string>
+    <string name="enroll_done">Your face is added</string>
+    <string name="enroll_photos_off">The photo check does not work well with your face and this camera. It stays off.</string>
+    <string name="enroll_failed">The camera does not answer. Close the other camera apps and try again.</string>
+    <string name="done">Done</string>
+</resources>

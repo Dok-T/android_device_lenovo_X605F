@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sblocco con il volto</string>
+    <string name="add_face">Aggiungi il tuo volto</string>
+    <string name="preview">Immagine della fotocamera anteriore</string>
+    <string name="hint_look">Guarda il tablet</string>
+    <string name="hint_turn">Gira lentamente la testa da ogni lato</string>
+    <string name="hint_closer">Avvicinati</string>
+    <string name="hint_farther">Allontanati un po’</string>
+    <string name="hint_center">Metti il volto al centro del cerchio</string>
+    <string name="hint_light">Cerca un posto più luminoso</string>
+    <string name="hint_other_face">Non è lo stesso volto</string>
+    <string name="enroll_done">Il tuo volto è stato aggiunto</string>
+    <string name="enroll_photos_off">Il controllo delle foto non funziona bene con il tuo volto e questa fotocamera. Resta disattivato.</string>
+    <string name="enroll_failed">La fotocamera non risponde. Chiudi le altre app che la usano e riprova.</string>
+    <string name="done">Fine</string>
+</resources>
