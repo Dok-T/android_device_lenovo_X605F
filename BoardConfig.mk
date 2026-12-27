@@ -204,6 +204,8 @@ BOARD_BLUETOOTH_BDROID_BUILDCFG_INCLUDE_DIR := device/lenovo/X605F/bluetooth
 # Charger - enable suspend during charger mode
 BOARD_CHARGER_ENABLE_SUSPEND := true
 BOARD_CHARGER_SHOW_PERCENTAGE : = true
+# The charging screen of a tablet that is off, in landscape like the boot animation
+TARGET_RECOVERY_DEFAULT_ROTATION := ROTATION_RIGHT
 
 # Display
 TARGET_USES_ION := true
