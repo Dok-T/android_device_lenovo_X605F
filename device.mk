@@ -322,11 +322,19 @@ PRODUCT_PACKAGES += \
     wpa_supplicant.conf
 
 PRODUCT_COPY_FILES += \
-    $(call find-copy-subdir-files,*,$(LOCAL_PATH)/configs/wifi/,$(TARGET_COPY_OUT_VENDOR)/etc/wifi)
+    $(call find-copy-subdir-files,*.conf,$(LOCAL_PATH)/configs/wifi/,$(TARGET_COPY_OUT_VENDOR)/etc/wifi) \
+    $(call find-copy-subdir-files,*.ini,$(LOCAL_PATH)/configs/wifi/,$(TARGET_COPY_OUT_VENDOR)/etc/wifi)
 
 PRODUCT_PACKAGES += \
-    firmware_WCNSS_qcom_cfg.ini_symlink \
-    firmware_WCNSS_qcom_wlan_nv.bin_symlink
+    firmware_WCNSS_qcom_cfg.ini_symlink
+
+# Calibration, the files of LineageOS 16.0 and 17.1 (tools/restore-prebuilts.sh). The usual link to the persist partition
+# is not used: nothing shows that Lenovo put the file there. Only with the vendor tree: a trial build stays without it.
+ifneq ($(wildcard vendor/lenovo/X605F/X605F-vendor.mk),)
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/wifi/WCNSS_qcom_wlan_nv.bin:$(TARGET_COPY_OUT_VENDOR)/firmware/wlan/prima/WCNSS_qcom_wlan_nv.bin \
+    $(LOCAL_PATH)/configs/wifi/WCNSS_wlan_dictionary.dat:$(TARGET_COPY_OUT_VENDOR)/firmware/wlan/prima/WCNSS_wlan_dictionary.dat
+endif
 
 PRODUCT_PACKAGES += \
     WifiOverlayX605F

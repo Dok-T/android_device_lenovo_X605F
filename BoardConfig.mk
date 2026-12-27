@@ -39,6 +39,8 @@ TARGET_NO_BOOTLOADER := true
 # Build: stock files and source modules install some of the same files
 BUILD_BROKEN_DUP_RULES := true
 BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true
+# Same for the Lenovo libraries of the vendor tree: their list of dependencies is not known to the build
+BUILD_BROKEN_PREBUILT_ELF_FILES := true
 
 # Camera
 BOARD_QTI_CAMERA_32BIT_ONLY := true
@@ -77,6 +79,9 @@ BOARD_KERNEL_CMDLINE := \
     lpm_levels.sleep_disabled=1 \
     msm_rtb.filter=0x237 \
     printk.devkmsg=on
+ifeq ($(X605F_BRINGUP),true)
+BOARD_KERNEL_CMDLINE += androidboot.selinux=permissive
+endif
 BOARD_MKBOOTIMG_ARGS := --ramdisk_offset 0x01000000 --tags_offset 0x00000100
 TARGET_FORCE_PREBUILT_KERNEL := true
 TARGET_KERNEL_CONFIG := vendor/x605f_defconfig vendor/x605f-peripherals.config
@@ -136,6 +141,10 @@ BOARD_WPA_SUPPLICANT_DRIVER := NL80211
 BOARD_WPA_SUPPLICANT_PRIVATE_LIB := lib_driver_cmd_qcwcn
 PRODUCT_VENDOR_MOVE_ENABLED := true
 WIFI_AVOID_IFACE_RESET_MAC_CHANGE := true
+# The driver is built in the 4.19 kernel and waits for a start: load_module() of that kernel starts it when the Wi-Fi
+# service asks for this file, as on LineageOS 16.0 and 17.1. Without these two lines nothing starts it.
+WIFI_DRIVER_MODULE_NAME := "wlan"
+WIFI_DRIVER_MODULE_PATH := "/vendor/lib/modules/pronto/pronto_wlan.ko"
 WIFI_HIDL_UNIFIED_SUPPLICANT_SERVICE_RC_ENTRY := true
 WPA_SUPPLICANT_VERSION := VER_0_8_X
 
