@@ -83,6 +83,13 @@ public class FaceSettingsActivity extends Activity {
                 .commitAllowingStateLoss();
     }
 
+    /** The app that asked to add a face waits for the answer. */
+    @Override
+    public void finish() {
+        setResult(SetupActivity.getSetupResult(this));
+        super.finish();
+    }
+
     @Override
     protected void onStop() {
         super.onStop();

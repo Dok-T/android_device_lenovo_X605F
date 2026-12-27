@@ -4,7 +4,8 @@ Subject: [PATCH] Settings: leave the face to the X605FFaceUnlock app
 
 The tablet now has a face service, for BiometricPrompt. The face pages of
 Settings are for a real face sensor, so do not show them: the app has its own
-entry, and the request of an app to add a biometric opens it.
+entry, and the request of an app to add a biometric opens it. A setup assistant
+gets the page made for it.
 
 The app asks for the screen lock before it adds a face. Do not accept a face
 there.
@@ -19,14 +20,15 @@ there.
  import com.android.settings.biometrics.fingerprint.FingerprintEnrollFindSensor;
  import com.android.settings.biometrics.fingerprint.FingerprintEnrollIntroduction;
  import com.android.settings.biometrics.fingerprint.SetupFingerprintEnrollIntroduction;
-@@ -102,7 +101,9 @@
+@@ -102,7 +101,10 @@
      }
  
      private Intent getFaceIntroIntent() {
 -        Intent intent = new Intent(this, FaceEnrollIntroduction.class);
-+        // The X605FFaceUnlock app adds the face
++        // The X605FFaceUnlock app adds the face, and answers like the pages of Settings
++        final boolean setup = WizardManagerHelper.isAnySetupWizard(getIntent());
 +        Intent intent = new Intent().setClassName("org.lineageos.x605f.faceunlock",
-+                "org.lineageos.x605f.faceunlock.FaceSettingsActivity");
++                "org.lineageos.x605f.faceunlock." + (setup ? "SetupActivity" : "FaceSettingsActivity"));
          WizardManagerHelper.copyWizardManagerExtras(getIntent(), intent);
          return intent;
      }
