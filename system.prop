@@ -35,3 +35,6 @@ lineage.updater.uri=https://raw.githubusercontent.com/Dok-T/android_device_lenov
 
 # The lock screen turns with the tablet
 lockscreen.rot_override=true
+
+# The charging screen of a tablet that is off, in landscape like the boot animation
+ro.minui.default_rotation=ROTATION_RIGHT
