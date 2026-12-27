@@ -1,5 +1,5 @@
 name: LineageOS 22.2 trial
-run-name: LineageOS 22.2 (Android 15, X605F), ${{ (github.event_name == 'push' || inputs.rom) && 'ROM' || inputs.goals }}
+run-name: LineageOS 22.2 (Android 15, X605F), ${{ inputs.rom && 'ROM' || inputs.goals }}
 # Two uses, both on this branch:
 # - trial: is the Android 15 tree of the TB-X605F right? The analysis reads every Android.bp and Android.mk file with this
 #   tree, then the goals are compiled. No Lenovo or Qualcomm file, no release, no signing key: the state is public.
@@ -7,9 +7,6 @@ run-name: LineageOS 22.2 (Android 15, X605F), ${{ (github.event_name == 'push' |
 #   state of a trial: the whole of Android 15 does not fit in one job.
 # The same file on main builds a generic system image.
 on:
-  push:
-    branches: [lineage-22.2]
-    paths: ['.github/workflows/lineage-22.2-trial.yml']
   workflow_dispatch:
     inputs:
       rom:
@@ -41,7 +38,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   part1:
-    if: ${{ github.event_name == 'workflow_dispatch' && !inputs.rom }}
+    if: ${{ !inputs.rom }}
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
@@ -54,14 +51,14 @@ jobs:
       - uses: ./.github/actions/split-part
         with:
           part: 1
-          from: ${{ github.event_name == 'push' && '51686452157/1' || inputs.from }}
+          from: ${{ inputs.from }}
           minutes: ${{ inputs.minutes }}
           branch: lineage-22.2
           lunch: lineage_X605F-bp1a-userdebug
           goals: ${{ inputs.goals }}
           device: device/lenovo/X605F
   rom:
-    if: ${{ (github.event_name == 'push' && github.event.before == '96eb38b8a2415d6fa3edad5ca52ef47430c64b6b' && github.event.head_commit.message == 'Start the first signed Android 15 bring-up build from the system image trial') || (github.event_name == 'workflow_dispatch' && inputs.rom) }}
+    if: ${{ inputs.rom }}
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
@@ -71,7 +68,7 @@ jobs:
       # Before the hours of build, not after
       - name: Check the choices and the signing keys
         env:
-          FROM: ${{ github.event_name == 'push' && '51686452157/1' || inputs.from }}
+          FROM: ${{ inputs.from }}
           SIGNING_KEYS: ${{ secrets.X605F_SIGNING_KEYS }}
         run: |
           test -n "$FROM" || { echo "::error::The ROM needs the state of a trial (from)"; exit 1; }
@@ -87,7 +84,7 @@ jobs:
         id: part
         with:
           part: rom
-          from: ${{ github.event_name == 'push' && '51686452157/1' || inputs.from }}
+          from: ${{ inputs.from }}
           # The signature needs the last hour
           minutes: "285"
           branch: lineage-22.2
@@ -96,7 +93,7 @@ jobs:
           goals: -k target-files-package otatools
           device: device/lenovo/X605F
           vendor: 4988f8f185107ba73b5eca1c5042e81f44770cb0
-          bringup: ${{ github.event_name == 'push' || inputs.bringup }}
+          bringup: ${{ inputs.bringup }}
       - name: Stop when the build is not finished
         if: steps.part.outputs.result != 'done'
         run: |
@@ -150,15 +147,15 @@ jobs:
       - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_NOTE: ${{ (github.event_name == 'push' || inputs.bringup) && 'For the first starts only, not for daily use. ADB is open without a question on the screen and SELinux only reports.' || '' }}
+          RELEASE_NOTE: ${{ inputs.bringup && 'For the first starts only, not for daily use. ADB is open without a question on the screen and SELinux only reports.' || '' }}
         run: src/tools/ci/publish_release.sh 22.2 flash "$GITHUB_SHA" ota
       - uses: actions/checkout@v6
-        if: ${{ github.event_name == 'workflow_dispatch' && !inputs.bringup }}
+        if: ${{ !inputs.bringup }}
         with:
           ref: ota
           path: feed
       - name: Update the version channel
-        if: ${{ github.event_name == 'workflow_dispatch' && !inputs.bringup }}
+        if: ${{ !inputs.bringup }}
         run: |
           rel=$(python3 src/tools/ota_feed.py path --entry ota/entry.json --device X605F)
           python3 src/tools/ota_feed.py add --feed "feed/$rel" --entry ota/entry.json
