@@ -32,7 +32,7 @@ Landscape boot animation | `patches/vendor/lineage` | changes the script of Line
 Firmware of USB Wi-Fi adapters | `prebuilt/usb-wifi-firmware/` |
 Wi-Fi country of the tablet, for the 5 GHz hotspot | `rootdir/bin/init.x605f.persist.sh` |
 
-LineageOS 22.2 already has these, so nothing is added: charge limit (`vendor.lineage.health`), hotspot band, touch gestures, extended restart menu, aptX and aptX HD, RGB LED settings. Its FM radio application turns with the tablet and has its own speaker button.
+LineageOS 22.2 already has these, so nothing is added: charge limit (`vendor.lineage.health`), hotspot band, touch gestures, extended restart menu, aptX and aptX HD, RGB LED settings. Its FM radio application turns with the tablet and has its own speaker button. This tree only opens the channel of the chip for it (`rootdir/etc/init.x605f.rc`).
 
 Left out:
 

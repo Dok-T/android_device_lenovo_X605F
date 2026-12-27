@@ -9,3 +9,6 @@ allow system_app { proc_net_type proc_x605f proc_dirty proc_dirty_ratio proc_pag
 # Counter that cycle_count shows
 allow system_app sysfs_battery_supply:file w_file_perms;
 r_dir_file(system_app, cgroup)
+
+# The FM radio application opens /dev/radio0. It runs with the system user.
+allow system_app fm_radio_device:chr_file r_file_perms;
