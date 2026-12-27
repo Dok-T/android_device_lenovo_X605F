@@ -1,0 +1,51 @@
+Date: Sun, 27 Dec 2026 16:41:27 +0000
+Subject: [PATCH] Landscape by default
+
+Automatic rotation is off by default, so the tablet follows USER_ROTATION. Two
+defects left it in portrait although our overlay asks for landscape:
+
+- def_user_rotation was only read while upgrading a very old database, never
+  for a new one. Load it, like Android 12: commit "Fix initialization of
+  USER_ROTATION setting", bug 178000973.
+- When the screen comes back to the natural rotation, System UI makes it the
+  new choice of the user. That was portrait: one app in portrait, or the first
+  screen of the start, turned the whole tablet for good. LineageOS takes the
+  natural rotation from the side on which SurfaceFlinger mounts the panel,
+  which does not change here. Give landscape instead.
+
+---
+--- a/core/java/com/android/internal/view/RotationPolicy.java
++++ b/core/java/com/android/internal/view/RotationPolicy.java
+@@ -246,7 +246,9 @@ public final class RotationPolicy {
+             // do nothing
+         }
+ 
+-        return Surface.ROTATION_0;
++        // The usual side of the TB-X605F is landscape, on a panel in portrait. System UI locks this rotation when the
++        // screen comes back to it: with ROTATION_0, one app in portrait left the whole tablet in portrait
++        return Surface.ROTATION_90;
+     }
+ 
+     /**
+--- a/packages/SettingsProvider/src/com/android/providers/settings/DatabaseHelper.java
++++ b/packages/SettingsProvider/src/com/android/providers/settings/DatabaseHelper.java
+@@ -847,8 +847,8 @@ class DatabaseHelper extends SQLiteOpenHelper {
+             try {
+                 stmt = db.compileStatement("INSERT INTO system(name,value)"
+                         + " VALUES(?,?);");
+-                loadBooleanSetting(stmt, Settings.System.USER_ROTATION,
+-                        R.integer.def_user_rotation); // should be zero degrees
++                loadIntegerSetting(stmt, Settings.System.USER_ROTATION,
++                        R.integer.def_user_rotation);
+                 db.setTransactionSuccessful();
+             } finally {
+                 db.endTransaction();
+@@ -2314,6 +2314,8 @@ class DatabaseHelper extends SQLiteOpenHelper {
+             loadBooleanSetting(stmt, Settings.System.ACCELEROMETER_ROTATION,
+                     R.bool.def_accelerometer_rotation);
+ 
++            loadIntegerSetting(stmt, Settings.System.USER_ROTATION, R.integer.def_user_rotation);
++
+             loadDefaultHapticSettings(stmt);
+ 
+             loadBooleanSetting(stmt, Settings.System.NOTIFICATION_LIGHT_PULSE,
