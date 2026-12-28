@@ -25,11 +25,11 @@ final class UsbPort {
     /** Called on a thread of this class. */
     interface Listener {
         /**
-         * With this number of webcams: two, one if the port cannot do more, or 0 for the other modes.
+         * What the PC sees now. The USB port has no room for everything: some of what was asked may be missing.
          *
-         * @param sound whether the PC got a microphone and speakers
+         * @param webcams two, one or none
          */
-        void onStarted(int webcams, boolean sound);
+        void onStarted(int webcams, boolean sound, boolean drive, boolean screen);
 
         void onError(String message);
 
@@ -55,8 +55,22 @@ final class UsbPort {
 
         void onMidi(byte[] data);
 
+        /** The PC took this address on the network of the cable. */
+        void onPcAddress(String address);
+
         void onClosed();
     }
+
+    /** For sendBeside(). */
+    static final int WEBCAMS = 1;
+    static final int SOUND = 2;
+    static final int ONE_WEBCAM = 4;
+    static final int DRIVE = 8;
+    static final int CD = 16;
+    static final int WRITABLE = 32;
+    static final int SCREEN = 64;
+    /** ADB also works over Wi-Fi: it must not stop with the USB port. */
+    static final int KEEP_ADB = 128;
 
     private static final String TAG = "X605FUsbTools";
 
@@ -79,7 +93,7 @@ final class UsbPort {
                 input.readFully(data);
                 switch (type) {
                     case 'O':
-                        listener.onStarted(data[0], data[1] != 0);
+                        listener.onStarted(data[0], data[1] != 0, data[2] != 0, data[3] != 0);
                         break;
                     case 'E':
                         listener.onError(new String(data, StandardCharsets.UTF_8));
@@ -111,6 +125,10 @@ final class UsbPort {
                     case 'I':
                         listener.onMidi(data);
                         break;
+                    case 'N':
+                        listener.onPcAddress((data[0] & 0xff) + "." + (data[1] & 0xff) + "." + (data[2] & 0xff) + "."
+                                + (data[3] & 0xff));
+                        break;
                     default:
                         break;
                 }
@@ -129,6 +147,15 @@ final class UsbPort {
 
     private static int get16(byte[] data, int at) {
         return (data[at] & 0xff) << 8 | (data[at + 1] & 0xff);
+    }
+
+    /**
+     * What the PC sees beside the next mode.
+     *
+     * @param file of the drive, or null
+     */
+    void sendBeside(int what, FileDescriptor file) {
+        send('N', new byte[] {(byte) what}, 1, file);
     }
 
     /** The keyboard comes with a touchpad and a mouse, or with the pen of a graphics tablet. */
@@ -155,6 +182,11 @@ final class UsbPort {
         send('Y', new byte[0], 0, null);
     }
 
+    /** Only a network between the PC and the tablet, for a program that shows the screen of the PC. */
+    void startScreen() {
+        send('W', new byte[0], 0, null);
+    }
+
     void sendPad(byte[] state) {
         send('X', state, state.length, null);
     }
@@ -167,7 +199,7 @@ final class UsbPort {
         send('A', sound, length, null);
     }
 
-    /** Only with the sound alone. */
+    /** Only with the sound. */
     void sendMedia(int key) {
         send('C', new byte[] {(byte) key, (byte) (key >> 8)}, 2, null);
     }

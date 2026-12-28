@@ -15,3 +15,10 @@ on property:sys.boot_completed=1
     mkdir /config/usb_gadget/x605f/functions/ffs.x605f_pad
     mkdir /dev/x605f_gamepad 0700 root root
     mount functionfs x605f_pad /dev/x605f_gamepad
+
+# ADB loses its USB port during a mode, and starts again every second until it finds one. It waits here instead
+on property:vendor.x605f.usb_mode=1 && property:init.svc.adbd=running
+    stop adbd
+
+on property:vendor.x605f.usb_mode=adb
+    start adbd
