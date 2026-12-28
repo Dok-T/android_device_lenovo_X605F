@@ -234,7 +234,8 @@ PRODUCT_PACKAGES += \
 
 # Input
 PRODUCT_COPY_FILES += \
-    $(call find-copy-subdir-files,*.kl,$(LOCAL_PATH)/configs/keylayouts/,$(TARGET_COPY_OUT_VENDOR)/usr/keylayout)
+    $(call find-copy-subdir-files,*.kl,$(LOCAL_PATH)/configs/keylayouts/,$(TARGET_COPY_OUT_VENDOR)/usr/keylayout) \
+    $(LOCAL_PATH)/configs/excluded-input-devices.xml:$(TARGET_COPY_OUT_VENDOR)/etc/excluded-input-devices.xml
 
 # IPC router, interrupts
 PRODUCT_COPY_FILES += \
