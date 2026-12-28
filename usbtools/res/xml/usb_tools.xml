@@ -85,14 +85,18 @@
             android:summary="@string/webcam_info" />
 
         <SwitchPreference
-            android:key="webcam_sound"
-            android:title="@string/webcam_sound"
+            android:key="two_webcams"
+            android:title="@string/two_webcams"
+            android:summary="@string/two_webcams_summary"
             android:defaultValue="true" />
 
+        <Preference
+            android:key="switch_camera"
+            android:title="@string/switch_camera" />
+
         <SwitchPreference
-            android:key="front_camera"
-            android:title="@string/front_camera"
-            android:summary="@string/front_summary"
+            android:key="webcam_sound"
+            android:title="@string/webcam_sound"
             android:defaultValue="true" />
 
         <Preference

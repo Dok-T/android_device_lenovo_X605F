@@ -30,6 +30,7 @@ public class UsbToolsFragment extends PreferenceFragment implements UsbToolsServ
     private final CharSequence[] mSummaries = new CharSequence[KEYS.length];
     private Preference mStatus;
     private Preference mStop;
+    private Preference mCamera;
     /** The screen of this mode opens as soon as it has started. */
     private int mOpen;
 
@@ -47,6 +48,12 @@ public class UsbToolsFragment extends PreferenceFragment implements UsbToolsServ
             UsbToolsService.stop();
             return true;
         });
+        mCamera = findPreference("switch_camera");
+        mCamera.setOnPreferenceClickListener(preference -> {
+            UsbToolsService.switchCamera(getActivity());
+            update();
+            return true;
+        });
         for (int i = 1; i < KEYS.length; i++) {
             final int mode = i;
             final Preference preference = findPreference(KEYS[i]);
@@ -61,9 +68,13 @@ public class UsbToolsFragment extends PreferenceFragment implements UsbToolsServ
         layout.setEntryValues(Keys.LAYOUTS);
         layout.setValue(KeyboardActivity.getLayout(getActivity()));
         // What the PC sees changes: it must see the tablet again
-        for (String key : new String[] {UsbToolsService.KEY_XBOX, UsbToolsService.KEY_WEBCAM_SOUND}) {
+        for (String key : new String[] {UsbToolsService.KEY_XBOX, UsbToolsService.KEY_WEBCAM_SOUND,
+                UsbToolsService.KEY_TWO_WEBCAMS}) {
             findPreference(key).setOnPreferenceChangeListener((preference, value) -> {
-                getView().post(() -> restart(key));
+                getView().post(() -> {
+                    restart(key);
+                    update();
+                });
                 return true;
             });
         }
@@ -164,9 +175,16 @@ public class UsbToolsFragment extends PreferenceFragment implements UsbToolsServ
             mStatus.setSummary(hasScreen(mode) ? getString(R.string.active_open, state) : state);
         }
         mStop.setEnabled(mode != UsbToolsService.MODE_OFF);
+        final int webcams = mode == UsbToolsService.MODE_WEBCAM ? UsbToolsService.getWebcams() : 0;
+        mCamera.setEnabled(webcams != 2);
+        mCamera.setSummary(webcams == 2 ? R.string.camera_on_pc
+                : UsbToolsService.isFrontCamera(getActivity()) ? R.string.front_camera : R.string.back_camera);
+        final boolean two = PreferenceManager.getDefaultSharedPreferences(getActivity())
+                .getBoolean(UsbToolsService.KEY_TWO_WEBCAMS, true);
+        mSummaries[UsbToolsService.MODE_WEBCAM] = getString(!two ? R.string.webcam_single
+                : webcams == 1 ? R.string.webcam_one : R.string.webcam_info);
         for (int i = 1; i < KEYS.length; i++) {
-            final CharSequence summary = i == UsbToolsService.MODE_WEBCAM && i == mode
-                    && UsbToolsService.getWebcams() == 1 ? getString(R.string.webcam_one) : mSummaries[i];
+            final CharSequence summary = mSummaries[i];
             findPreference(KEYS[i]).setSummary(i == mode ? getString(R.string.active, summary) : summary);
         }
     }

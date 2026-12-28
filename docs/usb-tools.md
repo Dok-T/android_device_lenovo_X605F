@@ -34,7 +34,7 @@ from the application | data | effect
 `P` | 28 bytes | touchpad: 5 fingers (state, x, y), time in 100 µs, number of fingers
 `G` | 7 bytes | pen: state (1 draws, 2 button, 4 eraser, 8 erases, 16 near), x and y from 0 to 32767, pressure from 0 to 1023
 `D` | 2 bytes and a file descriptor (`SCM_RIGHTS`) | start the drive. First byte: 1 for a CD drive. Second byte: 1 to let the PC write
-`V` | 1 byte | start 1: the two webcams, 2: the microphone and the speakers, 3: both
+`V` | 1 byte | start 1: the two webcams, 2: the microphone and the speakers, 3: both. 4 more for one webcam only
 `F` | number of the webcam (0 front, 1 back) and one JPEG, 1 MiB at most | one picture
 `A` | sound, 48 kHz, 16 bits, one channel | what the microphone hears
 `J` | 2 bytes | start a game controller. First byte: 1 for a gamepad, 7 for a guitar. Second byte: 1 to be one for Xbox 360
@@ -79,6 +79,7 @@ MIDI controller | `0x010c` | `midi.0`, `hid.0`, `hid.1` | one MIDI port each way
 - **Drive**: the application opens the file and passes the descriptor. The daemon gives `/proc/self/fd/N` to the kernel, so it needs no path. An ISO without the start code of a disk (bytes `55 AA` at 510), like the ones of Windows, is shown as a CD drive. The others, Linux images among them, are shown as a USB drive, which works on more computers. A CD needs 600 KiB at least.
 - **Webcam**: the application takes the pictures with the Camera API 1 and compresses them (JPEG, quality 80 at first). The daemon answers the UVC questions: format negotiation, automatic exposure and brightness. A PC that changes the size closes the webcam and opens it again at once: the application keeps the camera for one more second, and tries again for 10 seconds if another application has it. The kernel offers UVC 1.5 by default, whose answers are longer than ours: a Linux PC then refuses the webcam, so the daemon writes `0x0100` in `bcdUVC`.
 
+- **One webcam**: with "Both cameras at once" off. "Change camera", in the app and in its notification, changes the camera while the PC films. The USB stream stays open, as in the [webcam of Android 14](https://android.googlesource.com/platform/packages/services/DeviceAsWebcam/): the PC keeps the last picture until the other camera starts.
 - **Two webcams**: the PC lists both cameras. If the hardware refuses two at once, the last one that the PC opens films. The daemon tries everything first, then without sound, then with one webcam: how much the USB controller of the tablet has room for is not measured yet.
 - **Sound**: the PC hears the microphone, and plays on the speakers of the tablet or on what is plugged into it. The application records and plays, the daemon passes the sound to the sound card of the gadget. SELinux cannot tell this card from the one of the tablet: the daemon looks for its name.
 - **Controller for Xbox 360**: most games only know this one. It does not take a number of Microsoft: Windows accepts the name `XUSB10` instead ([Microsoft OS descriptors](https://learn.microsoft.com/en-us/windows-hardware/drivers/usbcon/microsoft-defined-usb-descriptors)). A Linux PC only looks at the number: switch "Xbox 360 controller" off there. Not tested with Windows.
@@ -133,7 +134,7 @@ The new modes have their own checks, 0 failure: both controllers with vibration,
 
 Not tested with Windows.
 
-`dummy_hcd` has no isochronous transfer: the test adds them to a private copy, never to this kernel. The application has 35 Robolectric tests, on SDK 28 and 29.
+`dummy_hcd` has no isochronous transfer: the test adds them to a private copy, never to this kernel. The application has 38 Robolectric tests, on SDK 28 and 29.
 
 ## Look for a problem
 
