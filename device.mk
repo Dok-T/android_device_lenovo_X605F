@@ -301,8 +301,10 @@ PRODUCT_PACKAGES += \
 PRODUCT_COPY_FILES += \
     $(call find-copy-subdir-files,*.conf,$(LOCAL_PATH)/configs/sensors/,$(TARGET_COPY_OUT_VENDOR)/etc/sensors)
 
-# Libraries of Android 9 that the Lenovo files look for: Widevine and the modem settings use protobuf
+# Libraries of Android 9 that the Lenovo files look for: Widevine and the modem settings use protobuf,
+# dpmd uses the UTF-16 functions of libcutils
 PRODUCT_PACKAGES += \
+    libcutils_shim \
     libprotobuf-cpp-full-vendorcompat \
     libprotobuf-cpp-lite-vendorcompat
 

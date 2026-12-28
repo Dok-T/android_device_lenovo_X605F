@@ -3,3 +3,7 @@
 /system/bin/x605f_cdd           u:object_r:x605f_cdd_exec:s0
 /dev/socket/x605f_cdd           u:object_r:x605f_cdd_socket:s0
 /dev/block/sr[0-9]*             u:object_r:cdrom_device:s0
+
+# Data port mapper of Qualcomm. Its rules expect it in /system_ext, Lenovo's is in /system: without a label it ran as init
+/system/bin/dpmd                u:object_r:vendor_dpmd_exec:s0
+/dev/socket/dpmwrapper          u:object_r:vendor_dpmwrapper_socket:s0

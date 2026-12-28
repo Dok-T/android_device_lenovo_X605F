@@ -27,7 +27,7 @@ drop() {
 packages() {
 	sudo apt-get update -qq
 	sudo apt-get install -y -qq bc bison btrfs-progs build-essential curl flex fontconfig g++-multilib gcc-multilib git \
-		git-lfs gnupg gperf lib32readline-dev lib32z1-dev libelf-dev libssl-dev libxml2-utils lz4 lzop rsync unzip \
+		git-lfs gnupg gperf lib32readline-dev lib32z1-dev libelf-dev libssl-dev libxml2-utils lz4 lzop patchelf rsync unzip \
 		xsltproc zip zlib1g-dev zstd > /dev/null
 	# Some projects, such as the web view, keep their large files there
 	git lfs install --skip-repo
