@@ -116,13 +116,18 @@ Details: [docs/usb-tools.md](docs/usb-tools.md), [docs/usb-network.md](docs/usb-
 - a keyboard and a touchpad, with the US, UK, French, German and Spanish layouts. The PC makes the gestures, as with the touchpad of a laptop. Wheel and middle click. The touchpad goes above, below or beside the keyboard, in landscape and in portrait;
 - a graphics tablet, with pressure, button and eraser;
 - a USB drive that starts the PC from an ISO or IMG file. ISO files without a hard disk part are shown as a CD drive;
-- a webcam, 1280x720 or 640x480, without sound.
+- two webcams, front and back, 1280x720 or 640x480, with a microphone;
+- speakers and a microphone, without the webcams;
+- a game controller (Xbox 360 or common), a guitar for Guitar Hero and Clone Hero, or a keyboard for games. Tilt the tablet to steer or for Star Power;
+- a MIDI piano, pads or a mixer for Ableton Live, FL Studio, Pro Tools and others, and shortcuts for Premiere Pro, Photoshop, Final Cut Pro, DaVinci Resolve and others.
+
+The 33 profiles can be copied and changed: move, resize, add or remove the buttons, sticks, knobs and faders.
 
 The `x605f_usbd` daemon takes the USB port from Android for this, and gives it back at the end: file transfer and USB debugging stop meanwhile. Needs the 4.19 kernel.
 
 With the 4.19 kernel, USB Wi-Fi adapters get a `wlanusb0` interface. Android 9 and 10 only manage the internal Wi-Fi: these adapters are for root tools. Their firmware is in `prebuilt/usb-wifi-firmware/`.
 
-Tested on a PC only: the app with Robolectric on Android 9 and 10, the daemon with the 4.19 kernel in QEMU against a virtual computer (keyboard, touchpad, mouse, graphics tablet, CD drive, USB drive, webcam). Not tested on the tablet.
+Tested on a PC only: the app with Robolectric on Android 9 and 10, the daemon with the 4.19 kernel in QEMU against a virtual computer (keyboard, touchpad, mouse, graphics tablet, CD drive, USB drive, webcams, sound, controllers, MIDI). On the tablet, the keyboard, the mouse and the webcam with the front camera work. Two webcams at once and the Xbox controller need a newer kernel than r50.
 
 ## CDs and DVDs
 

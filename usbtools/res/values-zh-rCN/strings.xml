@@ -2,7 +2,6 @@
 <!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
 <resources>
     <string name="app_name">USB 工具</string>
-    <string name="app_summary">将平板电脑用作电脑的键盘、U 盘或摄像头</string>
     <string name="off">已关闭</string>
     <string name="off_summary">选择电脑看到的设备，然后连接 USB 线</string>
     <string name="keyboard">键盘和鼠标</string>
@@ -13,7 +12,6 @@
     <string name="writable">允许电脑写入</string>
     <string name="writable_summary">电脑可以更改该文件。ISO 文件始终为只读</string>
     <string name="webcam">网络摄像头</string>
-    <string name="webcam_summary">电脑可看到相机画面，没有声音</string>
     <string name="front_camera">前置摄像头</string>
     <string name="connected">电脑正在使用平板电脑</string>
     <string name="waiting">正在等待电脑</string>

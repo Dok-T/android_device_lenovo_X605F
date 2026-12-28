@@ -2,7 +2,6 @@
 <!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
 <resources>
     <string name="app_name">เครื่องมือ USB</string>
-    <string name="app_summary">ใช้แท็บเล็ตเป็นแป้นพิมพ์ ไดรฟ์ หรือเว็บแคมสำหรับ PC</string>
     <string name="off">ปิด</string>
     <string name="off_summary">เลือกสิ่งที่ PC จะเห็น แล้วเสียบสาย USB</string>
     <string name="keyboard">แป้นพิมพ์และเมาส์</string>
@@ -13,7 +12,6 @@
     <string name="writable">ให้ PC เขียนได้</string>
     <string name="writable_summary">PC แก้ไขไฟล์ได้ ไฟล์ ISO อ่านได้อย่างเดียว</string>
     <string name="webcam">เว็บแคม</string>
-    <string name="webcam_summary">PC เห็นภาพจากกล้อง ไม่มีเสียง</string>
     <string name="front_camera">กล้องหน้า</string>
     <string name="connected">PC กำลังใช้แท็บเล็ต</string>
     <string name="waiting">กำลังรอ PC</string>

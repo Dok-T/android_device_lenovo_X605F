@@ -2,7 +2,6 @@
 <!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
 <resources>
     <string name="app_name">USB ხელსაწყოები</string>
-    <string name="app_summary">გამოიყენეთ ტაბლეტი კომპიუტერის კლავიატურად, დისკად ან ვებკამერად</string>
     <string name="off">გამორთულია</string>
     <string name="off_summary">აირჩიეთ, რას დაინახავს კომპიუტერი, შემდეგ შეაერთეთ USB კაბელი</string>
     <string name="keyboard">კლავიატურა და მაუსი</string>
@@ -13,7 +12,6 @@
     <string name="writable">კომპიუტერს შეუძლია ჩაწერა</string>
     <string name="writable_summary">კომპიუტერს შეუძლია ფაილის შეცვლა. ISO ფაილები მხოლოდ წასაკითხია</string>
     <string name="webcam">ვებკამერა</string>
-    <string name="webcam_summary">კომპიუტერი ხედავს კამერის გამოსახულებას, ხმის გარეშე</string>
     <string name="front_camera">წინა კამერა</string>
     <string name="connected">კომპიუტერი იყენებს ტაბლეტს</string>
     <string name="waiting">კომპიუტერის მოლოდინი</string>
