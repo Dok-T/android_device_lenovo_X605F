@@ -23,13 +23,18 @@ import android.os.PowerManager;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.preference.PreferenceManager;
+import android.provider.Settings;
 import android.system.ErrnoException;
 import android.system.Os;
 import android.system.OsConstants;
+import android.text.TextUtils;
 import android.util.Log;
 import android.view.WindowManager;
 
+import java.io.FileDescriptor;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 /** Keeps the tablet a keyboard, a controller, a drive, a webcam... also when the app is not on the screen. */
 public class UsbToolsService extends Service {
@@ -45,17 +50,27 @@ public class UsbToolsService extends Service {
     static final int MODE_MUSIC = 8;
     static final int MODE_EDITING = 9;
     static final int MODE_SOUND = 10;
+    static final int MODE_SCREEN = 11;
     static final int[] TITLES = {R.string.off, R.string.keyboard, R.string.drive, R.string.webcam, R.string.tablet,
-            R.string.games, R.string.gamepad, R.string.guitar, R.string.music, R.string.editing, R.string.sound};
+            R.string.games, R.string.gamepad, R.string.guitar, R.string.music, R.string.editing, R.string.sound,
+            R.string.screen};
     /** The profiles of the modes with a screen of controls. */
     private static final String[] FAMILIES = {null, null, null, null, null, "games", "gamepad", "guitar", "music",
-            "editing", null};
+            "editing", null, null};
 
     static final String KEY_WRITABLE = "writable";
     static final String KEY_FRONT_CAMERA = "front_camera";
     static final String KEY_TWO_WEBCAMS = "two_webcams";
     static final String KEY_WEBCAM_SOUND = "webcam_sound";
     static final String KEY_XBOX = "xbox";
+    /** What the PC sees beside the mode. */
+    static final String KEY_WITH_WEBCAM = "with_webcam";
+    static final String KEY_WITH_SOUND = "with_sound";
+    static final String KEY_WITH_DRIVE = "with_drive";
+    static final String KEY_WITH_SCREEN = "with_screen";
+    /** The file for KEY_WITH_DRIVE, and its name. */
+    static final String KEY_DRIVE_FILE = "drive_file";
+    static final String KEY_DRIVE_NAME = "drive_name";
 
     static final String ACTION_MEDIA = "media";
     static final String EXTRA_KEY = "key";
@@ -83,7 +98,12 @@ public class UsbToolsService extends Service {
     private final Webcam[] mWebcams = new Webcam[2];
     /** How many of them the PC sees. */
     private int mCount;
-    private boolean mHasSound;
+    private boolean mHasDrive;
+    private boolean mHasScreen;
+    /** True once the PC can see something, so that what is missing is known. */
+    private boolean mStarted;
+    private Uri mFile;
+    private String mPcAddress;
     /** What the PC asked last from the first one: width, height, pictures per second. */
     private int[] mAsked = new int[3];
     private volatile Sound mSound;
@@ -176,9 +196,88 @@ public class UsbToolsService extends Service {
         return sService == null ? 0 : sService.mCount;
     }
 
-    /** False when the PC gets the webcams without a microphone. */
+    /** The PC has the microphone and the speakers of the tablet, and its media keys. */
     static boolean hasSound() {
-        return sService != null && sService.mHasSound;
+        return sService != null && sService.mSound != null;
+    }
+
+    static boolean hasScreen() {
+        return sService != null && sService.mHasScreen;
+    }
+
+    /** Of the PC, on the network of the cable. Null before it takes one. */
+    static String getPcAddress() {
+        return sService == null ? null : sService.mPcAddress;
+    }
+
+    /** Of the drive when it is the mode, to start it again. */
+    static Uri getFile() {
+        return sService == null ? null : sService.mFile;
+    }
+
+    private static boolean isOn(Context context, String key, boolean byDefault) {
+        return PreferenceManager.getDefaultSharedPreferences(context).getBoolean(key, byDefault);
+    }
+
+    static boolean wantsWebcams(Context context, int mode) {
+        return mode == MODE_WEBCAM || isOn(context, KEY_WITH_WEBCAM, false);
+    }
+
+    static boolean wantsSound(Context context, int mode) {
+        return mode == MODE_SOUND || isOn(context, KEY_WITH_SOUND, false)
+                || (wantsWebcams(context, mode) && isOn(context, KEY_WEBCAM_SOUND, true));
+    }
+
+    private static boolean wantsDrive(Context context, int mode) {
+        return mode == MODE_DRIVE || isOn(context, KEY_WITH_DRIVE, false);
+    }
+
+    private static boolean wantsScreen(Context context, int mode) {
+        return mode == MODE_SCREEN || isOn(context, KEY_WITH_SCREEN, false);
+    }
+
+    /** The mode and what comes beside it. */
+    static String getTitle(Context context) {
+        return sService == null ? context.getString(R.string.off) : sService.getTitle();
+    }
+
+    private String getTitle() {
+        final List<String> names = new ArrayList<>();
+        names.add(getString(TITLES[mMode]));
+        if (mMode != MODE_WEBCAM && mCount > 0) {
+            names.add(getString(R.string.webcam));
+        }
+        if (mMode != MODE_SOUND && mMode != MODE_WEBCAM && mStarted && mSound != null) {
+            names.add(getString(R.string.sound));
+        }
+        if (mMode != MODE_DRIVE && mHasDrive) {
+            names.add(getString(R.string.drive));
+        }
+        if (mMode != MODE_SCREEN && mHasScreen) {
+            names.add(getString(R.string.screen));
+        }
+        return TextUtils.join(" + ", names);
+    }
+
+    /** What did not start, for the user, or an empty text. */
+    static String getMissing(Context context) {
+        final List<String> names = new ArrayList<>();
+        if (sService != null && sService.mStarted) {
+            final int mode = sService.mMode;
+            if (wantsWebcams(context, mode) && sService.mCount == 0) {
+                names.add(context.getString(R.string.webcam));
+            }
+            if (wantsSound(context, mode) && sService.mSound == null) {
+                names.add(context.getString(R.string.sound));
+            }
+            if (wantsDrive(context, mode) && !sService.mHasDrive) {
+                names.add(context.getString(R.string.drive));
+            }
+            if (wantsScreen(context, mode) && !sService.mHasScreen) {
+                names.add(context.getString(R.string.screen));
+            }
+        }
+        return TextUtils.join(", ", names);
     }
 
     static boolean isFrontCamera(Context context) {
@@ -223,12 +322,12 @@ public class UsbToolsService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        if (intent != null && ACTION_CAMERA.equals(intent.getAction()) && mMode == MODE_WEBCAM) {
+        if (intent != null && ACTION_CAMERA.equals(intent.getAction()) && mMode != MODE_OFF) {
             switchCamera(this);
             return START_NOT_STICKY;
         }
         if (intent != null && ACTION_MEDIA.equals(intent.getAction()) && mMode != MODE_OFF) {
-            if (mMode == MODE_SOUND) {
+            if (mSound != null) {
                 mPort.sendMedia(intent.getIntExtra(EXTRA_KEY, 0));
             }
             return START_NOT_STICKY;
@@ -251,6 +350,14 @@ public class UsbToolsService extends Service {
             return START_NOT_STICKY;
         }
         final SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(this);
+        final boolean sound = wantsSound(this, mode);
+        if (sound) {
+            mSound = new Sound(mPort);
+        }
+        if (mode == MODE_DRIVE) {
+            mFile = intent.getData();
+        }
+        sendBeside(mode, sound);
         if (isKeyboard(mode) || mode == MODE_GAMES) {
             mPort.startKeyboard(mode == MODE_TABLET);
         } else if (mode == MODE_GAMEPAD || mode == MODE_GUITAR) {
@@ -258,12 +365,11 @@ public class UsbToolsService extends Service {
         } else if (mode == MODE_MUSIC || mode == MODE_EDITING) {
             mPort.startMidi();
         } else if (mode == MODE_WEBCAM || mode == MODE_SOUND) {
-            final boolean sound = mode == MODE_SOUND || preferences.getBoolean(KEY_WEBCAM_SOUND, true);
-            if (sound) {
-                mSound = new Sound(mPort);
-            }
-            mPort.startWebcam(mode == MODE_SOUND ? 0 : preferences.getBoolean(KEY_TWO_WEBCAMS, true) ? 2 : 1, sound);
-        } else if (!startDrive(intent.getData())) {
+            mPort.startWebcam(!wantsWebcams(this, mode) ? 0 : preferences.getBoolean(KEY_TWO_WEBCAMS, true) ? 2 : 1,
+                    sound);
+        } else if (mode == MODE_SCREEN) {
+            mPort.startScreen();
+        } else if (!openDrive(mFile, mPort::startDrive)) {
             end(R.string.error_file);
             return START_NOT_STICKY;
         }
@@ -273,8 +379,41 @@ public class UsbToolsService extends Service {
         return START_NOT_STICKY;
     }
 
-    private boolean startDrive(Uri uri) {
-        final boolean wanted = PreferenceManager.getDefaultSharedPreferences(this).getBoolean(KEY_WRITABLE, false);
+    /** Nothing to say for a mode alone: what the daemon does by itself. */
+    private void sendBeside(int mode, boolean sound) {
+        int what = 0;
+        // startWebcam() says both itself
+        if (mode != MODE_WEBCAM && mode != MODE_SOUND) {
+            if (wantsWebcams(this, mode)) {
+                what |= UsbPort.WEBCAMS | (isOn(this, KEY_TWO_WEBCAMS, true) ? 0 : UsbPort.ONE_WEBCAM);
+            }
+            if (sound) {
+                what |= UsbPort.SOUND;
+            }
+        }
+        if (wantsScreen(this, mode) && mode != MODE_SCREEN) {
+            what |= UsbPort.SCREEN;
+        }
+        if (Settings.Global.getInt(getContentResolver(), "adb_wifi_enabled", 0) != 0) {
+            what |= UsbPort.KEEP_ADB;
+        }
+        final int others = what;
+        final String file = PreferenceManager.getDefaultSharedPreferences(this).getString(KEY_DRIVE_FILE, null);
+        final boolean drive = mode != MODE_DRIVE && isOn(this, KEY_WITH_DRIVE, false) && file != null
+                && openDrive(Uri.parse(file), (open, cd, writable) -> mPort.sendBeside(others | UsbPort.DRIVE
+                        | (cd ? UsbPort.CD : 0) | (writable ? UsbPort.WRITABLE : 0), open));
+        if (!drive && others != 0) {
+            mPort.sendBeside(others, null);
+        }
+    }
+
+    private interface DriveUser {
+        void use(FileDescriptor file, boolean cd, boolean writable);
+    }
+
+    /** The file is only open during the call. */
+    private boolean openDrive(Uri uri, DriveUser user) {
+        final boolean wanted = isOn(this, KEY_WRITABLE, false);
         try (ParcelFileDescriptor file = getContentResolver().openFileDescriptor(uri, "r")) {
             if (!OsConstants.S_ISREG(Os.fstat(file.getFileDescriptor()).st_mode)) {
                 return false;
@@ -285,13 +424,13 @@ public class UsbToolsService extends Service {
             }
             if (wanted && !image.iso) {
                 try (ParcelFileDescriptor writable = getContentResolver().openFileDescriptor(uri, "rw")) {
-                    mPort.startDrive(writable.getFileDescriptor(), false, true);
+                    user.use(writable.getFileDescriptor(), false, true);
                     return true;
                 } catch (IOException | RuntimeException e) {
                     Log.w(TAG, "the file cannot be written, the PC can only read it", e);
                 }
             }
-            mPort.startDrive(file.getFileDescriptor(), image.cd, false);
+            user.use(file.getFileDescriptor(), image.cd, false);
             return true;
         } catch (IOException | ErrnoException | RuntimeException e) {
             Log.w(TAG, "drive", e);
@@ -313,12 +452,24 @@ public class UsbToolsService extends Service {
         }
 
         @Override
-        public void onStarted(int webcams, boolean sound) {
+        public void onStarted(int webcams, boolean sound, boolean drive, boolean screen) {
             post(() -> {
+                mStarted = true;
                 mCount = webcams;
-                mHasSound = sound;
+                mHasDrive = drive;
+                mHasScreen = screen;
+                if (!sound && mSound != null) {
+                    mSound.close();
+                    mSound = null;
+                }
                 getSystemService(NotificationManager.class).notify(1, getNotification());
+                MediaWidget.update(UsbToolsService.this);
             });
+        }
+
+        @Override
+        public void onPcAddress(String address) {
+            post(() -> mPcAddress = address);
         }
 
         @Override
@@ -422,26 +573,30 @@ public class UsbToolsService extends Service {
                 PendingIntent.FLAG_UPDATE_CURRENT);
         final Notification.Builder builder = new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_usb)
-                .setContentTitle(getString(mMode == MODE_OFF ? R.string.app_name : TITLES[mMode]))
+                .setContentTitle(mMode == MODE_OFF ? getString(R.string.app_name) : getTitle())
                 .setContentText(getString(mConnected ? R.string.connected : R.string.waiting))
                 .setContentIntent(open)
                 .setOngoing(true)
                 .setShowWhen(false);
-        if (mMode == MODE_SOUND) {
-            // The template of a music player shows the icons
+        final boolean camera = mCount == 1;
+        if (mSound != null) {
+            // The template of a music player shows the icons, five at most
             builder.setStyle(new Notification.MediaStyle().setShowActionsInCompactView(0, 1, 2))
                     .addAction(getMediaAction(R.drawable.ic_previous, R.string.media_previous, MediaKeys.PREVIOUS))
                     .addAction(getMediaAction(R.drawable.ic_play_pause, R.string.media_play, MediaKeys.PLAY_PAUSE))
-                    .addAction(getMediaAction(R.drawable.ic_next, R.string.media_next, MediaKeys.NEXT))
-                    .addAction(getMediaAction(R.drawable.ic_mute, R.string.media_mute, MediaKeys.MUTE));
+                    .addAction(getMediaAction(R.drawable.ic_next, R.string.media_next, MediaKeys.NEXT));
+            if (!camera) {
+                builder.addAction(getMediaAction(R.drawable.ic_mute, R.string.media_mute, MediaKeys.MUTE));
+            }
         }
         builder.addAction(new Notification.Action.Builder(Icon.createWithResource(this, R.drawable.ic_power),
                 getString(R.string.stop), getStopIntent(this)).build());
-        if (mMode == MODE_WEBCAM && mCount == 1) {
+        if (camera) {
             // To change it without leaving the screen of another app
-            final PendingIntent camera = PendingIntent.getService(this, 0,
+            final PendingIntent other = PendingIntent.getService(this, 0,
                     new Intent(this, UsbToolsService.class).setAction(ACTION_CAMERA), PendingIntent.FLAG_UPDATE_CURRENT);
-            builder.addAction(new Notification.Action.Builder(null, getString(R.string.switch_camera), camera).build());
+            builder.addAction(new Notification.Action.Builder(
+                    Icon.createWithResource(this, R.drawable.ic_camera), getString(R.string.switch_camera), other).build());
         }
         return builder.build();
     }
@@ -480,6 +635,9 @@ public class UsbToolsService extends Service {
         mPrecise = false;
         mXbox = false;
         mCount = 0;
+        mStarted = mHasDrive = mHasScreen = false;
+        mPcAddress = null;
+        mFile = null;
     }
 
     private void end(int error) {

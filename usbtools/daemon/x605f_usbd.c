@@ -1,6 +1,6 @@
 /*
  * Turns the USB port of the tablet into a keyboard and a mouse, a game controller, a MIDI controller, a drive or
- * webcams with sound for a PC.
+ * webcams with sound for a PC. Several of them at once if the app asks for it, and a network for a second screen.
  *
  * The X605FUsbTools app connects to the socket and asks for one of them. The daemon then unbinds the
  * USB gadget of Android, binds its own, and gives the port back to Android when the app disconnects.
@@ -18,13 +18,17 @@
  *   V 1 byte           start 1: the two webcams, 2: the microphone and the speakers, 3: both. 4 more for one webcam only
  *   F number, jpeg     one picture of the webcam 0 (front) or 1 (back)
  *   A sound            what the microphone hears: 48 kHz, 16 bits, one channel
- *   C 2 bytes          press a media key: its number in the consumer page of HID, low byte first. Only with the sound alone
+ *   C 2 bytes          press a media key: its number in the consumer page of HID, low byte first. Only with the sound
  *   J 2 bytes          start a game controller: 1 for a gamepad or 7 for a guitar, 1 to be one for Xbox
  *   X 12 bytes         state of the controller: struct xbox without its two first bytes and its end
  *   Y                  start the MIDI controller, the keyboard and the mouse
  *   I bytes            MIDI
+ *   W                  start the network, for a program that shows the screen of the PC
+ *   N 1 byte (+ file)  what to have beside the next start: the bits of V, 8 a drive, 16 a CD drive, 32 the PC can write,
+ *                      64 the network, 128 leave ADB alone. The file is the one of the drive. For one start only
  * To the app:
- *   O 2 bytes          started, with this number of webcams, 1 when there is a microphone and speakers
+ *   O 4 bytes          started, with this number of webcams, 1 when there is a microphone and speakers, 1 when there is a
+ *                      drive, 1 when there is the network. What the USB controller has no room for is not there
  *   E text             it did not start
  *   S 1 byte           1 when the PC uses the tablet, 0 when it does not
  *   L 1 byte           lights of the keyboard: 1 num lock, 2 caps lock, 4 scroll lock
@@ -35,12 +39,16 @@
  *   X 1 byte           1 when the controller is one for Xbox, 0 when it is a common one
  *   U 2 bytes          the game wants the controller to shake: heavy motor, light motor
  *   I bytes            MIDI
+ *   N 4 bytes          the address of the PC on the network, when it asked for one
  */
 
 #define _GNU_SOURCE
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <limits.h>
+#include <net/if.h>
+#include <netinet/in.h>
 #include <poll.h>
 #include <pthread.h>
 #include <signal.h>
@@ -58,17 +66,24 @@
 #include <time.h>
 #include <unistd.h>
 
+#include <linux/netlink.h>
+#include <linux/rtnetlink.h>
 #include <linux/usb/ch9.h>
 #include <linux/usb/functionfs.h>
 #include <linux/videodev2.h>
 #include <tinyalsa/asoundlib.h>
 
 #ifdef __ANDROID__
+#include <cutils/properties.h>
 #include <cutils/sockets.h>
 #include <log/log.h>
 #define LOG(...) ALOG(LOG_INFO, "x605f_usbd", __VA_ARGS__)
 #else
 #define LOG(...) do { fprintf(stderr, "x605f_usbd: " __VA_ARGS__); fputc('\n', stderr); } while (0)
+#define property_set(name, value) LOG("%s=%s", name, value)
+#define property_get_int32(name, value) (value)
+#define property_get(name, value, other) ((void)(name), strcpy(value, other))
+#define PROPERTY_VALUE_MAX 92
 #endif
 
 #define GADGETS "/config/usb_gadget"
@@ -80,10 +95,13 @@
 #define TOUCHPAD_FILES "/dev/x605f_touchpad"
 #define XBOX G "/functions/ffs.x605f_pad"           /* the same for a controller for Xbox */
 #define XBOX_FILES "/dev/x605f_gamepad"
+#define NETWORK G "/functions/rndis.usb0"
 #define CAMERAS 2
 #define RATE 48000
 #define MAX_FRAME (1024 * 1024)
 #define ARRAY_SIZE(a) (sizeof(a) / sizeof((a)[0]))
+
+#define VIDEO_CLASS "/sys/class/video4linux"
 
 /* Not in the kernel headers of Android 9 and 10 */
 #define UVC_EVENT_CONNECT (V4L2_EVENT_PRIVATE_START + 0)
@@ -294,6 +312,13 @@ static struct writer fingers = WRITER, buttons = WRITER;
 static struct xbox pad;
 static struct { pthread_t thread; int file; volatile int stop; } shake = { .file = -1 };
 static char udc[128], android_gadget[64];
+static int running, port_taken;                     /* 1: the PC sees one of our modes, Android had the port */
+static int adb_waits;                               /* 1 when init stopped ADB for us */
+static int64_t bind_again;                          /* when to look if Android has its port */
+/* What the app wants beside the next mode: the bits of the message N */
+enum { WEBCAMS = 1, SOUND = 2, ONE_WEBCAM = 4, DRIVE = 8, CD = 16, WRITABLE = 32, SCREEN = 64, KEEP_ADB = 128 };
+static int beside, beside_file = -1, has_drive;
+static int network = -1;                            /* the socket of the DHCP server */
 static struct camera {
     int number, video, selector, streaming;
     struct uvc_control probe, commit;
@@ -634,7 +659,7 @@ static void video_setup(struct camera *c, const struct usb_ctrlrequest *req)
     c->selector = 0;
     if ((req->bRequestType & (USB_TYPE_MASK | USB_RECIP_MASK)) != (USB_TYPE_CLASS | USB_RECIP_INTERFACE)) {
         /* refused */
-    } else if (!(req->wIndex & 1)) {
+    } else if (!(req->wIndex & 1)) {                /* control interface: see add_all() */
         answer.length = camera_control(req, answer.data);
     } else if (selector == 1 || selector == 2) {    /* probe or commit */
         answer.length = sizeof(c->probe);
@@ -971,7 +996,7 @@ static void remove_xbox(void)
     xbox = -1;
 }
 
-enum { KEYBOARD, MOUSE, OTHER, REPORTS };
+enum { KEYBOARD, MOUSE, OTHER, MEDIA, REPORTS };
 static void send_report(int which, int fd, const uint8_t *data, size_t size);
 static void forget_late_reports(void);
 
@@ -1003,6 +1028,26 @@ static void pad_state(const uint8_t *data)
     send_report(OTHER, gamepad, (const uint8_t *)&report, sizeof(report));
 }
 
+/* 50 ms. The PC may already ask what the touchpad or the controller is, and waits 5 seconds at most */
+static void wait_a_little(void)
+{
+    const int64_t end = now_ms() + 50;
+    int64_t left;
+
+    while ((left = end - now_ms()) > 0) {
+        struct pollfd p[] = { { touchpad, POLLIN, 0 }, { xbox, POLLIN, 0 } };
+
+        if (poll(p, ARRAY_SIZE(p), left) <= 0)
+            continue;
+        if (p[0].revents & POLLIN)
+            touchpad_events();
+        if (p[1].revents & POLLIN)
+            xbox_events();
+        if ((p[0].revents | p[1].revents) & ~POLLIN)
+            usleep(left * 1000);
+    }
+}
+
 /* ---- sound ---- */
 
 /* The number of the sound card that the kernel made for this gadget */
@@ -1018,7 +1063,7 @@ static int find_card(const char *name)
             if (!strncmp(id, name, strlen(name)))
                 return i;
         }
-        usleep(50000);
+        wait_a_little();
     }
     LOG("no sound card %s", name);
     return -1;
@@ -1153,7 +1198,7 @@ static int start_sound(void)
     snprintf(path[0], sizeof(path[0]), "/dev/snd/pcmC%dD0p", sound.card);
     snprintf(path[1], sizeof(path[1]), "/dev/snd/pcmC%dD0c", sound.card);
     for (tries = 0; tries < 60 && (access(path[0], R_OK | W_OK) || access(path[1], R_OK | W_OK)); tries++)
-        usleep(50000);
+        wait_a_little();
     sound.stop = sound.count = 0;
     if (sound.card < 0)
         return -1;
@@ -1179,6 +1224,150 @@ static void stop_sound(void)
     sound.running = 0;
 }
 
+/* ---- network ---- */
+
+/*
+ * For a program that shows the screen of the PC, such as Moonlight. RNDIS: Windows has its driver since Windows 7.
+ * Android could share its connection instead, but then the Internet of the PC would go through the tablet. Here the PC
+ * gets an address and nothing else: no router and no name server, so it changes nothing to its other networks.
+ */
+#define NETWORK_NAME "x605f0"
+#define TABLET_ADDRESS 0xc0a8cd01                   /* 192.168.205.1 */
+#define PC_ADDRESS (TABLET_ADDRESS + 1)
+#define LOCAL_NETWORK 97                            /* ROUTE_TABLE_LOCAL_NETWORK of netd: Android has no main table */
+
+struct __attribute__((packed)) dhcp {
+    uint8_t op, kind, address_size, hops;
+    uint32_t id;
+    uint16_t seconds, flags;
+    uint32_t client, yours, server, relay;
+    uint8_t hardware[16], names[192];
+    uint32_t magic;
+    uint8_t options[308];
+};
+
+static int add_network(void)
+{
+    /* The addresses are for this cable only. The kernel gives it the class that Windows knows, like Android does */
+    return make_dir(NETWORK) || set(NETWORK "/dev_addr", "02:60:5f:00:00:01\n") ||
+           set(NETWORK "/host_addr", "02:60:5f:00:00:02\n") ||
+           make_link(NETWORK, G "/configs/c.1/rndis.usb0") ? -1 : 0;
+}
+
+/* The apps look for the way to the PC in this table first */
+static int add_route(int interface)
+{
+    struct {
+        struct nlmsghdr head;
+        struct rtmsg route;
+        struct rtattr to_head;
+        uint32_t to;
+        struct rtattr through_head;
+        int through;
+    } request = {
+        { sizeof(request), RTM_NEWROUTE, NLM_F_REQUEST | NLM_F_ACK | NLM_F_CREATE | NLM_F_REPLACE, 1, 0 },
+        { .rtm_family = AF_INET, .rtm_dst_len = 24, .rtm_table = LOCAL_NETWORK, .rtm_protocol = RTPROT_STATIC,
+          .rtm_scope = RT_SCOPE_LINK, .rtm_type = RTN_UNICAST },
+        { RTA_LENGTH(4), RTA_DST }, htonl(TABLET_ADDRESS & 0xffffff00), { RTA_LENGTH(4), RTA_OIF }, interface,
+    };
+    struct { struct nlmsghdr head; struct nlmsgerr error; uint8_t more[256]; } answer = { .error.error = -EIO };
+    int fd = socket(AF_NETLINK, SOCK_RAW | SOCK_CLOEXEC, NETLINK_ROUTE);
+
+    if (fd < 0)
+        return -1;
+    if (send(fd, &request, sizeof(request), 0) >= 0)
+        (void)!recv(fd, &answer, sizeof(answer), 0);
+    close(fd);
+    errno = -answer.error.error;
+    return errno ? -1 : 0;
+}
+
+static int open_network(void)
+{
+    struct sockaddr_in address = { .sin_family = AF_INET, .sin_addr.s_addr = htonl(TABLET_ADDRESS) };
+    struct ifreq r = { 0 };
+    const int on = 1;
+
+    network = socket(AF_INET, SOCK_DGRAM | SOCK_NONBLOCK | SOCK_CLOEXEC, 0);
+    read_line(NETWORK "/ifname", r.ifr_name, sizeof(r.ifr_name));
+    if (network < 0 || !r.ifr_name[0])
+        return -1;
+    /* With its first name, usb0, Android would think that it shares its connection */
+    strcpy(r.ifr_newname, NETWORK_NAME);
+    if (ioctl(network, SIOCSIFNAME, &r))
+        return -1;
+    strcpy(r.ifr_name, NETWORK_NAME);
+    memcpy(&r.ifr_addr, &address, sizeof(address));
+    if (ioctl(network, SIOCSIFADDR, &r))
+        return -1;
+    address.sin_addr.s_addr = htonl(0xffffff00);
+    memcpy(&r.ifr_netmask, &address, sizeof(address));
+    if (ioctl(network, SIOCSIFNETMASK, &r))
+        return -1;
+    r.ifr_flags = IFF_UP | IFF_BROADCAST | IFF_RUNNING | IFF_MULTICAST;
+    if (ioctl(network, SIOCSIFFLAGS, &r) || ioctl(network, SIOCGIFINDEX, &r) || add_route(r.ifr_ifindex))
+        return -1;
+    /* The server of the Wi-Fi hotspot may have the same port on another network */
+    address.sin_addr.s_addr = 0;
+    address.sin_port = htons(67);
+    return setsockopt(network, SOL_SOCKET, SO_REUSEADDR, &on, sizeof(on)) ||
+           setsockopt(network, SOL_SOCKET, SO_BROADCAST, &on, sizeof(on)) ||
+           setsockopt(network, SOL_SOCKET, SO_BINDTODEVICE, NETWORK_NAME, sizeof(NETWORK_NAME)) ||
+           bind(network, (struct sockaddr *)&address, sizeof(address)) ? -1 : 0;
+}
+
+/* There is one PC at the end of the cable, and it always gets the same address (RFC 2131) */
+static void network_events(void)
+{
+    enum { DISCOVER = 1, OFFER, REQUEST, DECLINE, ACK, NAK, RELEASE, INFORM };
+    struct dhcp m = { 0 };
+    struct sockaddr_in to = { .sin_family = AF_INET, .sin_port = htons(68), .sin_addr.s_addr = INADDR_BROADCAST };
+    const uint32_t tablet = htonl(TABLET_ADDRESS), pc = htonl(PC_ADDRESS), mask = htonl(0xffffff00);
+    const uint32_t lease = htonl(86400);
+    uint32_t asked = 0, server = tablet;
+    ssize_t n = recv(network, &m, sizeof(m), 0);
+    const uint8_t *end = (const uint8_t *)&m + n, *o;
+    uint8_t type = 0, *p = m.options;
+
+    if (n <= (ssize_t)offsetof(struct dhcp, options) || m.op != 1 || m.magic != htonl(0x63825363))
+        return;
+    for (o = m.options; o < end && *o != 255; o += *o ? 2 + o[1] : 1) {
+        if (*o && (o + 1 >= end || o + 2 + o[1] > end))
+            return;
+        if (*o == 53 && o[1] == 1)
+            type = o[2];
+        else if (*o == 50 && o[1] == 4)
+            memcpy(&asked, o + 2, 4);
+        else if (*o == 54 && o[1] == 4)
+            memcpy(&server, o + 2, 4);
+    }
+    if (server != tablet || (type != DISCOVER && type != REQUEST && type != INFORM))
+        return;
+    if (!asked)
+        asked = m.client;
+    m.yours = type == INFORM || (type == REQUEST && asked != pc) ? 0 : pc;
+    type = type == DISCOVER ? OFFER : type == REQUEST && asked != pc ? NAK : ACK;
+    m.op = 2;
+    m.hops = 0;
+    m.seconds = 0;
+    m.server = tablet;
+    memset(m.names, 0, sizeof(m.names));
+    memset(m.options, 0, sizeof(m.options));
+#define OPTION(number, value) \
+    (p[0] = (number), p[1] = sizeof(value), memcpy(p + 2, &(value), sizeof(value)), p += 2 + sizeof(value))
+    OPTION(53, type);
+    OPTION(54, tablet);
+    if (type != NAK) {
+        OPTION(51, lease);
+        OPTION(1, mask);
+    }
+    *p = 255;
+    if (sendto(network, &m, sizeof(m), 0, (struct sockaddr *)&to, sizeof(to)) < 0)
+        LOG("address for the PC: %s", strerror(errno));
+    else if (type == ACK)
+        reply('N', &pc, sizeof(pc));
+}
+
 /* ---- gadget ---- */
 
 /* Removes what is in the gadget, in the order that the kernel wants. The touchpad of init stays, and G with it */
@@ -1188,7 +1377,7 @@ static void remove_gadget(void)
         "configs/c.1/hid.0", "configs/c.1/hid.1", "configs/c.1/hid.2", "configs/c.1/hid.3",
         "configs/c.1/hid.4",
         "configs/c.1/mass_storage.0", "configs/c.1/midi.0", "configs/c.1/uac2.0",
-        "configs/c.1/uvc.0", "configs/c.1/uvc.1",
+        "configs/c.1/uvc.0", "configs/c.1/uvc.1", "configs/c.1/rndis.usb0",
     };
     static const char *const camera_links[] = {
         "control/class/fs/h", "control/class/ss/h", "streaming/class/fs/h", "streaming/class/hs/h",
@@ -1200,7 +1389,7 @@ static void remove_gadget(void)
     static const char *const dirs[] = {
         "functions/hid.0", "functions/hid.1", "functions/hid.2", "functions/hid.3", "functions/hid.4",
         "functions/mass_storage.0", "functions/midi.0", "functions/uac2.0", "functions/uvc.0", "functions/uvc.1",
-        "configs/c.1/strings/0x409", "configs/c.1", "strings/0x409",
+        "functions/rndis.usb0", "configs/c.1/strings/0x409", "configs/c.1", "strings/0x409",
     };
     char path[128];
     unsigned i, c;
@@ -1243,24 +1432,59 @@ static void take_port(void)
         if (!value[0])
             continue;
         strcpy(android_gadget, e->d_name);
+        port_taken = 1;
         set(path, "none\n");
     }
     if (d)
         closedir(d);
+    if (bind_again)
+        port_taken = 1;
+    bind_again = 0;
+}
+
+/*
+ * Without its USB port, adbd gives up and starts again every second, and each time init tries to bind the gadget of
+ * Android to the busy port. x605f_usbd.rc stops it, as init does when the user turns ADB off. Not when it also listens
+ * to the network.
+ */
+static void stop_adb(int keep)
+{
+    keep |= property_get_int32("service.adb.tcp.port", 0) > 0;
+    if (adb_waits == !keep)
+        return;
+    adb_waits = !keep;
+    property_set("vendor.x605f.usb_mode", keep ? "adb" : "1");
+}
+
+static void bind_android(void)
+{
+    char path[128], value[sizeof(udc)];
+    int fd;
+
+    snprintf(path, sizeof(path), GADGETS "/%s/UDC", android_gadget);
+    read_line(path, value, sizeof(value));
+    /* Android may have configured it again in the meantime. Then the port was busy, and it is not bound. While ADB
+     * starts, this fails: init does it when ADB is ready */
+    if (value[0] || (fd = open(path, O_WRONLY | O_CLOEXEC)) < 0)
+        return;
+    (void)!write(fd, udc, strlen(udc));
+    close(fd);
 }
 
 static void give_port_back(void)
 {
-    char path[128], value[sizeof(udc)];
+    char config[PROPERTY_VALUE_MAX];
 
-    if (!android_gadget[0])
-        return;
-    snprintf(path, sizeof(path), GADGETS "/%s/UDC", android_gadget);
-    read_line(path, value, sizeof(value));
-    /* Android may have configured it again in the meantime. Then the port was busy, and it is not bound */
-    if (!value[0])
-        set(path, "%s\n", udc);
-    android_gadget[0] = 0;
+    if (adb_waits) {
+        /* The user may have turned ADB on or off in the meantime */
+        property_get("sys.usb.config", config, "");
+        property_set("vendor.x605f.usb_mode", strstr(config, "adb") ? "adb" : "0");
+    }
+    if (port_taken) {
+        bind_android();
+        bind_again = adb_waits ? now_ms() + 5000 : 0;
+    }
+    adb_waits = port_taken = 0;
 }
 
 static void find_udc(void)
@@ -1333,112 +1557,53 @@ static int open_hid(int index)
     snprintf(path, sizeof(path), "/dev/hidg%u", minor);
     for (tries = 0; tries < 60 && fd < 0; tries++) {
         fd = open(path, O_RDWR | O_NONBLOCK | O_CLOEXEC);
-        if (fd < 0) {
-            /* The PC may already ask what the touchpad is, and waits 5 seconds at most */
-            struct pollfd p = { touchpad, POLLIN, 0 };
-
-            if (poll(&p, 1, 50) > 0)
-                touchpad_events();
-        }
+        if (fd < 0)
+            wait_a_little();
     }
     if (fd < 0)
         LOG("%s: %s", path, strerror(errno));
     return fd;
 }
 
-static int start_hid(void)
+/* The keyboard and the mouse of the PC. They know no more than what a BIOS understands */
+static int add_keyboard_and_mouse(void)
 {
-    if (make_gadget(0x0107, 0, "TB-X605F keyboard and mouse") ||
-        add_hid(0, 1, 8, keyboard_desc, sizeof(keyboard_desc)) ||
-        add_hid(1, 2, 5, mouse_desc, sizeof(mouse_desc)))
-        return -1;
-    if (add_touchpad()) {
-        LOG("no touchpad, only a mouse: %s", strerror(errno));
-        remove_touchpad();
-    }
-    if (bind_gadget())
-        return -1;
-    keyboard = open_hid(0);
-    mouse = open_hid(1);
-    return keyboard < 0 || mouse < 0 ? -1 : 0;
+    return add_hid(0, 1, 8, keyboard_desc, sizeof(keyboard_desc)) || add_hid(1, 2, 5, mouse_desc, sizeof(mouse_desc));
 }
 
-/* A device of its own, with its own name: the PC must see a graphics tablet and nothing else that points. The keyboard
- * is for the shortcuts, like the keys next to the surface of such a tablet. */
-static int start_tablet(void)
+static int add_midi(void)
 {
-    if (make_gadget(0x0108, 0, "TB-X605F graphics tablet") ||
-        add_hid(2, 0, sizeof(struct pen), pen_desc, sizeof(pen_desc)) ||
-        add_hid(0, 1, 8, keyboard_desc, sizeof(keyboard_desc)) || bind_gadget())
-        return -1;
-    pen = open_hid(2);
-    keyboard = open_hid(0);
-    return pen < 0 || keyboard < 0 ? -1 : 0;
+    return make_dir(G "/functions/midi.0") || set(G "/functions/midi.0/id", NAME) ||
+           make_link(G "/functions/midi.0", G "/configs/c.1/midi.0");
 }
 
-/* A gamepad, or a guitar whose tilt is an axis */
-static int start_pad(int kind, int for_xbox)
-{
-    const char *name = kind == 7 ? "TB-X605F guitar" : "TB-X605F gamepad";
-    uint8_t is_xbox = 0;
-
-    memset(&pad, 0, sizeof(pad));
-    pad.size = sizeof(pad);
-    if (for_xbox) {
-        is_xbox = !make_gadget(0x0109, 0, name) && !add_xbox(kind) && !bind_gadget();
-        if (!is_xbox)
-            LOG("no controller for Xbox, only a common one: %s", strerror(errno));
-    }
-    if (!is_xbox) {
-        if (make_gadget(kind == 7 ? 0x010b : 0x010a, 0, name) ||
-            add_hid(3, 0, sizeof(struct gamepad), gamepad_desc, sizeof(gamepad_desc)) || bind_gadget())
-            return -1;
-        gamepad = open_hid(3);
-        if (gamepad < 0)
-            return -1;
-    }
-    reply('X', &is_xbox, 1);
-    return 0;
-}
-
-/* The keyboard is for the programs that know shortcuts and no MIDI */
-static int start_midi(void)
+static int open_midi(void)
 {
     char path[32];
     int tries;
 
-    if (make_gadget(0x010c, 0, "TB-X605F MIDI") || make_dir(G "/functions/midi.0") ||
-        set(G "/functions/midi.0/id", NAME) || make_link(G "/functions/midi.0", G "/configs/c.1/midi.0") ||
-        add_hid(0, 1, 8, keyboard_desc, sizeof(keyboard_desc)) ||
-        add_hid(1, 2, 5, mouse_desc, sizeof(mouse_desc)) || bind_gadget())
-        return -1;
-    keyboard = open_hid(0);
-    mouse = open_hid(1);
     snprintf(path, sizeof(path), "/dev/snd/midiC%dD0", find_card(NAME));
     for (tries = 0; tries < 60 && midi < 0; tries++) {
         midi = open(path, O_RDWR | O_NONBLOCK | O_CLOEXEC);
         if (midi < 0)
-            usleep(50000);
+            wait_a_little();
     }
     if (midi < 0)
         LOG("%s: %s", path, strerror(errno));
-    return keyboard < 0 || mouse < 0 || midi < 0 ? -1 : 0;
+    return midi < 0 ? -1 : 0;
 }
 
-static int start_drive(int file, int cdrom, int writable)
+static int add_drive(int file, int cdrom, int writable)
 {
     const char *lun = G "/functions/mass_storage.0/lun.0/";
     char path[128], name[32];
 #define LUN(name) (snprintf(path, sizeof(path), "%s" name, lun), path)
 
     snprintf(name, sizeof(name), "/proc/self/fd/%d", file);
-    if (make_gadget(0x0105, 0, cdrom ? "TB-X605F CD drive" : "TB-X605F USB drive") ||
-        make_dir(G "/functions/mass_storage.0") || set(G "/functions/mass_storage.0/stall", "0\n") ||
-        set(LUN("cdrom"), "%d\n", cdrom) || set(LUN("ro"), "%d\n", cdrom || !writable) ||
-        set(LUN("removable"), "1\n") || set(LUN("file"), "%s\n", name) ||
-        make_link(G "/functions/mass_storage.0", G "/configs/c.1/mass_storage.0"))
-        return -1;
-    return bind_gadget();
+    return make_dir(G "/functions/mass_storage.0") || set(G "/functions/mass_storage.0/stall", "0\n") ||
+           set(LUN("cdrom"), "%d\n", cdrom) || set(LUN("ro"), "%d\n", cdrom || !writable) ||
+           set(LUN("removable"), "1\n") || set(LUN("file"), "%s\n", name) ||
+           make_link(G "/functions/mass_storage.0", G "/configs/c.1/mass_storage.0") ? -1 : 0;
 }
 
 static int add_camera(int number, int count)
@@ -1488,24 +1653,30 @@ static int add_camera(int number, int count)
     return make_link(UVC(""), other);
 }
 
-/* One bit for each /dev/video*. The camera of the tablet has some of them */
-static uint64_t video_devices(void)
+/* One bit for each /dev/video* of the webcams. The camera of the tablet has some too, and /dev may still have the ones
+ * of the last mode: the kernel says here which ones are under its USB gadget */
+static uint64_t webcam_devices(void)
 {
-    DIR *d = opendir("/dev");
+    DIR *d = opendir(VIDEO_CLASS);
     struct dirent *e;
     uint64_t found = 0;
+    char path[300], place[PATH_MAX];
     unsigned n;
 
-    while (d && (e = readdir(d)))
-        if (sscanf(e->d_name, "video%u", &n) == 1 && n < 64)
+    while (d && (e = readdir(d))) {
+        if (sscanf(e->d_name, "video%u", &n) != 1 || n >= 64)
+            continue;
+        snprintf(path, sizeof(path), VIDEO_CLASS "/%s", e->d_name);
+        if (realpath(path, place) && strstr(place, "/gadget/video4linux/"))
             found |= 1ULL << n;
+    }
     if (d)
         closedir(d);
     return found;
 }
 
 /* The kernel makes the devices of the webcams in their order */
-static int open_cameras(int count, uint64_t before)
+static int open_cameras(int count)
 {
     struct v4l2_event_subscription sub = { 0 };
     uint64_t added = 0;
@@ -1513,9 +1684,9 @@ static int open_cameras(int count, uint64_t before)
     int i, tries;
 
     for (tries = 0; tries < 60 && __builtin_popcountll(added) < count; tries++) {
-        added = video_devices() & ~before;
+        added = webcam_devices();
         if (__builtin_popcountll(added) < count)
-            usleep(50000);
+            wait_a_little();
     }
     for (i = 0; i < count; i++, added &= added - 1) {
         struct camera *c = &cameras[i];
@@ -1526,7 +1697,7 @@ static int open_cameras(int count, uint64_t before)
         for (tries = 0; tries < 60 && c->video < 0; tries++) {
             c->video = open(path, O_RDWR | O_NONBLOCK | O_CLOEXEC);
             if (c->video < 0)
-                usleep(50000);
+                wait_a_little();
         }
         if (c->video < 0) {
             LOG("%s: %s", path, strerror(errno));
@@ -1541,48 +1712,242 @@ static int open_cameras(int count, uint64_t before)
     return 0;
 }
 
-static int start_webcam(int wanted)
+/* What the tablet is for the PC: at most one of the first ones, then what comes beside it */
+struct mode {
+    enum { NONE, HID, TABLET, XBOX_PAD, PAD, GUITAR, MIDI } main;
+    int kind;                                       /* of the controller: 1 or 7 */
+    int cameras, sound, drive, screen;
+    int file, cdrom, writable;
+    char type;                                      /* the message that asked for it */
+};
+
+static int product_number(const struct mode *m)
 {
-    const int sounds = wanted >> 1 & 1;
-    int count = wanted & 1 ? wanted & 4 ? 1 : CAMERAS : 0, with_sound = sounds;
+    static const int mains[] = { 0, 0x0107, 0x0108, 0x0109, 0x010a, 0x010b, 0x010c };
+    const int more = m->cameras << 3 | m->sound << 2 | m->drive << 1 | m->screen;
 
-    /* Everything at once, then less if the USB controller has no room for it: the second webcam goes last */
-    for (;;) {
-        uint64_t before;
-        int i, failed;
-
-        /* The class of the device is "several interfaces for one function", which Windows needs here. The number
-         * changes with what is in it: Windows remembers the drivers by number */
-        failed = make_gadget(count == CAMERAS ? 0x010d + with_sound : count ? 0x0106 + 9 * with_sound : 0x0111, 0xef,
-                             count ? "TB-X605F webcam" : "TB-X605F sound");
-        for (i = 0; i < count && !failed; i++)
-            failed = add_camera(i, count);
-        if (!failed && with_sound)
-            failed = add_sound();
-        /* The tablet is the speakers of the PC: it can also pause what they play */
-        if (!failed && !count)
-            failed = add_hid(4, 0, 2, media_desc, sizeof(media_desc));
-        before = video_devices();
-        if (!failed && !bind_gadget()) {
-            if (with_sound && start_sound() && !count)
-                return -1;
-            if (!count)
-                media = open_hid(4);
-            return open_cameras(count, before);
+    /* Windows remembers the drivers by number: each set of functions has its own */
+    if (!more)
+        return mains[m->main];
+    if (!m->main)
+        switch (more) {
+        case 1 << 4: return 0x010d;
+        case 1 << 3: return 0x0106;
+        case 1 << 2: return 0x0111;
+        case 1 << 1: return 0x0105;
+        case 1: return 0x0112;
         }
-        LOG("%d webcams, sound %d: %s", count, with_sound, strerror(errno));
-        if (with_sound && count) {
-            with_sound = 0;
-        } else if (count > 1) {
-            count--;
-            with_sound = sounds;
-        } else {
+    return 0x1000 | m->main << 5 | more;
+}
+
+static const char *product_name(const struct mode *m)
+{
+    static const char *const mains[] = { NULL, "TB-X605F keyboard and mouse", "TB-X605F graphics tablet",
+                                         "TB-X605F gamepad", "TB-X605F gamepad", "TB-X605F guitar", "TB-X605F MIDI" };
+
+    /* Each part has its own name then. A PC with Linux shows only 31 characters of both */
+    if (!!m->main + !!m->cameras + (m->sound && !m->cameras) + m->drive + m->screen > 1)
+        return "TB-X605F";
+    if (m->main)
+        return m->kind == 7 ? "TB-X605F guitar" : mains[m->main];
+    return m->cameras ? "TB-X605F webcam" : m->sound ? "TB-X605F sound" : m->screen ? "TB-X605F screen" :
+           m->cdrom ? "TB-X605F CD drive" : "TB-X605F USB drive";
+}
+
+static int add_main(const struct mode *m)
+{
+    switch (m->main) {
+    case NONE:
+        break;
+    case HID:
+        if (add_keyboard_and_mouse())
             return -1;
+        if (add_touchpad()) {
+            LOG("no touchpad, only a mouse: %s", strerror(errno));
+            remove_touchpad();
         }
+        break;
+    case TABLET:
+        /* The PC must see a graphics tablet and nothing else that points. The keyboard is for the shortcuts, like the
+         * keys next to the surface of such a tablet */
+        return add_hid(2, 0, sizeof(struct pen), pen_desc, sizeof(pen_desc)) ||
+               add_hid(0, 1, 8, keyboard_desc, sizeof(keyboard_desc)) ? -1 : 0;
+    case XBOX_PAD:
+        return add_xbox(m->kind);
+    case PAD:
+    case GUITAR:
+        return add_hid(3, 0, sizeof(struct gamepad), gamepad_desc, sizeof(gamepad_desc));
+    case MIDI:
+        /* The keyboard is for the programs that know shortcuts and no MIDI */
+        return add_midi() || add_keyboard_and_mouse() ? -1 : 0;
+    }
+    return 0;
+}
+
+static int open_main(const struct mode *m)
+{
+    if (m->main == HID || m->main == TABLET || m->main == MIDI)
+        keyboard = open_hid(0);
+    if (m->main == HID || m->main == MIDI)
+        mouse = open_hid(1);
+    if (m->main == TABLET)
+        pen = open_hid(2);
+    if (m->main == PAD || m->main == GUITAR)
+        gamepad = open_hid(3);
+    switch (m->main) {
+    case HID: return keyboard < 0 || mouse < 0 ? -1 : 0;
+    case TABLET: return keyboard < 0 || pen < 0 ? -1 : 0;
+    case PAD:
+    case GUITAR: return gamepad < 0 ? -1 : 0;
+    case MIDI: return keyboard < 0 || mouse < 0 ? -1 : open_midi();
+    default: return 0;
     }
 }
 
-static void stop(void)
+enum { NO_ROOM, BAD_MAIN, BAD_SOUND, BAD_DRIVE, BAD_SCREEN };
+
+static int add_all(const struct mode *m)
+{
+    /* "Several interfaces for one function": Windows needs it for the webcams, the sound and the network */
+    const int class = m->cameras || m->sound || m->screen ? 0xef : 0;
+    int i;
+
+    if (make_gadget(product_number(m), class, product_name(m)))
+        return BAD_MAIN;
+    /* The webcams first: video_setup() knows their two interfaces by an even and an odd number */
+    for (i = 0; i < m->cameras; i++)
+        if (add_camera(i, m->cameras))
+            return NO_ROOM;
+    /* Before the MIDI port: Linux looks for the parts of the sound in the first audio function */
+    if (m->sound && add_sound())
+        return BAD_SOUND;
+    if (add_main(m))
+        return BAD_MAIN;
+    /* The tablet is the speakers of the PC: it can also pause what they play */
+    if (m->sound && add_hid(4, 0, 2, media_desc, sizeof(media_desc)))
+        return BAD_SOUND;
+    if (m->drive && add_drive(m->file, m->cdrom, m->writable))
+        return BAD_DRIVE;
+    if (m->screen && add_network())
+        return BAD_SCREEN;
+    return -1;
+}
+
+/* Takes away what stands in the way. When the USB controller has no room for all of it, the sound goes first, then the
+ * second webcam, then the other, then what else came beside the mode. Answers 0 when nothing is left to try */
+static int try_less(struct mode *m, struct mode *wanted, int problem)
+{
+    if (problem == BAD_SOUND)
+        m->sound = wanted->sound = 0;
+    else if (problem == BAD_DRIVE)
+        m->drive = 0;
+    else if (problem == BAD_SCREEN)
+        m->screen = 0;
+    else if (problem == NO_ROOM && m->sound && (m->main || m->cameras || m->drive || m->screen))
+        m->sound = 0;
+    else if (problem == NO_ROOM && m->cameras)
+        m->cameras--, m->sound = wanted->sound;
+    else if (problem == NO_ROOM && m->drive && m->type != 'D')
+        m->drive = wanted->drive = 0, m->sound = wanted->sound;
+    else if (problem == NO_ROOM && m->screen && m->type != 'W')
+        m->screen = wanted->screen = 0, m->sound = wanted->sound;
+    else if (m->main == XBOX_PAD) {
+        LOG("no controller for Xbox, only a common one");
+        m->main = m->kind == 7 ? GUITAR : PAD;
+        m->cameras = wanted->cameras;
+        m->sound = wanted->sound;
+        m->drive = wanted->drive;
+        m->screen = wanted->screen;
+    } else
+        return 0;
+    return m->main || m->cameras || m->sound || m->drive || m->screen;
+}
+
+static int start(char type, const uint8_t *data, int file)
+{
+    const char *const type_names = "HBJYVDW";
+    const int more = type == 'V' ? (beside & ~7) | (data[0] & 7) : beside;
+    struct mode m = {
+        .cameras = more & WEBCAMS ? more & ONE_WEBCAM ? 1 : CAMERAS : 0,
+        .sound = more & SOUND ? 1 : 0, .drive = more & DRIVE ? 1 : 0, .screen = more & SCREEN || type == 'W',
+        .file = beside_file, .cdrom = more & CD ? 1 : 0, .writable = more & WRITABLE ? 1 : 0,
+        .type = type,
+    }, wanted;
+
+    if (!strchr(type_names, type))
+        return -1;
+    if (type == 'H')
+        m.main = HID;
+    if (type == 'B')
+        m.main = TABLET;
+    if (type == 'Y')
+        m.main = MIDI;
+    if (type == 'J') {
+        m.kind = data[0];
+        m.main = data[1] ? XBOX_PAD : m.kind == 7 ? GUITAR : PAD;
+        memset(&pad, 0, sizeof(pad));
+        pad.size = sizeof(pad);
+    }
+    if (type == 'D') {
+        m.drive = 1;
+        m.file = file;
+        m.cdrom = data[0];
+        m.writable = data[1];
+    }
+    if (m.drive && m.file < 0) {
+        errno = EBADF;
+        if (type == 'D')
+            return -1;
+        m.drive = 0;
+    }
+    wanted = m;
+    for (;;) {
+        int problem = add_all(&m), error;
+
+        if (problem < 0 && !bind_gadget())
+            break;
+        error = errno;
+        LOG("%d webcams, sound %d, drive %d, screen %d: %s", m.cameras, m.sound, m.drive, m.screen, strerror(error));
+        if (!try_less(&m, &wanted, problem < 0 ? NO_ROOM : problem)) {
+            errno = error;
+            return -1;
+        }
+    }
+    stop_adb(beside & KEEP_ADB);
+    if (open_main(&m)) {
+        LOG("the keyboard, the controller or the MIDI port did not open: %s", strerror(errno));
+        return -1;
+    }
+    if (open_cameras(m.cameras)) {
+        LOG("the webcams did not open: %s", strerror(errno));
+        return -1;
+    }
+    if (m.sound && start_sound() && !m.main && !m.cameras && !m.drive && !m.screen)
+        return -1;
+    if (m.sound)
+        media = open_hid(4);
+    if (m.screen && open_network()) {
+        LOG("network: %s", strerror(errno));
+        if (type == 'W')
+            return -1;
+        close(network);
+        network = -1;
+    }
+    has_drive = m.drive;
+    running = 1;
+    if (type == 'J') {
+        const uint8_t is_xbox = m.main == XBOX_PAD;
+
+        reply('X', &is_xbox, 1);
+    }
+    return 0;
+}
+
+/* Whether the PC uses the tablet: -1 before the app knows it */
+static int configured = -1;
+
+/* Leaves the port free, for the next mode or for Android */
+static void close_mode(void)
 {
     static const uint8_t none[8];
     static const struct pen away = { .number = PEN };
@@ -1627,10 +1992,27 @@ static void stop(void)
         }
         cameras[i].video = -1;
     }
+    if (network >= 0)
+        close(network);
     forget_late_reports();
-    keyboard = mouse = pen = gamepad = midi = media = -1;
+    keyboard = mouse = pen = gamepad = midi = media = network = -1;
+    has_drive = running = 0;
+    configured = -1;
     remove_gadget();
+}
+
+static void stop(void)
+{
+    close_mode();
     give_port_back();
+}
+
+static void forget_beside(void)
+{
+    if (beside_file >= 0)
+        close(beside_file);
+    beside_file = -1;
+    beside = 0;
 }
 
 /* ---- main loop ---- */
@@ -1714,9 +2096,9 @@ static int handle_message(void)
         break;
     case 'C':
         /* Pressed, then let go */
-        send_report(OTHER, media, data, 2);
+        send_report(MEDIA, media, data, 2);
         memset(data, 0, 2);
-        send_report(OTHER, media, data, 2);
+        send_report(MEDIA, media, data, 2);
         break;
     case 'P':
         touchpad_fingers(data);
@@ -1736,42 +2118,47 @@ static int handle_message(void)
         if (midi >= 0 && write(midi, data, size) < 0 && errno != EAGAIN)
             LOG("midi: %s", strerror(errno));
         break;
+    case 'N':
+        forget_beside();
+        beside = data[0];
+        beside_file = file;
+        file = -1;
+        break;
     case 'H':
     case 'B':
     case 'D':
     case 'V':
     case 'J':
     case 'Y':
-        stop();
-        if (head[0] == 'D' && file < 0)
-            failed = 1;
-        else
-            failed = head[0] == 'H' ? start_hid() : head[0] == 'B' ? start_tablet() :
-                     head[0] == 'V' ? start_webcam(data[0]) : head[0] == 'J' ? start_pad(data[0], data[1]) :
-                     head[0] == 'Y' ? start_midi() : start_drive(file, data[0], data[1]);
+    case 'W':
+        close_mode();
+        failed = start(head[0], data, file);
+        forget_beside();
         if (failed) {
             int error = errno;
 
             stop();
             reply_error(strerror(error));
         } else {
-            const uint8_t started[] = { (cameras[0].video >= 0) + (cameras[1].video >= 0), sound.running };
+            const uint8_t started[] = { (cameras[0].video >= 0) + (cameras[1].video >= 0), sound.running,
+                                        has_drive, network >= 0 };
 
             reply('O', started, sizeof(started));
         }
+        failed = 0;
         break;
     default:
         failed = -1;
     }
     if (file >= 0)
         close(file);
-    return failed < 0 && !strchr("HBDVJY", head[0]) ? -1 : 0;
+    return failed;
 }
 
 static void serve(void)
 {
     char path[192], state[32];
-    int configured = -1, lights = -1;
+    int lights = -1;
     int64_t next = 0;
 
     for (;;) {
@@ -1780,7 +2167,8 @@ static void serve(void)
                               { cameras[0].video, POLLPRI, 0 }, { cameras[1].video, POLLPRI, 0 },
                               { late[0].size ? late[0].fd : -1, POLLOUT, 0 },
                               { late[1].size ? late[1].fd : -1, POLLOUT, 0 },
-                              { late[2].size ? late[2].fd : -1, POLLOUT, 0 } };
+                              { late[2].size ? late[2].fd : -1, POLLOUT, 0 },
+                              { late[3].size ? late[3].fd : -1, POLLOUT, 0 }, { network, POLLIN, 0 } };
         int i;
 
         if (poll(p, ARRAY_SIZE(p), 500) < 0 && errno != EINTR)
@@ -1811,9 +2199,11 @@ static void serve(void)
         for (i = 0; i < REPORTS; i++)
             if (p[7 + i].revents)
                 send_late_report(i);
+        if (p[7 + REPORTS].revents & POLLIN)
+            network_events();
         if (p[0].revents && handle_message())
             return;
-        if (now_ms() < next || !udc[0])
+        if (now_ms() < next || !running)
             continue;
         next = now_ms() + 500;
         snprintf(path, sizeof(path), "/sys/class/udc/%s/state", udc);
@@ -1858,17 +2248,25 @@ int main(int argc, char **argv)
     if (!access(G "/configs/c.1", F_OK)) {
         find_udc();
         strcpy(android_gadget, "g1");
+        adb_waits = port_taken = 1;
         remove_gadget();
         give_port_back();
     }
     for (;;) {
+        struct pollfd p = { server, POLLIN, 0 };
+
+        /* Only when init did not do it after the start of ADB */
+        if (bind_again && !poll(&p, 1, bind_again > now_ms() ? bind_again - now_ms() : 0)) {
+            bind_android();
+            bind_again = 0;
+        }
         client = accept4(server, NULL, NULL, SOCK_CLOEXEC);
         if (client < 0)
             continue;
         serve();
         stop();
+        forget_beside();
         close(client);
         client = -1;
-        udc[0] = 0;
     }
 }
