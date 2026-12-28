@@ -10,6 +10,7 @@ DIRECTORIES = ("firmware_mnt", "dsp")  # mount points of fstab.qcom
 FILES = (
     "etc/fstab.qcom",
     "etc/mixer_paths_mtp.xml",
+    "etc/permissions/handheld_core_hardware.xml",
     "etc/sound_trigger_mixer_paths.xml",
     "etc/wifi/WCNSS_qcom_cfg.ini",
     "firmware/wlan/prima/WCNSS_qcom_wlan_nv.bin",

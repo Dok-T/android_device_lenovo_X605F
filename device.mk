@@ -77,7 +77,8 @@ PRODUCT_PACKAGES += \
     resize2fs_ramdisk \
     tune2fs_ramdisk
 
-# Permissions
+# Features. handheld_core_hardware has the basic ones, as in 16.0 and 17.1. Without it Android 15 does not start the
+# backup service (Seedvault crashes) and offers no PIN, pattern or password
 PRODUCT_COPY_FILES += $(foreach f, \
     android.hardware.audio.low_latency \
     android.hardware.bluetooth \
@@ -99,7 +100,8 @@ PRODUCT_COPY_FILES += $(foreach f, \
     android.hardware.wifi \
     android.software.ipsec_tunnels \
     android.software.midi \
-    android.software.print, \
+    android.software.print \
+    handheld_core_hardware, \
     frameworks/native/data/etc/$(f).xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/$(f).xml)
 
 # Audio
