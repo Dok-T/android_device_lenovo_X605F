@@ -1,2 +1,6 @@
 # Tablet settings app. This LineageOS type is private: the vendor policy cannot name it
 r_dir_file(system_app, sysfs_io_sched_tuneable)
+
+# The data service of Qualcomm talks to dpmd through three sockets. The policy of Qualcomm gives them all to
+# platform_app, and forgets this one here: the service then tried again every 4 seconds
+allow system_app dpmd_socket:sock_file w_file_perms;
