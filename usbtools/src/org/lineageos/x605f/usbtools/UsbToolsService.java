@@ -55,10 +55,12 @@ public class UsbToolsService extends Service {
 
     static final String KEY_WRITABLE = "writable";
     static final String KEY_FRONT_CAMERA = "front_camera";
+    static final String KEY_TWO_WEBCAMS = "two_webcams";
     static final String KEY_WEBCAM_SOUND = "webcam_sound";
     static final String KEY_XBOX = "xbox";
 
     private static final String ACTION_STOP = "stop";
+    private static final String ACTION_CAMERA = "camera";
     private static final String EXTRA_MODE = "mode";
     private static final String CHANNEL = "usb";
     private static final String TAG = "X605FUsbTools";
@@ -81,6 +83,8 @@ public class UsbToolsService extends Service {
     private final Webcam[] mWebcams = new Webcam[2];
     /** How many of them the PC sees. */
     private int mCount;
+    /** What the PC asked last from the first one: width, height, pictures per second. */
+    private int[] mAsked = new int[3];
     private volatile Sound mSound;
     private boolean mXbox;
     private PowerManager.WakeLock mWakeLock;
@@ -160,6 +164,25 @@ public class UsbToolsService extends Service {
         return sService == null ? 0 : sService.mCount;
     }
 
+    static boolean isFrontCamera(Context context) {
+        return PreferenceManager.getDefaultSharedPreferences(context).getBoolean(KEY_FRONT_CAMERA, true);
+    }
+
+    /** The other camera films. The PC keeps the same webcam open: it only sees another picture. */
+    static void switchCamera(Context context) {
+        PreferenceManager.getDefaultSharedPreferences(context).edit()
+                .putBoolean(KEY_FRONT_CAMERA, !isFrontCamera(context)).apply();
+        if (sService != null && sService.mCount == 1 && sService.mAsked[0] > 0) {
+            sService.show(0, sService.mAsked);
+        }
+        changed();
+    }
+
+    private void show(int number, int[] asked) {
+        final boolean front = mCount > 1 ? number == 0 : isFrontCamera(this);
+        mWebcams[number].show(front, asked[0], asked[1], asked[2]);
+    }
+
     private static void changed() {
         if (sListener != null) {
             sListener.onUsbChanged();
@@ -196,6 +219,10 @@ public class UsbToolsService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent != null && ACTION_CAMERA.equals(intent.getAction()) && mMode == MODE_WEBCAM) {
+            switchCamera(this);
+            return START_NOT_STICKY;
+        }
         // Android asks for the notification each time, even when the service stops at once
         final int mode = intent == null ? MODE_OFF : intent.getIntExtra(EXTRA_MODE, MODE_OFF);
         if (mode == MODE_OFF) {
@@ -225,7 +252,7 @@ public class UsbToolsService extends Service {
             if (sound) {
                 mSound = new Sound(mPort);
             }
-            mPort.startWebcam(mode == MODE_WEBCAM, sound);
+            mPort.startWebcam(mode == MODE_SOUND ? 0 : preferences.getBoolean(KEY_TWO_WEBCAMS, true) ? 2 : 1, sound);
         } else if (!startDrive(intent.getData())) {
             end(R.string.error_file);
             return START_NOT_STICKY;
@@ -276,7 +303,10 @@ public class UsbToolsService extends Service {
 
         @Override
         public void onStarted(int webcams) {
-            post(() -> mCount = webcams);
+            post(() -> {
+                mCount = webcams;
+                getSystemService(NotificationManager.class).notify(1, getNotification());
+            });
         }
 
         @Override
@@ -314,9 +344,11 @@ public class UsbToolsService extends Service {
                     mWebcams[0].setOther(mWebcams[1]);
                     mWebcams[1].setOther(mWebcams[0]);
                 }
-                final boolean front = mCount > 1 ? number == 0 : PreferenceManager
-                        .getDefaultSharedPreferences(UsbToolsService.this).getBoolean(KEY_FRONT_CAMERA, true);
-                mWebcams[number].show(front, width, height, speed);
+                final int[] asked = {width, height, speed};
+                if (number == 0) {
+                    mAsked = asked;
+                }
+                show(number, asked);
             });
         }
 
@@ -377,15 +409,21 @@ public class UsbToolsService extends Service {
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         final PendingIntent stop = PendingIntent.getService(this, 0,
                 new Intent(this, UsbToolsService.class).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        return new Notification.Builder(this, CHANNEL)
+        final Notification.Builder builder = new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_usb)
                 .setContentTitle(getString(mMode == MODE_OFF ? R.string.app_name : TITLES[mMode]))
                 .setContentText(getString(mConnected ? R.string.connected : R.string.waiting))
                 .setContentIntent(open)
                 .setOngoing(true)
                 .setShowWhen(false)
-                .addAction(new Notification.Action.Builder(null, getString(R.string.stop), stop).build())
-                .build();
+                .addAction(new Notification.Action.Builder(null, getString(R.string.stop), stop).build());
+        if (mMode == MODE_WEBCAM && mCount == 1) {
+            // To change it without leaving the screen of another app
+            final PendingIntent camera = PendingIntent.getService(this, 0,
+                    new Intent(this, UsbToolsService.class).setAction(ACTION_CAMERA), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+            builder.addAction(new Notification.Action.Builder(null, getString(R.string.switch_camera), camera).build());
+        }
+        return builder.build();
     }
 
     private void close() {
@@ -411,6 +449,7 @@ public class UsbToolsService extends Service {
             mWakeLock.release();
         }
         mMode = MODE_OFF;
+        mAsked = new int[3];
         mConnected = false;
         mLights = 0;
         mPrecise = false;
