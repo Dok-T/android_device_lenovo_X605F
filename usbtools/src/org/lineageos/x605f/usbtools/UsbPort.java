@@ -138,8 +138,9 @@ final class UsbPort {
     }
 
     /** The two webcams, the microphone and the speakers, or all of it. */
-    void startWebcam(boolean webcams, boolean sound) {
-        send('V', new byte[] {(byte) ((webcams ? 1 : 0) | (sound ? 2 : 0))}, 1, null);
+    /** One webcam, both cameras as two webcams, or 0 for the sound alone. */
+    void startWebcam(int webcams, boolean sound) {
+        send('V', new byte[] {(byte) ((webcams > 0 ? 1 : 0) | (sound ? 2 : 0) | (webcams == 1 ? 4 : 0))}, 1, null);
     }
 
     void startController(boolean guitar, boolean xbox) {

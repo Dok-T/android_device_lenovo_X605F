@@ -58,7 +58,12 @@
     <string name="webcam_info">The PC sees the front and the back camera</string>
     <string name="webcam_one">One webcam only: this kernel or USB port cannot do two</string>
     <string name="webcam_sound">With microphone and speakers</string>
-    <string name="front_summary">Only used when the PC sees a single webcam</string>
+    <string name="back_camera">Back camera</string>
+    <string name="switch_camera">Change camera</string>
+    <string name="camera_on_pc">The PC sees both cameras: choose in its software</string>
+    <string name="two_webcams">Both cameras at once</string>
+    <string name="two_webcams_summary">The PC sees two webcams. Turn off to have only one, and change the camera while it films</string>
+    <string name="webcam_single">The PC sees one webcam</string>
     <string name="sound">Microphone and speakers</string>
     <string name="sound_summary">The PC listens to the tablet and plays its sound on it</string>
     <string name="microphone_needed">The microphone permission is needed</string>

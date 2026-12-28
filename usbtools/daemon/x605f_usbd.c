@@ -15,7 +15,7 @@
  *   P 28 bytes         fingers on the touchpad, only after T 1: struct touch without its number
  *   G 7 bytes          the pen of a graphics tablet: struct pen without its number
  *   D 2 bytes + file   start the drive: 1 for a CD drive, 1 to let the PC write. The file comes with SCM_RIGHTS
- *   V 1 byte           start 1: the two webcams, 2: the microphone and the speakers, 3: both
+ *   V 1 byte           start 1: the two webcams, 2: the microphone and the speakers, 3: both. 4 more for one webcam only
  *   F number, jpeg     one picture of the webcam 0 (front) or 1 (back)
  *   A sound            what the microphone hears: 48 kHz, 16 bits, one channel
  *   J 2 bytes          start a game controller: 1 for a gamepad or 7 for a guitar, 1 to be one for Xbox
@@ -1421,7 +1421,7 @@ static int start_drive(int file, int cdrom, int writable)
     return bind_gadget();
 }
 
-static int add_camera(int number)
+static int add_camera(int number, int count)
 {
     static const char *const names[CAMERAS] = { "TB-X605F front camera", "TB-X605F back camera" };
     char path[128], other[128];
@@ -1436,7 +1436,8 @@ static int add_camera(int number)
         return -1;
     }
     if (make_dir(UVC("")) || set(UVC("/streaming_maxpacket"), "1024\n") ||
-        (!access(UVC("/function_name"), F_OK) && set(UVC("/function_name"), "%s", names[number])) ||
+        (!access(UVC("/function_name"), F_OK) &&
+         set(UVC("/function_name"), "%s", count > 1 ? names[number] : "TB-X605F camera")) ||
         make_dir(UVC("/control/header/h")) ||
         /* 1.0: the kernel says 1.5, where the PC wants more than struct uvc_control */
         set(UVC("/control/header/h/bcdUVC"), "0x0100\n") ||
@@ -1523,7 +1524,7 @@ static int open_cameras(int count, uint64_t before)
 static int start_webcam(int wanted)
 {
     const int sounds = wanted >> 1 & 1;
-    int count = wanted & 1 ? CAMERAS : 0, with_sound = sounds;
+    int count = wanted & 1 ? wanted & 4 ? 1 : CAMERAS : 0, with_sound = sounds;
 
     /* Everything at once, then less if the USB controller has no room for it: the second webcam goes last */
     for (;;) {
@@ -1535,7 +1536,7 @@ static int start_webcam(int wanted)
         failed = make_gadget(count == CAMERAS ? 0x010d + with_sound : count ? 0x0106 + 9 * with_sound : 0x0110, 0xef,
                              count ? "TB-X605F webcam" : "TB-X605F sound");
         for (i = 0; i < count && !failed; i++)
-            failed = add_camera(i);
+            failed = add_camera(i, count);
         if (!failed && with_sound)
             failed = add_sound();
         before = video_devices();
