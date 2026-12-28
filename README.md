@@ -53,6 +53,7 @@ project | change | without it
 `frameworks/native` | `Parcel` keeps the size of Android 9 | memory of the camera service overwritten
 `system/libhidl` | the constructor tables of Android 9 are back | 16 services do not start, with Bluetooth, GPS and display colours
 `system/core` | the vendor `libcutils` loads `libprocessgroup` | the GPS service does not start
+`frameworks/base` (`0006`) | the zygote keeps the register `x18` while it loads the GPU driver | Bluetooth stops at each start
 
 The other patches belong to the additions above.
 

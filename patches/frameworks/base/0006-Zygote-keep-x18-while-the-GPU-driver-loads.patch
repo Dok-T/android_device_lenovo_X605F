@@ -1,0 +1,54 @@
+Date: Mon, 28 Dec 2026 18:38:26 +0000
+Subject: [PATCH] Zygote: keep x18 while the GPU driver loads
+
+Bluetooth stopped at each start (SEGV_ACCERR in libbluetooth_jni.so, at the first
+"str x30, [x18], #8"). x18 is the register of the shadow call stack. In the crash
+reports it points into the code of libGLESv2_adreno.so: this driver of Android 9
+uses x18 as an ordinary register, and the zygote loads it before it starts the
+applications.
+
+Android had this guard until 13. It was removed for the devices with new drivers,
+https://android-review.googlesource.com/c/platform/frameworks/base/+/2518435,
+and the HiKey 960 got the same Bluetooth crash with its old Mali driver,
+https://issuetracker.google.com/issues/302408537. The other way,
+ro.zygote.disable_gl_preload, makes every application load the driver again.
+---
+--- a/core/jni/com_android_internal_os_ZygoteInit.cpp
++++ b/core/jni/com_android_internal_os_ZygoteInit.cpp
+@@ -23,13 +23,36 @@
+ 
+ namespace {
+ 
++// Android keeps the address of the shadow call stack in x18. The Adreno driver of Lenovo dates from Android 9, whose
++// compiler still used x18 for anything: keep the register while the zygote loads the driver, or every process that it
++// starts gets a wrong address. Bluetooth then stops at its first function.
++struct ScopedSCSExit {
++#ifdef __aarch64__
++    void* scs;
++
++    ScopedSCSExit() {
++        __asm__ __volatile__("str x18, [%0]" ::"r"(&scs));
++    }
++
++    ~ScopedSCSExit() {
++        __asm__ __volatile__("ldr x18, [%0]; str xzr, [%0]" ::"r"(&scs));
++    }
++#else
++    // No unused variable warning
++    ScopedSCSExit() {}
++    ~ScopedSCSExit() {}
++#endif
++};
++
+ void android_internal_os_ZygoteInit_nativePreloadAppProcessHALs(JNIEnv* env, jclass) {
++    ScopedSCSExit x;
+     android::GraphicBufferMapper::preloadHal();
+     // Add preloading here for other HALs that are (a) always passthrough, and
+     // (b) loaded by most app processes.
+ }
+ 
+ void android_internal_os_ZygoteInit_nativePreloadGraphicsDriver(JNIEnv* env, jclass) {
++    ScopedSCSExit x;
+     zygote_preload_graphics();
+ }
+ 
