@@ -75,6 +75,9 @@
          config to 7. -->
     <integer name="config_deviceHardwareWakeKeys">64</integer>
 
+    <!-- The lock screen turns with the tablet, like the home screen. The owner can still change it in the settings. -->
+    <bool name="config_lockScreenRotationEnabledByDefault">true</bool>
+
     <!-- Actions of the advanced restart menu. restart_edl comes from patches/frameworks/base -->
     <string-array name="config_restartActionsList">
         <item>restart</item>
