@@ -12,3 +12,5 @@ r_dir_file(system_app, cgroup)
 
 # The FM radio application opens /dev/radio0. It runs with the system user.
 allow system_app fm_radio_device:chr_file r_file_perms;
+# The data service of Qualcomm reads the settings of the connection service
+get_prop(system_app, vendor_cnd_vendor_prop)
