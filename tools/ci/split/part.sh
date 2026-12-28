@@ -243,6 +243,29 @@ watch_build() {
 	done
 }
 
+# Several Java compilers of 4 GB start at once next to ninja, which holds 6 GB: faster than the kernel moves memory to
+# zram, and it stopped ninja twice with 50 GB of swap free. memory.high slows the build down and takes its memory back
+# before that, and never stops a process: https://docs.kernel.org/admin-guide/cgroup-v2.html
+# The rest of the RAM is for the compressed pages, which are not counted in the group.
+keep_room() {
+	[ -d "$CG/android-build" ] || return 0
+	put "$CG/android-build/memory.high" "$1"
+}
+
+# When the kernel must still stop something, a compiler and not ninja: -k goes on with the other steps. What ninja starts
+# has its score, so it is raised again.
+spare_ninja() {
+	local pid name want
+	while true; do
+		while read -r pid; do
+			read -r name 2>/dev/null < "/proc/$pid/comm" || continue
+			case $name in ninja) want=0 ;; *) want=800 ;; esac
+			[ "$(cat "/proc/$pid/oom_score_adj" 2>/dev/null)" = "$want" ] || echo "$want" | sudo tee "/proc/$pid/oom_score_adj" > /dev/null 2>&1 || true
+		done < <(cat "$CG/android-build/cgroup.procs" 2>/dev/null)
+		sleep 2 > /dev/null 2>&1
+	done
+}
+
 run_build() {
 	[ ! -d "$CG/android-build" ] || put "$CG/android-build/cgroup.procs" "$BASHPID"
 	cd "$ROOT/src" || return 1
@@ -263,15 +286,21 @@ run_build() {
 }
 
 build() {
-	local rc=0 left watcher jobs result
+	local rc=0 left watcher guard jobs result high=max
 	mkdir -p "$ROOT/out"
 	# Without memory left, the kernel must stop a compiler, not the runner
 	{ echo 800 > /proc/self/oom_score_adj; } 2>/dev/null || true
 	touch "$LOG/stats.txt"
 	watch_build &
 	watcher=$!
+	spare_ninja &
+	guard=$!
+	# The analysis is one process of 30 GB, it passes without a limit
+	[ "${SPLIT_GOALS:-}" = nothing ] || high=$(awk '/^MemTotal/ {printf "%d", $2 * 1024 * 0.7}' /proc/meminfo)
+	keep_room "$high"
 	# Compilers that ran out of memory can pass with two at a time
-	for jobs in "$(nproc)" 2; do
+	# shellcheck disable=SC2086
+	for jobs in ${SPLIT_JOBS:-$(nproc) 2 2}; do
 		left=$((SPLIT_START + ${SPLIT_MINUTES:-300} * 60 - $(date +%s)))
 		[ "$left" -gt 0 ] || { rc=124; break; }
 		rc=0
@@ -280,7 +309,7 @@ build() {
 		echo "build stopped with code $rc (-j$jobs) at $(progress)"
 		killers
 	done
-	kill "$watcher" 2>/dev/null || true
+	kill "$watcher" "$guard" 2>/dev/null || true
 	case $rc in
 		0) result='done' ;;
 		124 | 137) result=next ;;

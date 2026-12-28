@@ -80,7 +80,8 @@ build() {
 	# The first error: the same build would only fail again
 	if [ "$BUILT" != 'done' ] && [ ! -e "$TODO" ]; then touch "$TODO"; echo "::error::the build failed, a fix is needed"; return 1; fi
 	out=$(mktemp)
-	GITHUB_OUTPUT=$out bash "$here/split/part.sh" build
+	# Two at a time: the first build already had its try with every processor
+	GITHUB_OUTPUT=$out SPLIT_JOBS="2 2 1" bash "$here/split/part.sh" build
 	grep -qx 'result=done' "$out" || { touch "$TODO"; echo "::error::the build failed"; return 1; }
 	rm -f "$TODO"
 }
