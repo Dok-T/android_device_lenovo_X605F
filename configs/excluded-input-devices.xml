@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
+<devices>
+    <!-- The sensor that knows a hand near the Wi-Fi antenna: it holds a key down as long as the hand stays.
+         Android repeats this key 20 times per second, keeps the screen on, and makes the touches wait behind it. -->
+    <device name="sxt316_sar" />
+</devices>
