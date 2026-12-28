@@ -19,9 +19,9 @@ FILES = (
     "bin/hw/vendor.lineage.touch-service.x605f",
     "rfs/msm/adsp/readonly/firmware",
 )
-# The display module of Lenovo does not load without libgpu_tonemapper.so
-LIBRARIES = ("hw/audio.primary.msm8953.so", "hw/hwcomposer.msm8953.so", "libgpu_tonemapper.so", "libjson.so",
-             "librmnetctl.so")
+LIBRARIES = ("hw/audio.primary.msm8953.so", "libgpu_tonemapper.so", "libjson.so", "librmnetctl.so")
+# The display service is a 64-bit process. libsdmcore opens the other two by their names
+DISPLAY = ("hw/hwcomposer.qcom.so", "libsdmcore.so", "libsdmextension.so", "libscalar.so")
 POLICY = "etc/audio/audio_policy_configuration.xml", "etc/audio_policy_configuration.xml"
 
 
@@ -29,6 +29,7 @@ def missing(names, read):
     """Return the vendor entries that are not in names. read(path) gives the text of an entry."""
     wanted = [d + "/" for d in DIRECTORIES] + list(FILES)
     wanted += [f"{lib}/{name}" for lib in ("lib", "lib64") for name in LIBRARIES]
+    wanted += ["lib64/" + name for name in DISPLAY]
     policies = [p for p in POLICY if p in names]
     if not policies:
         wanted.append(POLICY[1])
