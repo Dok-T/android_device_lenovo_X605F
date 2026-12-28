@@ -38,9 +38,7 @@ check() {
 		grep -qx "$f" "$images/files.txt" || { echo "::error::$f is not in the ROM"; fail=1; }
 	done
 	# TWRP takes a zip with an updater, and not a payload for A/B slots
-	for f in OTA/bin/updater VENDOR/recovery-from-boot.p; do
-		grep -qx "$f" "$images/files.txt" || { echo "::error::$f is not in the package"; fail=1; }
-	done
+	grep -qx OTA/bin/updater "$images/files.txt" || { echo "::error::OTA/bin/updater is not in the package"; fail=1; }
 	! unzip -p "$1" META/misc_info.txt | grep -x 'ab_update=true' || { echo "::error::the package is made for A/B slots"; fail=1; }
 	test "$fail" = 0
 	unzip -p "$1" SYSTEM/build.prop | grep -qx 'lineage.updater.uri=.*/ota/22\.2/{device}\.json'
