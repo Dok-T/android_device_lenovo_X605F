@@ -89,6 +89,9 @@ TARGET_KERNEL_SOURCE := kernel/lenovo/X605F
 TARGET_KERNEL_VERSION := 4.19
 TARGET_PREBUILT_KERNEL := $(DEVICE_PATH)/prebuilt/kernel-4.19/$(BOARD_KERNEL_IMAGE_NAME)
 
+# One system and one vendor partition. Since Android 15 the build takes a device as A/B when this is not set.
+AB_OTA_UPDATER := false
+
 # Partitions: the table of the tablet does not change. product and system_ext are folders of system.
 BOARD_BOOTIMAGE_PARTITION_SIZE := 67108864
 BOARD_CACHEIMAGE_FILE_SYSTEM_TYPE := ext4

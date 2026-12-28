@@ -37,6 +37,11 @@ check() {
 		VENDOR/etc/init/{x605f_usbd,init.x605f.settings}.rc; do
 		grep -qx "$f" "$images/files.txt" || { echo "::error::$f is not in the ROM"; fail=1; }
 	done
+	# TWRP takes a zip with an updater, and not a payload for A/B slots
+	for f in OTA/bin/updater VENDOR/recovery-from-boot.p; do
+		grep -qx "$f" "$images/files.txt" || { echo "::error::$f is not in the package"; fail=1; }
+	done
+	! unzip -p "$1" META/misc_info.txt | grep -x 'ab_update=true' || { echo "::error::the package is made for A/B slots"; fail=1; }
 	test "$fail" = 0
 	unzip -p "$1" SYSTEM/build.prop | grep -qx 'lineage.updater.uri=.*/ota/22\.2/{device}\.json'
 	rm -rf "$FLASH"
@@ -77,7 +82,11 @@ sign() {
 	test -n "$version"
 	mkdir -p "$RUNNER_TEMP/ota"
 	name=lineage-$version.zip
-	"$host/bin/ota_from_target_files" -p "$host" -k "$keys/x605f/releasekey" --block --backup=true "$signed" "$ROOT/$name"
+	# Apart from the zip: an old HAL that Android 15 does not list any more must be read, and must not lose the ROM
+	"$host/bin/check_target_files_vintf" -p "$host" "$signed" ||
+		echo "::warning::the HAL list of the vendor partition does not match Android 15, see above"
+	"$host/bin/ota_from_target_files" -p "$host" -k "$keys/x605f/releasekey" --block --backup=true \
+		--skip_compatibility_check "$signed" "$ROOT/$name"
 	python3 "$here/signing.py" rom "$keys/x605f" "$signed" "$ROOT/$name"
 	rm -f "$UNSIGNED" "$signed"
 	mv "$ROOT/$name" "$RUNNER_TEMP/ota/"

@@ -14,6 +14,7 @@ ROOT=${SPLIT_ROOT:-/mnt/split}
 TREE=$ROOT/src/$SPLIT_DEVICE
 VENDOR=$ROOT/src/vendor/lenovo/X605F
 TODO=$ROOT/build-again
+COMPLETE=$ROOT/built-again
 URL=${REPAIR_URL:-https://github.com}
 TOP=$(git -C "$here" rev-parse --show-toplevel)
 
@@ -71,18 +72,24 @@ wait_commit() {
 }
 
 build() {
-	local out
-	if [ "$BUILT" = 'done' ] && [ ! -e "$TODO" ]; then echo "the build is complete"; return; fi
-	if [ -s "$ROOT/unsigned-target_files.zip" ]; then
-		echo "::warning::a file of the ROM changed after the checks, too late for this build"
-		return
+	local out goals
+	if [ ! -e "$TODO" ]; then
+		if [ "$BUILT" = 'done' ] || [ -e "$COMPLETE" ]; then echo "the build is complete"; return; fi
+		# The first error: the same build would only fail again
+		touch "$TODO"
+		echo "::error::the build failed, a fix is needed"
+		return 1
 	fi
-	# The first error: the same build would only fail again
-	if [ "$BUILT" != 'done' ] && [ ! -e "$TODO" ]; then touch "$TODO"; echo "::error::the build failed, a fix is needed"; return 1; fi
-	out=$(mktemp)
-	# Two at a time: the first build already had its try with every processor
-	GITHUB_OUTPUT=$out SPLIT_JOBS="2 2 1" bash "$here/split/part.sh" build
-	grep -qx 'result=done' "$out" || { touch "$TODO"; echo "::error::the build failed"; return 1; }
+	# The checked zip of the last build is not the ROM any more
+	rm -f "$COMPLETE" "$ROOT/unsigned-target_files.zip"
+	# The analysis alone first: it needs all the memory. Then two compilers at a time, the first build already had its try
+	# with every processor.
+	for goals in nothing "$SPLIT_GOALS"; do
+		out=$(mktemp)
+		GITHUB_OUTPUT=$out SPLIT_GOALS=$goals SPLIT_JOBS="2 2 1" bash "$here/split/part.sh" build
+		grep -qx 'result=done' "$out" || { echo "::error::the build failed"; return 1; }
+	done
+	touch "$COMPLETE"
 	rm -f "$TODO"
 }
 
