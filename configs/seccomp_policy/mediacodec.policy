@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: Apache-2.0
+# Added to /system/etc/seccomp_policy/mediacodec.policy, for the 32-bit Lenovo files in android.hardware.media.omx.
+# The list of LineageOS 17.1, without what Android 15 already allows. Without eventfd2 the service is stopped as soon
+# as it opens the H.264 decoder.
+eventfd2: 1
+getcwd: 1
+inotify_add_watch: 1
+inotify_init1: 1
+pselect6: 1
+sendto: 1

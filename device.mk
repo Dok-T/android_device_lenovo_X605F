@@ -270,6 +270,10 @@ PRODUCT_PACKAGES += \
     libmm-omxcore \
     libstagefrighthw
 
+# System calls of the Lenovo video decoder that Android does not allow by default
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/seccomp_policy/mediacodec.policy:$(TARGET_COPY_OUT_VENDOR)/etc/seccomp_policy/mediacodec.policy
+
 # Network
 PRODUCT_PACKAGES += \
     android.system.net.netd@1.1.vendor \
