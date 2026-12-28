@@ -225,6 +225,49 @@
     <string name="profile_remove">Supprimer le profil</string>
     <string name="profile_remove_question">Supprimer « %s » ?</string>
     <string name="profile_delete">Supprimer</string>
+    <string name="type_scale">Pads dans une gamme</string>
+    <string name="kind_obs">OBS Studio</string>
+    <string name="connection">Connexion</string>
+    <string name="connect">Connecter</string>
+    <string name="help">Aide</string>
+    <string name="password">Mot de passe</string>
+    <string name="pc_address">Adresse du PC (par exemple 192.168.1.20)</string>
+    <string name="pc_port">Port</string>
+    <string name="wrong_password">Mauvais mot de passe</string>
+    <string name="help_obs">Le PC et la tablette sont sur le même réseau. OBS 28 ou plus récent.\n\nDans OBS : Outils > Paramètres du serveur WebSocket. Activez le serveur. « Afficher les informations de connexion » donne l\'adresse, le port et le mot de passe.</string>
+    <string name="help_osc">Le PC et la tablette sont sur le même réseau. Dans le logiciel, activez OSC. Son adresse pour les réponses : %1$s, port 9000.</string>
+    <string name="help_reaper">Dans REAPER : Options > Preferences > Control/OSC/web > Add > OSC.\nMode : Configure device IP + local port\nDevice IP : %1$s\nDevice port : 9000\nLocal listen port : 8000\nPuis écrivez ici l\'adresse du PC.</string>
+    <string name="help_ardour">Dans Ardour : Édition > Préférences > Surfaces de contrôle, activez Open Sound Control (OSC). Puis écrivez ici l\'adresse du PC.</string>
+    <string name="help_apc">Dans Live : Préférences > Link, Tempo &amp; MIDI. Surface de contrôle : APC mini. Entrée et sortie : TB-X605F MIDI. Activez Piste pour l\'entrée.\n\nLes pads prennent la lumière des clips : vert joue, rouge enregistre, jaune est chargé. Shift avec un bouton de scène choisit le rôle des boutons du bas.</string>
+    <string name="help_flstudio">Sur le PC, copiez le dossier TB-X605F de la page usbtools/pc de ce projet dans :\nDocuments/Image-Line/FL Studio/Settings/Hardware\n\nDans FL Studio : Options > MIDI settings. Entrée TB-X605F MIDI : cochez Enable, Controller type « TB-X605F », port 60. Sortie TB-X605F MIDI : port 60.</string>
+    <string name="help_cubase">Sur le PC, copiez le fichier Lenovo_TB-X605F.js de la page usbtools/pc de ce projet dans :\nDocuments/Steinberg/Cubase/MIDI Remote/Driver Scripts/Local/Lenovo/TB-X605F\n(ou Nuendo à la place de Cubase)\n\nDans Cubase 12 ou plus récent : MIDI Remote > Reload Scripts.</string>
+    <string name="help_mcu">Dans le logiciel, ajoutez une Mackie Control (MCU). Entrée et sortie : TB-X605F MIDI.\n\nLive : Préférences > Link, Tempo &amp; MIDI, MackieControl.\nFL Studio : Options > MIDI settings, Mackie Control Universal, le même port pour l\'entrée et la sortie.\nLogic : Surfaces de contrôle > Réglages > Nouveau > Mackie Control.\nStudio One : Options > Périphériques externes > Mackie Control.\nCubase : Configuration du studio > Mackie Control.\nPremiere, Audition : Préférences > Surface de contrôle > Mackie.</string>
+    <string name="help_fairlight">Dans Resolve : Préférences > Système > Panneaux de contrôle. Activez « Utiliser une console audio MIDI », choisissez MCU Compatible et TB-X605F MIDI, puis redémarrez Resolve.</string>
+    <string name="help_hui">Dans Pro Tools : Configuration > Périphériques > Contrôleurs MIDI. Type HUI, réception et envoi TB-X605F MIDI, 8 canaux.</string>
+    <string name="help_dj">Mixxx : copiez les deux fichiers TB-X605F de la page usbtools/pc de ce projet dans le dossier controllers de Mixxx, puis choisissez TB-X605F dans Préférences > Contrôleurs.\n\nAutres logiciels de DJ : utilisez leur apprentissage MIDI. La platine A est le canal 1, la platine B le canal 2.</string>
+    <string name="help_mpe">Chaque doigt a son propre canal : glissez de côté pour tordre la note, de haut en bas pour changer son timbre. Dans le logiciel, activez MPE pour cette entrée. Étendue du bend : 48 demi-tons.</string>
+    <string name="help_midi">Utilisez l\'apprentissage MIDI du logiciel. S\'il renvoie ses valeurs à TB-X605F MIDI, les boutons s\'allument et les sliders suivent.</string>
+    <string name="profile_steps">Séquenceur</string>
+    <string name="profile_scale_pads">Pads dans une gamme</string>
+    <string name="profile_mpe">Pads expressifs (MPE)</string>
+    <string name="profile_key_down">Tonalité −</string>
+    <string name="profile_key_up">Tonalité +</string>
+    <string name="profile_next_scale">Gamme</string>
+    <string name="profile_loop">Morceau</string>
+    <string name="profile_mix">Table de mixage</string>
+    <string name="profile_focused">Potards de la piste</string>
+    <string name="profile_quantize">Quantifier</string>
+    <string name="profile_go_live">Diffuser</string>
+    <string name="profile_record">Filmer</string>
+    <string name="profile_pause">Pause</string>
+    <string name="profile_virtual_camera">Caméra virtuelle</string>
+    <string name="profile_replay">Replay</string>
+    <string name="profile_save_replay">Garder le replay</string>
+    <string name="profile_two_screens">Mode studio</string>
+    <string name="profile_opacity">Opacité</string>
+    <string name="profile_flow">Flux</string>
+    <string name="help_flmixer">@string/help_flstudio</string>
+    <string name="help_cubasequick">@string/help_cubase</string>
     <string-array name="color_names">
         <item>Gris</item>
         <item>Bleu</item>
@@ -234,5 +277,18 @@
         <item>Orange</item>
         <item>Violet</item>
         <item>Turquoise</item>
+    </string-array>
+    <string-array name="scales">
+        <item>Majeur</item>
+        <item>Mineur</item>
+        <item>Dorien</item>
+        <item>Mixolydien</item>
+        <item>Phrygien</item>
+        <item>Lydien</item>
+        <item>Mineur harmonique</item>
+        <item>Pentatonique majeur</item>
+        <item>Pentatonique mineur</item>
+        <item>Blues</item>
+        <item>Toutes les notes</item>
     </string-array>
 </resources>

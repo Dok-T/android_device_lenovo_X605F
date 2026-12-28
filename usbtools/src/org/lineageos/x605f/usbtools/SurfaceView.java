@@ -10,6 +10,7 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.os.SystemClock;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
@@ -30,11 +31,13 @@ final class SurfaceView extends View {
             0xff12899c};
     private static final int LIGHT = 0xffffffff;
     private static final int DIM = 0xff9aa0a6;
-    private static final int FINGERS = 10;
+    private static final int FINGERS = Player.VOICES;
+    private static final int BLINK_MS = 300;
     /** A key of a piano is black after these white keys. */
     private static final int[] WHITE = {0, 2, 4, 5, 7, 9, 11};
 
     private static final class Finger {
+        int index;
         Control control;
         float startX;
         float startY;
@@ -43,8 +46,9 @@ final class SurfaceView extends View {
         float start;
         long time;
         boolean moved;
-        /** The note of a piano, or -1. */
+        /** The note of a piano or of a pad, or -1. */
         int note = -1;
+        int velocity;
         String action;
     }
 
@@ -56,7 +60,7 @@ final class SurfaceView extends View {
     private final OnSelect mOnSelect;
     private Profile mProfile;
     private Player mPlayer;
-    private Daw mDaw;
+    private Remote mRemote;
     private String mLayout = "us";
     private boolean mMac;
     private boolean mEdit;
@@ -75,14 +79,15 @@ final class SurfaceView extends View {
         setBackgroundColor(0xff000000);
         for (int i = 0; i < FINGERS; i++) {
             mFingers[i] = new Finger();
+            mFingers[i].index = i;
         }
     }
 
-    void setProfile(Profile profile, Player player, Daw daw, String layout, boolean mac) {
+    void setProfile(Profile profile, Player player, Remote remote, String layout, boolean mac) {
         release();
         mProfile = profile;
         mPlayer = player;
-        mDaw = daw;
+        mRemote = remote;
         mLayout = layout;
         mMac = mac;
         mSelected = null;
@@ -129,7 +134,8 @@ final class SurfaceView extends View {
         }
         if (mProfile != null) {
             for (Control control : mProfile.controls) {
-                if (control.down && control.type.equals(Control.TOGGLE)) {
+                // What the software lights stays as it is
+                if (control.down && control.type.equals(Control.TOGGLE) && getLight(control) < 0) {
                     mPlayer.press(control.action, false, 0);
                 }
                 control.down = false;
@@ -242,11 +248,11 @@ final class SurfaceView extends View {
         switch (control.type) {
             case Control.BUTTON:
             case Control.FRET:
-                pressButton(finger, control);
+                pressButton(finger, control, y);
                 break;
             case Control.TOGGLE:
                 performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
-                control.down = !control.down;
+                control.down = getLight(control) >= 0 ? getLight(control) == 0 : !control.down;
                 mPlayer.press(control.action, control.down, 100);
                 break;
             case Control.STEPS:
@@ -258,12 +264,15 @@ final class SurfaceView extends View {
             case Control.PIANO:
                 playPiano(finger, x, y);
                 break;
+            case Control.SCALE:
+                playScale(finger, x, y);
+                break;
             case Control.FADER:
             case Control.WHEEL:
                 control.down = true;
-                if (isConsole(control)) {
-                    mPlayer.press(control.action, true, 100);
-                    control.value = getConsoleFader(control);
+                if (isRemote(control)) {
+                    mRemote.touch(control.action, true);
+                    control.value = getPlace(control);
                 }
                 finger.start = control.value;
                 break;
@@ -274,18 +283,26 @@ final class SurfaceView extends View {
                 break;
             default:
                 control.down = true;
+                if (control.type.equals(Control.KNOB) && !mPlayer.isEndless(control.action)) {
+                    control.value = getPlace(control);
+                }
                 finger.start = control.value;
                 break;
         }
     }
 
-    private void pressButton(Finger finger, Control control) {
+    private void pressButton(Finger finger, Control control, float y) {
         performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
         control.down = true;
         for (String action : Control.split(control.action)) {
-            mPlayer.press(action, true, 100);
+            mPlayer.press(action, true, getVelocity(y, getRect(control)));
         }
         finger.control = control;
+    }
+
+    /** Louder near the lower edge, as on the key of a piano: this screen does not feel how hard a finger is. */
+    private static int getVelocity(float y, RectF rect) {
+        return 50 + Math.round(77 * Math.max(0, Math.min(1, (y - rect.top) / rect.height())));
     }
 
     private void move(Finger finger, float x, float y, long time) {
@@ -307,6 +324,9 @@ final class SurfaceView extends View {
             case Control.PIANO:
                 playPiano(finger, x, y);
                 break;
+            case Control.SCALE:
+                playScale(finger, x, y);
+                break;
             case Control.FADER:
             case Control.WHEEL:
                 // From where it is: a touch never makes the sound jump
@@ -317,7 +337,7 @@ final class SurfaceView extends View {
                 break;
             case Control.KNOB:
                 final float turn = x - finger.startX + finger.startY - y;
-                if (Player.isEndless(control.action)) {
+                if (mPlayer.isEndless(control.action)) {
                     final int steps = (int) (turn / (8 * mDensity)) - (int) finger.start;
                     if (steps != 0) {
                         finger.start += steps;
@@ -369,10 +389,10 @@ final class SurfaceView extends View {
         if (control.type.equals(Control.TRACKPAD)) {
             mPlayer.press("mouse:left", true, 100);
             mPlayer.press("mouse:left", false, 0);
-        } else if (control.type.equals(Control.KNOB) && isConsole(control)) {
+        } else if (control.type.equals(Control.KNOB) && isRemote(control) && mPlayer.isEndless(control.action)) {
             mPlayer.press(control.action, true, 100);
             mPlayer.press(control.action, false, 0);
-        } else if (control.type.equals(Control.KNOB) && !Player.isEndless(control.action)) {
+        } else if (control.type.equals(Control.KNOB) && !mPlayer.isEndless(control.action)) {
             if (mTapped == control && time - mTapTime < 400) {
                 setValue(control, 0.5f);
                 mTapped = null;
@@ -391,13 +411,13 @@ final class SurfaceView extends View {
         }
         for (Finger other : mFingers) {
             // The other hand still holds it
-            if (other.control == control && !control.type.equals(Control.PIANO)) {
+            if (other.control == control && !control.type.equals(Control.PIANO)
+                    && !control.type.equals(Control.SCALE)) {
                 return;
             }
         }
         if (finger.note >= 0) {
-            mPlayer.press(getNote(control, finger.note), false, 0);
-            finger.note = -1;
+            stopNote(finger, control);
         }
         if (finger.action != null) {
             mPlayer.press(finger.action, false, 0);
@@ -413,8 +433,8 @@ final class SurfaceView extends View {
                 }
                 break;
             case Control.FADER:
-                if (isConsole(control)) {
-                    mPlayer.press(control.action, false, 0);
+                if (isRemote(control)) {
+                    mRemote.touch(control.action, false);
                 }
                 break;
             case Control.WHEEL:
@@ -522,6 +542,80 @@ final class SurfaceView extends View {
         finger.note = note;
     }
 
+    // The pads of a scale: note:first note:columns x rows, or mpe: where each finger also bends its note
+
+    private static final int[] PADS = {8, 5};
+
+    /** The columns and the rows. */
+    private static int[] getPads(Control control) {
+        final String[] part = control.action.split("[:/]");
+        try {
+            final String[] size = part[2].split("x");
+            return new int[] {Math.max(1, Math.min(16, Integer.parseInt(size[0]))),
+                    Math.max(1, Math.min(12, Integer.parseInt(size[1])))};
+        } catch (ArrayIndexOutOfBoundsException | NumberFormatException e) {
+            return PADS;
+        }
+    }
+
+    private int getPadNote(Control control, int column, int row) {
+        return Scale.getNote(mPlayer.getScale(), mPlayer.getRoot(), getFirst(control), column, row);
+    }
+
+    private void playScale(Finger finger, float x, float y) {
+        final Control control = finger.control;
+        final RectF rect = getRect(control);
+        final int[] pads = getPads(control);
+        final float right = Math.max(0, Math.min(pads[0] - 0.001f, (x - rect.left) * pads[0] / rect.width()));
+        final float up = Math.max(0, Math.min(pads[1] - 0.001f, (rect.bottom - y) * pads[1] / rect.height()));
+        final float height = up - (int) up;
+        final int velocity = 50 + Math.round(77 * (1 - height));
+        final int note = getPadNote(control, (int) right, (int) up);
+        if (!control.action.startsWith("mpe:")) {
+            if (note != finger.note) {
+                stopNote(finger, control);
+                mPlayer.press(getNote(control, note), true, velocity);
+                finger.note = note;
+            }
+            return;
+        }
+        if (finger.note < 0) {
+            finger.note = note;
+            finger.velocity = velocity;
+            finger.start = height;
+            mPlayer.startVoice(finger.index, note, velocity, height);
+            return;
+        }
+        if (!finger.moved) {
+            return;
+        }
+        // In the middle of a pad the note is right, between two it slides. A finger stays in the row where it started
+        final int row = Math.max(0, Math.min(pads[1] - 1,
+                (int) ((rect.bottom - finger.startY) * pads[1] / rect.height())));
+        final float place = Math.max(0, Math.min(pads[0] - 1, right - 0.5f));
+        final int low = getPadNote(control, (int) place, row);
+        final int high = getPadNote(control, Math.min(pads[0] - 1, (int) place + 1), row);
+        // Less than half a pad from where it started: only the vibrato of a hand
+        final float before = Math.max(0, Math.min(pads[0] - 1, (finger.startX - rect.left) * pads[0] / rect.width() - 0.5f));
+        final int lowBefore = getPadNote(control, (int) before, row);
+        final int highBefore = getPadNote(control, Math.min(pads[0] - 1, (int) before + 1), row);
+        final float offset = lowBefore + (highBefore - lowBefore) * (before - (int) before) - finger.note;
+        final float pitch = low + (high - low) * (place - (int) place) - offset * Math.max(0, 1 - Math.abs(place - before));
+        final float tall = Math.max(0, Math.min(1, (rect.bottom - y) * pads[1] / rect.height() - row));
+        mPlayer.moveVoice(finger.index, pitch, tall, finger.velocity + Math.round((tall - finger.start) * 127));
+    }
+
+    private void stopNote(Finger finger, Control control) {
+        final int note = finger.note;
+        finger.note = -1;
+        if (control.action.startsWith("mpe:")) {
+            mPlayer.stopVoice(finger.index);
+        } else if (note >= 0 && !isPlayed(control, note)) {
+            // The same note is on several pads: the last finger ends it
+            mPlayer.press(getNote(control, note), false, 0);
+        }
+    }
+
     private static boolean isBlack(int note) {
         final int step = note % 12;
         return step == 1 || step == 3 || step == 6 || step == 8 || step == 10;
@@ -585,26 +679,34 @@ final class SurfaceView extends View {
 
     // Drawing
 
-    private boolean isConsole(Control control) {
-        return mDaw != null && control.action.startsWith("daw:");
+    private boolean isRemote(Control control) {
+        return mRemote != null && mRemote.knows(control.action);
     }
 
-    private float getConsoleFader(Control control) {
-        final int track = Player.getTrack(control.action);
-        return track >= 0 && track < Daw.FADERS ? mDaw.getFader(track) : 0;
+    private int getLight(Control control) {
+        return isRemote(control) ? mRemote.getLight(control.action) : Remote.UNKNOWN;
+    }
+
+    /** Where the software says that a knob or a fader is, or else where the finger left it. */
+    private float getPlace(Control control) {
+        final float place = isRemote(control) ? mRemote.getValue(control.action) : Remote.UNKNOWN;
+        return place < 0 ? control.value : place;
     }
 
     private String getLabel(Control control) {
         final String label = Control.pick(control.label, control.step);
-        if (isConsole(control) && control.type.equals(Control.TEXT)) {
-            final int track = Player.getTrack(control.action);
-            if (control.action.startsWith("daw:name") && track >= 0 && track < 8) {
-                return mDaw.getText(track, 0) + "\n" + mDaw.getText(track, 1);
+        if (control.type.equals(Control.TEXT) && control.action.equals("scale:name") && mPlayer != null) {
+            return Scale.getName(mPlayer.getRoot()) + " "
+                    + getResources().getStringArray(R.array.scales)[mPlayer.getScale()];
+        }
+        if (isRemote(control) && (label.isEmpty() || control.type.equals(Control.TEXT))) {
+            final String text = mRemote.getText(control.action);
+            if (text != null) {
+                return text;
             }
-            return control.action.equals("daw:time") ? mDaw.getTime() : label;
         }
         if (!label.isEmpty() || control.type.equals(Control.PIANO) || control.type.equals(Control.STICK)
-                || control.type.equals(Control.CROSS)) {
+                || control.type.equals(Control.CROSS) || control.type.equals(Control.TEXT)) {
             return label;
         }
         return Player.getLabel(Control.pick(control.action, control.step), mLayout, mMac);
@@ -665,7 +767,13 @@ final class SurfaceView extends View {
         final int accent = control.color == 0 ? COLORS[1] : color;
         final float radius = Math.min(width, height) / 2;
         final String label = getLabel(control);
-        final boolean on = control.down || (isConsole(control) && mDaw.isOn(Player.getValue(control.action)));
+        final boolean remote = isRemote(control);
+        int light = getLight(control);
+        if (light > 0 && (light & Remote.BLINK) != 0) {
+            postInvalidateDelayed(BLINK_MS);
+            light = SystemClock.uptimeMillis() / BLINK_MS % 2 == 0 ? Remote.OFF : light & ~Remote.BLINK;
+        }
+        final boolean on = control.down || light > 0;
         mPaint.setStyle(Paint.Style.FILL);
         switch (control.type) {
             case Control.KNOB:
@@ -676,11 +784,9 @@ final class SurfaceView extends View {
                 final float middle = jog ? y : rect.top + size + 4 * mDensity;
                 mPaint.setColor(on ? accent : COLORS[0]);
                 canvas.drawCircle(x, middle, round, mPaint);
-                float turn = control.value;
-                if (isConsole(control) && !jog) {
-                    final int track = Player.getTrack(control.action);
-                    turn = track >= 0 && track < 8 ? mDaw.getRing(track) : 0;
-                }
+                final float turn = jog || !remote ? control.value
+                        : mPlayer.isEndless(control.action) ? mRemote.getValue(control.action)
+                        : control.down ? control.value : getPlace(control);
                 final double angle = jog ? control.value2 - Math.PI / 2 : (0.75 + turn * 1.5) * Math.PI;
                 mPaint.setStyle(Paint.Style.STROKE);
                 mPaint.setStrokeWidth(4 * mDensity);
@@ -706,12 +812,11 @@ final class SurfaceView extends View {
             case Control.FADER:
             case Control.WHEEL:
                 final boolean flat = width > height;
-                final float value = isConsole(control) && !control.down ? getConsoleFader(control) : control.value;
+                final float value = control.down ? control.value : getPlace(control);
                 mPaint.setColor(darken(COLORS[0]));
                 canvas.drawRoundRect(rect, corner, corner, mPaint);
-                if (isConsole(control)) {
-                    final int track = Player.getTrack(control.action);
-                    final float level = track >= 0 && track < 8 ? mDaw.getMeter(track) / 12f : 0;
+                if (remote) {
+                    final float level = mRemote.getMeter(control.action);
                     mPaint.setColor(level > 0.9f ? COLORS[3] : COLORS[2]);
                     canvas.drawRect(rect.right - 6 * mDensity, rect.bottom - height * level, rect.right, rect.bottom, mPaint);
                 }
@@ -764,6 +869,9 @@ final class SurfaceView extends View {
             case Control.PIANO:
                 drawPiano(canvas, control);
                 break;
+            case Control.SCALE:
+                drawScale(canvas, control);
+                break;
             case Control.TILT:
                 mPaint.setColor(darken(accent));
                 canvas.drawRoundRect(rect, corner, corner, mPaint);
@@ -783,10 +891,14 @@ final class SurfaceView extends View {
                 drawText(canvas, label, x, y, width * 0.9f, height * 0.8f, LIGHT);
                 break;
             default:
-                // A button of a console is dark until the music software turns its light on
-                final boolean light = on || (control.type.equals(Control.STEPS) && control.step > 0);
-                mPaint.setColor(light ? (control.color == 0 ? COLORS[1] : color)
-                        : isConsole(control) || control.type.equals(Control.TOGGLE) ? darken(accent) : color);
+                // A button that the software can light is dark until then
+                if (light > 0 && light < COLORS.length) {
+                    mPaint.setColor(COLORS[light]);
+                } else if (on || (control.type.equals(Control.STEPS) && control.step > 0)) {
+                    mPaint.setColor(accent);
+                } else {
+                    mPaint.setColor(light == Remote.OFF || control.type.equals(Control.TOGGLE) ? darken(accent) : color);
+                }
                 canvas.drawRoundRect(rect, corner, corner, mPaint);
                 if (control.down && control.color != 0) {
                     mPaint.setColor(0x60ffffff);
@@ -794,6 +906,33 @@ final class SurfaceView extends View {
                 }
                 drawText(canvas, label, x, y, width * 0.88f, height * 0.8f, LIGHT);
                 break;
+        }
+    }
+
+    private void drawScale(Canvas canvas, Control control) {
+        if (mPlayer == null) {
+            return;
+        }
+        final RectF rect = new RectF(getRect(control));
+        final int[] pads = getPads(control);
+        final float width = rect.width() / pads[0];
+        final float height = rect.height() / pads[1];
+        final float gap = 1.5f * mDensity;
+        final int accent = COLORS[control.color == 0 ? 1 : control.color];
+        for (int row = 0; row < pads[1]; row++) {
+            for (int column = 0; column < pads[0]; column++) {
+                final int note = getPadNote(control, column, row);
+                final float left = rect.left + column * width;
+                final float top = rect.bottom - (row + 1) * height;
+                final boolean root = Math.floorMod(note - mPlayer.getRoot(), 12) == 0;
+                mPaint.setStyle(Paint.Style.FILL);
+                mPaint.setColor(isPlayed(control, note) ? LIGHT : root ? accent : COLORS[0]);
+                canvas.drawRoundRect(left + gap, top + gap, left + width - gap, top + height - gap, 6 * mDensity,
+                        6 * mDensity, mPaint);
+                drawText(canvas, Scale.getName(note) + (root ? note / 12 - 1 + mPlayer.getOctave() : ""),
+                        left + width / 2, top + height / 2, width * 0.8f, height * 0.5f,
+                        isPlayed(control, note) ? 0xff202124 : root ? LIGHT : DIM);
+            }
         }
     }
 

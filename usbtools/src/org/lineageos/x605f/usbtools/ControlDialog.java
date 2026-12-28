@@ -30,12 +30,12 @@ final class ControlDialog {
     private static final int[] TYPE_NAMES = {R.string.type_button, R.string.type_toggle, R.string.type_steps,
             R.string.type_knob, R.string.type_fader, R.string.type_wheel, R.string.type_jog, R.string.type_stick,
             R.string.type_cross, R.string.type_piano, R.string.type_xy, R.string.type_trackpad, R.string.type_tilt,
-            R.string.type_fret, R.string.type_text};
+            R.string.type_fret, R.string.type_text, R.string.type_scale};
 
     // The kinds of action, in the order of KIND_NAMES
-    private static final String[] KINDS = {"key", "mouse", "pad", "note", "cc", "daw", ""};
+    private static final String[] KINDS = {"key", "mouse", "pad", "note", "cc", "daw", "obs", ""};
     private static final int[] KIND_NAMES = {R.string.kind_key, R.string.kind_mouse, R.string.kind_pad,
-            R.string.kind_note, R.string.kind_cc, R.string.kind_daw, R.string.kind_other};
+            R.string.kind_note, R.string.kind_cc, R.string.kind_daw, R.string.kind_obs, R.string.kind_other};
     private static final int OTHER = KINDS.length - 1;
 
     private final Activity mActivity;
@@ -218,6 +218,9 @@ final class ControlDialog {
                 break;
             case "daw":
                 fillChoice("daw:", value, Daw.getNames(mProtocol.equals(Profile.HUI)));
+                break;
+            case "obs":
+                fillChoice("obs:", value, Obs.getNames());
                 break;
             default:
                 final EditText text = createText(old, false);
