@@ -24,8 +24,12 @@ final class UsbPort {
 
     /** Called on a thread of this class. */
     interface Listener {
-        /** With this number of webcams: two, one if the port cannot do more, or 0 for the other modes. */
-        void onStarted(int webcams);
+        /**
+         * With this number of webcams: two, one if the port cannot do more, or 0 for the other modes.
+         *
+         * @param sound whether the PC got a microphone and speakers
+         */
+        void onStarted(int webcams, boolean sound);
 
         void onError(String message);
 
@@ -75,7 +79,7 @@ final class UsbPort {
                 input.readFully(data);
                 switch (type) {
                     case 'O':
-                        listener.onStarted(data.length > 0 ? data[0] : 0);
+                        listener.onStarted(data[0], data[1] != 0);
                         break;
                     case 'E':
                         listener.onError(new String(data, StandardCharsets.UTF_8));
@@ -137,7 +141,6 @@ final class UsbPort {
         send('D', new byte[] {(byte) (cd ? 1 : 0), (byte) (writable ? 1 : 0)}, 2, file);
     }
 
-    /** The two webcams, the microphone and the speakers, or all of it. */
     /** One webcam, both cameras as two webcams, or 0 for the sound alone. */
     void startWebcam(int webcams, boolean sound) {
         send('V', new byte[] {(byte) ((webcams > 0 ? 1 : 0) | (sound ? 2 : 0) | (webcams == 1 ? 4 : 0))}, 1, null);

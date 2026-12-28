@@ -57,6 +57,7 @@
     <string name="mac_summary">Shortcuts use Cmd instead of Ctrl</string>
     <string name="webcam_info">The PC sees the front and the back camera</string>
     <string name="webcam_one">One webcam only: this kernel or USB port cannot do two</string>
+    <string name="webcam_silent">No sound: the microphone and the speakers did not start</string>
     <string name="webcam_sound">With microphone and speakers</string>
     <string name="back_camera">Back camera</string>
     <string name="switch_camera">Change camera</string>

@@ -88,6 +88,8 @@ public class SurfaceActivity extends Activity
     }
 
     private void open(Profile profile) {
+        // The program must hear that the buttons go up
+        mSurface.release();
         mProfile = profile;
         closeRemote();
         mRemote = createRemote();

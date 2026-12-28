@@ -23,7 +23,7 @@
  *   Y                  start the MIDI controller, the keyboard and the mouse
  *   I bytes            MIDI
  * To the app:
- *   O 1 byte           started, with this number of webcams
+ *   O 2 bytes          started, with this number of webcams, 1 when there is a microphone and speakers
  *   E text             it did not start
  *   S 1 byte           1 when the PC uses the tablet, 0 when it does not
  *   L 1 byte           lights of the keyboard: 1 num lock, 2 caps lock, 4 scroll lock
@@ -300,6 +300,7 @@ static struct {
     volatile int stop;
     int16_t heard[RATE / 25];                       /* 40 ms of the microphone */
     unsigned count;
+    struct pcm *out, *in;                           /* to the PC, from the PC */
 } sound = { .lock = PTHREAD_MUTEX_INITIALIZER };
 static uint8_t *frame;
 
@@ -963,7 +964,9 @@ static void remove_xbox(void)
     xbox = -1;
 }
 
-static void send_report(int fd, const uint8_t *data, size_t size);
+enum { KEYBOARD, MOUSE, OTHER, REPORTS };
+static void send_report(int which, int fd, const uint8_t *data, size_t size);
+static void forget_late_reports(void);
 
 static void pad_state(const uint8_t *data)
 {
@@ -990,7 +993,7 @@ static void pad_state(const uint8_t *data)
     report.rz = -AXIS(pad.ry);
     report.gas = pad.rt;
     report.brake = pad.lt;
-    send_report(gamepad, (const uint8_t *)&report, sizeof(report));
+    send_report(OTHER, gamepad, (const uint8_t *)&report, sizeof(report));
 }
 
 /* ---- sound ---- */
@@ -1045,25 +1048,19 @@ static void send_sound(const void *data, size_t size)
 
 static void *sound_thread(void *unused)
 {
-    static const int16_t silence[RATE / 100];
-    const struct pcm_config microphone = { .channels = 1, .rate = RATE, .period_size = RATE / 200, .period_count = 8,
-                                           .format = PCM_FORMAT_S16_LE, .start_threshold = RATE / 200 };
-    const struct pcm_config speakers = { .channels = 2, .rate = RATE, .period_size = RATE / 200, .period_count = 16,
-                                         .format = PCM_FORMAT_S16_LE };
-    struct pcm *out = pcm_open(sound.card, 0, PCM_OUT, (struct pcm_config *)&microphone);
-    struct pcm *in = pcm_open(sound.card, 0, PCM_IN, (struct pcm_config *)&speakers);
+    /* At rest it wakes up less often, so more silence waits for the PC */
+    enum { AHEAD = RATE / 100, AHEAD_AT_REST = RATE * 3 / 100 };
+    static const int16_t silence[AHEAD_AT_REST];
+    struct pcm *out = sound.out, *in = sound.in;
     int16_t data[RATE / 100 * 2];
     int64_t listens = -1000, plays = -1000;
     unsigned written = 0, taken = 0;
     int state = 0;
 
     (void)unused;
-    if (!pcm_is_ready(out) || !pcm_is_ready(in)) {
-        LOG("sound: %s %s", pcm_get_error(out), pcm_get_error(in));
-        sound.stop = 1;
-    }
     while (!sound.stop) {
         const int64_t now = now_ms();
+        const unsigned ahead = state ? AHEAD : AHEAD_AT_REST;
         struct timespec time;
         unsigned room, n;
         uint8_t next;
@@ -1071,8 +1068,8 @@ static void *sound_thread(void *unused)
         /* The PC takes the sound when it listens, and only then. Never write more than what fits: that would wait */
         if (pcm_get_htimestamp(out, &room, &time)) {
             pcm_stop(out);
-            pcm_write(out, silence, sizeof(silence));
-            written = taken = RATE / 100;
+            pcm_write(out, silence, ahead * 2);
+            written = taken = ahead;
         } else {
             const unsigned waits = pcm_get_buffer_size(out) - room;
 
@@ -1092,8 +1089,8 @@ static void *sound_thread(void *unused)
                 pcm_write(out, data, n * 2);
             written += n;
             /* Nothing heard in time */
-            if (waits + n < RATE / 100) {
-                n = RATE / 100 - waits - n;
+            if (waits + n < ahead) {
+                n = ahead - waits - n;
                 pcm_write(out, silence, n * 2);
                 written += n;
             }
@@ -1119,7 +1116,7 @@ static void *sound_thread(void *unused)
             state = next;
             reply('Q', &next, 1);
         }
-        usleep(4000);
+        usleep(state ? 4000 : 20000);
     }
     pcm_close(out);
     pcm_close(in);
@@ -1138,6 +1135,10 @@ static int add_sound(void)
 
 static int start_sound(void)
 {
+    const struct pcm_config microphone = { .channels = 1, .rate = RATE, .period_size = RATE / 200, .period_count = 8,
+                                           .format = PCM_FORMAT_S16_LE, .start_threshold = RATE / 200 };
+    const struct pcm_config speakers = { .channels = 2, .rate = RATE, .period_size = RATE / 200, .period_count = 16,
+                                         .format = PCM_FORMAT_S16_LE };
     char path[2][32];
     int tries;
 
@@ -1147,8 +1148,19 @@ static int start_sound(void)
     for (tries = 0; tries < 60 && (access(path[0], R_OK | W_OK) || access(path[1], R_OK | W_OK)); tries++)
         usleep(50000);
     sound.stop = sound.count = 0;
-    sound.running = sound.card >= 0 && !pthread_create(&sound.thread, NULL, sound_thread, NULL);
-    return sound.running ? 0 : -1;
+    if (sound.card < 0)
+        return -1;
+    sound.out = pcm_open(sound.card, 0, PCM_OUT, (struct pcm_config *)&microphone);
+    sound.in = pcm_open(sound.card, 0, PCM_IN, (struct pcm_config *)&speakers);
+    if (pcm_is_ready(sound.out) && pcm_is_ready(sound.in))
+        sound.running = !pthread_create(&sound.thread, NULL, sound_thread, NULL);
+    else
+        LOG("sound: %s %s", pcm_get_error(sound.out), pcm_get_error(sound.in));
+    if (sound.running)
+        return 0;
+    pcm_close(sound.out);
+    pcm_close(sound.in);
+    return -1;
 }
 
 static void stop_sound(void)
@@ -1597,6 +1609,7 @@ static void stop(void)
         }
         cameras[i].video = -1;
     }
+    forget_late_reports();
     keyboard = mouse = pen = gamepad = midi = -1;
     remove_gadget();
     give_port_back();
@@ -1604,20 +1617,54 @@ static void stop(void)
 
 /* ---- main loop ---- */
 
-static void send_report(int fd, const uint8_t *data, size_t size)
-{
-    int64_t end = now_ms() + 100;
+/* The state that a PC which takes nothing, asleep for example, gets when it wakes up */
+static struct { int fd, error; size_t size; uint8_t data[16]; } late[REPORTS];
 
+static void send_report(int which, int fd, const uint8_t *data, size_t size)
+{
+    /* Longer than a busy PC needs, so that no key gets lost. A PC that sleeps costs this only once */
+    const int64_t end = now_ms() + 1000;
+
+    if (fd < 0 || size > sizeof(late->data))
+        return;
     /* EAGAIN: the PC did not take the last one yet. A lost key release would repeat the key for ever */
-    while (fd >= 0 && write(fd, data, size) < 0) {
+    while (!late[which].size) {
         struct pollfd p = { fd, POLLOUT, 0 };
 
-        if (errno != EAGAIN || now_ms() >= end) {
-            LOG("key or move lost: %s", strerror(errno));
+        if (write(fd, data, size) >= 0) {
+            late[which].error = 0;
             return;
+        }
+        if (errno != EAGAIN) {
+            /* No PC. Said once, not for each move */
+            if (late[which].error != errno)
+                LOG("key or move lost: %s", strerror(errno));
+            late[which].error = errno;
+            return;
+        }
+        if (now_ms() >= end) {
+            LOG("the PC takes nothing: only the last state waits for it");
+            break;
         }
         poll(&p, 1, 20);
     }
+    late[which].fd = fd;
+    late[which].size = size;
+    memcpy(late[which].data, data, size);
+    /* The buttons of the mouse are a state, its moves are not */
+    if (which == MOUSE)
+        memset(late[which].data + 1, 0, size - 1);
+}
+
+static void forget_late_reports(void)
+{
+    memset(late, 0, sizeof(late));
+}
+
+static void send_late_report(int which)
+{
+    if (write(late[which].fd, late[which].data, late[which].size) >= 0 || errno != EAGAIN)
+        late[which].size = 0;
 }
 
 static int handle_message(void)
@@ -1637,15 +1684,15 @@ static int handle_message(void)
     }
     switch (head[0]) {
     case 'K':
-        send_report(keyboard, data, 8);
+        send_report(KEYBOARD, keyboard, data, 8);
         break;
     case 'M':
-        send_report(mouse, data, 5);
+        send_report(MOUSE, mouse, data, 5);
         break;
     case 'G':
         memmove(data + 1, data, sizeof(struct pen) - 1);
         data[0] = PEN;
-        send_report(pen, data, sizeof(struct pen));
+        send_report(OTHER, pen, data, sizeof(struct pen));
         break;
     case 'P':
         touchpad_fingers(data);
@@ -1684,9 +1731,9 @@ static int handle_message(void)
             stop();
             reply_error(strerror(error));
         } else {
-            const uint8_t webcams = (cameras[0].video >= 0) + (cameras[1].video >= 0);
+            const uint8_t started[] = { (cameras[0].video >= 0) + (cameras[1].video >= 0), sound.running };
 
-            reply('O', &webcams, 1);
+            reply('O', started, sizeof(started));
         }
         break;
     default:
@@ -1706,7 +1753,11 @@ static void serve(void)
     for (;;) {
         struct pollfd p[] = { { client, POLLIN, 0 }, { keyboard, POLLIN, 0 }, { touchpad, POLLIN, 0 },
                               { xbox, POLLIN, 0 }, { midi, POLLIN, 0 },
-                              { cameras[0].video, POLLPRI, 0 }, { cameras[1].video, POLLPRI, 0 } };
+                              { cameras[0].video, POLLPRI, 0 }, { cameras[1].video, POLLPRI, 0 },
+                              { late[0].size ? late[0].fd : -1, POLLOUT, 0 },
+                              { late[1].size ? late[1].fd : -1, POLLOUT, 0 },
+                              { late[2].size ? late[2].fd : -1, POLLOUT, 0 } };
+        int i;
 
         if (poll(p, ARRAY_SIZE(p), 500) < 0 && errno != EINTR)
             return;
@@ -1733,6 +1784,9 @@ static void serve(void)
             video_events(&cameras[0]);
         if (p[6].revents & POLLPRI)
             video_events(&cameras[1]);
+        for (i = 0; i < REPORTS; i++)
+            if (p[7 + i].revents)
+                send_late_report(i);
         if (p[0].revents && handle_message())
             return;
         if (now_ms() < next || !udc[0])

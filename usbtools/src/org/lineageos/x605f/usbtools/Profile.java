@@ -45,9 +45,14 @@ final class Profile {
             if (line.isEmpty() || line.startsWith("#")) {
                 continue;
             }
-            if (line.startsWith("[") && line.endsWith("]") && line.indexOf('/') > 0) {
+            if (line.startsWith("[") && line.endsWith("]")) {
                 final String[] part = line.substring(1, line.length() - 1).split(";", 3);
                 final int slash = part[0].indexOf('/');
+                if (slash < 0) {
+                    // Not the controls of the profile before
+                    profile = null;
+                    continue;
+                }
                 profile = new Profile(part[0].substring(0, slash), part[0].substring(slash + 1),
                         part.length > 1 ? part[1] : "", part.length > 2 ? part[2] : part[0]);
                 profiles.add(profile);
