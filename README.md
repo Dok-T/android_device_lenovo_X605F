@@ -119,7 +119,7 @@ Details: [docs/usb-tools.md](docs/usb-tools.md), [docs/usb-network.md](docs/usb-
 - two webcams, front and back, 1280x720 or 640x480, with a microphone;
 - speakers and a microphone, without the webcams;
 - a game controller (Xbox 360 or common), a guitar for Guitar Hero and Clone Hero, or a keyboard for games. Tilt the tablet to steer or for Star Power;
-- a MIDI piano, pads or a mixer for Ableton Live, FL Studio, Pro Tools and others, and shortcuts for Premiere Pro, Photoshop, Final Cut Pro, DaVinci Resolve and others.
+- a MIDI piano, pads or a mixer for Ableton Live, FL Studio, Pro Tools and others, and shortcuts for Premiere Pro, Photoshop, Final Cut Pro, DaVinci Resolve and others. Live, FL Studio, Cubase, OBS, REAPER and Ardour also light the buttons and move the faders ([how, and the files for the PC](usbtools/pc/README.md)).
 
 The 33 profiles can be copied and changed: move, resize, add or remove the buttons, sticks, knobs and faders.
 

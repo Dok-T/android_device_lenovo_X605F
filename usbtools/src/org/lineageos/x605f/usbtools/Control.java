@@ -31,6 +31,8 @@ final class Control {
     static final String STICK = "stick";
     static final String CROSS = "cross";
     static final String PIANO = "piano";
+    /** Pads with the notes of a scale. */
+    static final String SCALE = "scale";
     static final String XY = "xy";
     static final String TRACKPAD = "trackpad";
     /** Follows how the tablet is held. */
@@ -39,7 +41,7 @@ final class Control {
     static final String TEXT = "text";
 
     static final String[] TYPES = {BUTTON, TOGGLE, STEPS, KNOB, FADER, WHEEL, JOG, STICK, CROSS, PIANO, XY, TRACKPAD,
-            TILT, FRET, TEXT};
+            TILT, FRET, TEXT, SCALE};
 
     String type = BUTTON;
     int x;

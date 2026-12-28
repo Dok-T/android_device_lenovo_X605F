@@ -25,6 +25,8 @@ import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
 
 import java.util.List;
 
@@ -33,6 +35,11 @@ public class SurfaceActivity extends Activity
         implements UsbToolsService.Listener, Player.Output, SurfaceView.OnSelect, SensorEventListener {
 
     static final String KEY_MAC = "mac";
+    private static final String KEY_HOST = "pc_address";
+    private static final String KEY_PORT = "pc_port_";
+    private static final String KEY_PASSWORD = "obs_password";
+    private static final String KEY_ROOT = "scale_root";
+    private static final String KEY_SCALE = "scale";
 
     private HandlerThread mThread;
     /** The port may wait for the PC, which must not stop the screen. */
@@ -45,12 +52,15 @@ public class SurfaceActivity extends Activity
     private LinearLayout mBar;
     private SurfaceView mSurface;
     private Player mPlayer;
-    private Daw mDaw;
+    private Remote mRemote;
+    private boolean mResumed;
     private int mMode;
     private boolean mEdit;
     /** The buttons that need a chosen control. */
     private Button mChange;
     private Button mDelete;
+    /** Shows whether the program answers over Wi-Fi. */
+    private Button mLink;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -79,15 +89,158 @@ public class SurfaceActivity extends Activity
 
     private void open(Profile profile) {
         mProfile = profile;
-        mDaw = profile.protocol.isEmpty() ? null
-                : new Daw(profile.protocol.equals(Profile.HUI), this::onMidiOut, mSurface::invalidate);
-        mPlayer = new Player(this, KeyboardActivity.getLayout(this), mPreferences.getBoolean(KEY_MAC, false), mDaw);
+        closeRemote();
+        mRemote = createRemote();
+        mPlayer = new Player(this, KeyboardActivity.getLayout(this), mPreferences.getBoolean(KEY_MAC, false),
+                mRemote);
+        mPlayer.setScale(mPreferences.getInt(KEY_ROOT, 0), mPreferences.getInt(KEY_SCALE, Scale.MINOR));
         mPlayer.setXbox(UsbToolsService.isXbox());
         mPlayer.setGuitar(mMode == UsbToolsService.MODE_GUITAR);
-        mSurface.setProfile(profile, mPlayer, mDaw, KeyboardActivity.getLayout(this),
+        mSurface.setProfile(profile, mPlayer, mRemote, KeyboardActivity.getLayout(this),
                 mPreferences.getBoolean(KEY_MAC, false));
         updateSensor(true);
         updateBar();
+        startRemote();
+    }
+
+    // What answers
+
+    /** The kind of protocol, then its port and its first messages. */
+    private String[] getProtocol() {
+        return mProfile.protocol.split(":", 3);
+    }
+
+    private boolean isNetwork() {
+        return getProtocol()[0].equals(Profile.OBS) || getProtocol()[0].equals(Profile.OSC);
+    }
+
+    private int getPort() {
+        final String[] protocol = getProtocol();
+        int port = Obs.PORT;
+        if (protocol.length > 1) {
+            try {
+                port = Integer.parseInt(protocol[1]);
+            } catch (NumberFormatException e) {
+                // The usual one
+            }
+        }
+        return mPreferences.getInt(KEY_PORT + protocol[0] + port, port);
+    }
+
+    private Remote createRemote() {
+        final String[] protocol = getProtocol();
+        final String host = mPreferences.getString(KEY_HOST, "");
+        switch (protocol[0]) {
+            case "":
+                return null;
+            case Profile.MCU:
+            case Profile.HUI:
+                return new Daw(protocol[0].equals(Profile.HUI), this::onMidiOut, mSurface::invalidate);
+            case Profile.OBS:
+                return new Obs(host, getPort(), mPreferences.getString(KEY_PASSWORD, ""),
+                        getString(R.string.wrong_password), this::onRemote);
+            case Profile.OSC:
+                return new Osc(host, getPort(), protocol.length > 2 ? Control.split(protocol[2]) : new String[0],
+                        this::onRemote);
+            default:
+                return new Echo(protocol[0], this::onMidiOut, mSurface::invalidate);
+        }
+    }
+
+    private void startRemote() {
+        if (!mResumed || mProfile == null) {
+            return;
+        }
+        if (mRemote != null) {
+            mRemote.start();
+        }
+        for (Control control : mProfile.controls) {
+            if (control.type.equals(Control.SCALE) && control.action.startsWith("mpe:")) {
+                mPlayer.startMpe();
+                break;
+            }
+        }
+        if (isNetwork() && mPreferences.getString(KEY_HOST, "").isEmpty()) {
+            askAddress();
+        }
+    }
+
+    private void closeRemote() {
+        if (mRemote != null) {
+            mRemote.stop();
+        }
+    }
+
+    private void onRemote() {
+        mSurface.invalidate();
+        if (mLink != null) {
+            mLink.setText(getString(R.string.connection) + (((Network) mRemote).isConnected() ? "  \u25cf" : "  \u25cb"));
+        }
+    }
+
+    private EditText addField(LinearLayout page, int title, String value, int type) {
+        final TextView label = new TextView(this);
+        label.setText(title);
+        page.addView(label);
+        final EditText field = new EditText(this);
+        field.setInputType(type);
+        field.setText(value);
+        field.setContentDescription(getString(title));
+        page.addView(field);
+        return field;
+    }
+
+    /** Where the PC is. */
+    private void askAddress() {
+        final boolean obs = getProtocol()[0].equals(Profile.OBS);
+        final LinearLayout page = new LinearLayout(this);
+        page.setOrientation(LinearLayout.VERTICAL);
+        page.setPadding(dp(24), dp(8), dp(24), 0);
+        final EditText host = addField(page, R.string.pc_address, mPreferences.getString(KEY_HOST, ""),
+                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        final EditText port = addField(page, R.string.pc_port, String.valueOf(getPort()), InputType.TYPE_CLASS_NUMBER);
+        final EditText password = obs ? addField(page, R.string.password, mPreferences.getString(KEY_PASSWORD, ""),
+                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD) : null;
+        final TextView help = new TextView(this);
+        help.setText(getHelp());
+        help.setPadding(0, dp(12), 0, 0);
+        page.addView(help);
+        final ScrollView scroll = new ScrollView(this);
+        scroll.addView(page);
+        final String[] protocol = getProtocol();
+        final String portKey = KEY_PORT + protocol[0] + (protocol.length > 1 ? protocol[1] : Obs.PORT);
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.connection)
+                .setView(scroll)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.connect, (dialog, which) -> {
+                    final SharedPreferences.Editor editor = mPreferences.edit()
+                            .putString(KEY_HOST, host.getText().toString().trim());
+                    try {
+                        final int number = Integer.parseInt(port.getText().toString());
+                        if (number > 0 && number < 65536) {
+                            editor.putInt(portKey, number);
+                        }
+                    } catch (NumberFormatException e) {
+                        editor.remove(portKey);
+                    }
+                    if (password != null) {
+                        editor.putString(KEY_PASSWORD, password.getText().toString());
+                    }
+                    editor.apply();
+                    open(mProfile);
+                }).show();
+    }
+
+    /** What to choose in the program of the PC, for this profile or for its protocol, or an empty text. */
+    private String getHelp() {
+        for (String name : new String[] {mProfile.id, getProtocol()[0]}) {
+            final int id = getResources().getIdentifier("help_" + name, "string", getPackageName());
+            if (id != 0) {
+                return getString(id, Network.getOwnAddress());
+            }
+        }
+        return "";
     }
 
     // The bar at the top
@@ -95,6 +248,7 @@ public class SurfaceActivity extends Activity
     private void updateBar() {
         mBar.removeAllViews();
         mChange = null;
+        mLink = null;
         mDelete = null;
         if (mEdit) {
             addButton(R.string.edit_add, 1, () -> add());
@@ -121,6 +275,15 @@ public class SurfaceActivity extends Activity
             final Profile from = mProfile;
             askName(from.name + " 2", name -> choose(mProfiles.create(from, name)));
         });
+        if (isNetwork()) {
+            mLink = addButton(R.string.connection, 1, this::askAddress);
+            onRemote();
+        } else if (!getHelp().isEmpty()) {
+            addButton(R.string.help, 1, () -> new AlertDialog.Builder(this)
+                    .setTitle(mProfile.name)
+                    .setMessage(getHelp())
+                    .setPositiveButton(android.R.string.ok, null).show());
+        }
         if (mProfiles.isChanged(mProfile)) {
             final boolean original = mProfiles.isBuiltIn(mProfile);
             final Profile profile = mProfile;
@@ -288,21 +451,29 @@ public class SurfaceActivity extends Activity
     @Override
     protected void onResume() {
         super.onResume();
+        mResumed = true;
         UsbToolsService.setListener(this);
+        final Profile before = mProfile;
         onUsbChanged();
-        if (mProfile != null) {
+        if (before != null && mProfile == before) {
             updateSensor(true);
+            startRemote();
         }
     }
 
     @Override
     protected void onPause() {
         // Nothing stays down when another app comes to the front
+        mResumed = false;
         mSurface.release();
         updateSensor(false);
         if (mEdit) {
             stopEdit();
         }
+        if (mPlayer != null) {
+            mPreferences.edit().putInt(KEY_ROOT, mPlayer.getRoot()).putInt(KEY_SCALE, mPlayer.getScale()).apply();
+        }
+        closeRemote();
         UsbToolsService.setListener(null);
         super.onPause();
     }
@@ -375,6 +546,18 @@ public class SurfaceActivity extends Activity
         }
     }
 
+    @Override
+    public void onPage(String id) {
+        // Not under the finger that is still on the button
+        mSurface.post(() -> {
+            for (Profile profile : mProfiles.get(UsbToolsService.getFamily(mMode))) {
+                if (profile.id.equals(id)) {
+                    choose(profile);
+                }
+            }
+        });
+    }
+
     private boolean hasKeys() {
         return mMode == UsbToolsService.MODE_GAMES || mMode == UsbToolsService.MODE_MUSIC
                 || mMode == UsbToolsService.MODE_EDITING;
@@ -383,8 +566,8 @@ public class SurfaceActivity extends Activity
     /** From the music software. */
     @Override
     public void onMidi(byte[] data) {
-        if (mDaw != null) {
-            mDaw.receive(data);
+        if (mRemote != null) {
+            mRemote.receive(data);
         }
     }
 }

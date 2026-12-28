@@ -10,12 +10,18 @@ import java.util.List;
 
 /**
  * A screen of controls. As a text: {@code [family/id;protocol;name]}, then one control on each line.
- * The protocol is that of a mixing console, {@code mcu} or {@code hui}, or nothing.
+ * The protocol is how the software answers: {@code midi}, {@code apc} or {@code script} (see Echo), {@code mcu} or
+ * {@code hui} for a mixing console (see Daw), {@code obs}, {@code osc:port:first message}, or nothing.
  */
 final class Profile {
 
     static final String MCU = "mcu";
     static final String HUI = "hui";
+    static final String MIDI = "midi";
+    static final String APC = "apc";
+    static final String SCRIPT = "script";
+    static final String OBS = "obs";
+    static final String OSC = "osc";
 
     final String family;
     final String id;

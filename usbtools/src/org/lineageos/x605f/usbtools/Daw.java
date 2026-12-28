@@ -5,7 +5,6 @@
 
 package org.lineageos.x605f.usbtools;
 
-import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -19,11 +18,7 @@ import java.util.TreeSet;
  * Speaks to music software like the mixing consoles it knows: Mackie Control (MCU), or HUI for Pro Tools. The software
  * also speaks: it moves the faders, turns on the lights and writes the names of the tracks.
  */
-final class Daw {
-
-    interface Output {
-        void onMidi(byte[] data);
-    }
+final class Daw extends Remote.Midi {
 
     /** The 8 tracks, then the master of MCU. */
     static final int FADERS = 9;
@@ -69,7 +64,6 @@ final class Daw {
     }
 
     private final boolean mHui;
-    private final Output mOutput;
     private final Runnable mOnChanged;
     private final Map<Integer, String> mNames = new HashMap<>();
     private final Set<String> mLights = new HashSet<>();
@@ -81,15 +75,9 @@ final class Daw {
     private final char[] mTime = new char[10];
     private int mZone;
 
-    // A message can come in pieces
-    private final ByteArrayOutputStream mSysex = new ByteArrayOutputStream();
-    private boolean mInSysex;
-    private int mStatus;
-    private int mFirst = -1;
-
     Daw(boolean hui, Output output, Runnable onChanged) {
+        super(output);
         mHui = hui;
-        mOutput = output;
         mOnChanged = onChanged;
         for (Map.Entry<String, Integer> entry : (hui ? HUI : MCU).entrySet()) {
             mNames.put(entry.getValue(), entry.getKey());
@@ -115,19 +103,24 @@ final class Daw {
         return names;
     }
 
-    private void send(int... data) {
-        final byte[] bytes = new byte[data.length];
-        for (int i = 0; i < data.length; i++) {
-            bytes[i] = (byte) data[i];
-        }
-        mOutput.onMidi(bytes);
-    }
-
     private void sendHui(int number, boolean down) {
         send(0xb0, 0x0f, number / 8, 0xb0, 0x2f, (down ? 0x40 : 0) | number % 8);
     }
 
-    void press(String name, boolean down) {
+    @Override
+    boolean knows(String action) {
+        return action.startsWith("daw:");
+    }
+
+    /** The track of a name that ends with its number, from 0. The master is the ninth fader. */
+    private static int getTrack(String action) {
+        return action.charAt(action.length() - 1) - '1';
+    }
+
+    @Override
+    void press(String action, boolean down) {
+        final String value = Player.getValue(action);
+        final String name = value.startsWith("pan") ? value.replace("pan", "push") : value;
         final Integer number = (mHui ? HUI : MCU).get(name);
         if (number == null) {
             return;
@@ -139,9 +132,10 @@ final class Daw {
         }
     }
 
-    /** A finger is on the fader: the software must not move it. */
-    void touch(int track, boolean down) {
-        if (track < 0 || track >= (mHui ? 8 : FADERS)) {
+    @Override
+    void touch(String action, boolean down) {
+        final int track = getTrack(action);
+        if (!action.startsWith("daw:fader") || track < 0 || track >= (mHui ? 8 : FADERS)) {
             return;
         }
         if (mHui) {
@@ -151,8 +145,10 @@ final class Daw {
         }
     }
 
-    void move(int track, float value) {
-        if (track < 0 || track >= (mHui ? 8 : FADERS)) {
+    @Override
+    void move(String action, float value) {
+        final int track = getTrack(action);
+        if (!action.startsWith("daw:fader") || track < 0 || track >= (mHui ? 8 : FADERS)) {
             return;
         }
         mFaders[track] = value;
@@ -164,8 +160,9 @@ final class Daw {
         }
     }
 
-    /** A knob of a track (1 to 8), or the big wheel: 0. */
-    void turn(int track, int steps) {
+    @Override
+    void turn(String action, int steps) {
+        final int track = action.equals("daw:jog") ? 0 : getTrack(action) + 1;
         if (track < 0 || track > 8 || steps == 0) {
             return;
         }
@@ -175,31 +172,43 @@ final class Daw {
         send(0xb0, track == 0 ? (mHui ? 0x0d : 0x3c) : (mHui ? 0x40 : 0x10) + track - 1, value);
     }
 
-    boolean isOn(String name) {
-        return mLights.contains(name);
+    @Override
+    boolean isEndless(String action) {
+        return !action.startsWith("daw:fader");
     }
 
-    float getFader(int track) {
-        return mFaders[track];
+    @Override
+    int getLight(String action) {
+        return mLights.contains(Player.getValue(action)) ? ON : OFF;
     }
 
-    /** The place of a knob, 0 to 1, or less than 0 when its lights are off. */
-    float getRing(int track) {
-        return mRings[track];
+    /** Less than 0 when the lights around a knob are off. */
+    @Override
+    float getValue(String action) {
+        final int track = getTrack(action);
+        if (action.startsWith("daw:fader")) {
+            return track >= 0 && track < FADERS ? mFaders[track] : 0;
+        }
+        return track >= 0 && track < 8 ? mRings[track] : 0;
     }
 
-    /** 0 to 12. */
-    int getMeter(int track) {
-        return mMeters[track];
+    @Override
+    float getMeter(String action) {
+        final int track = getTrack(action);
+        return track >= 0 && track < 8 ? mMeters[track] / 12f : 0;
     }
 
-    /** One of the two lines of a track, 0 to 7. */
-    String getText(int track, int line) {
+    @Override
+    String getText(String action) {
+        final int track = getTrack(action);
+        if (action.startsWith("daw:name") && track >= 0 && track < 8) {
+            return getLine(track, 0) + "\n" + getLine(track, 1);
+        }
+        return action.equals("daw:time") ? new String(mTime).trim() : null;
+    }
+
+    private String getLine(int track, int line) {
         return new String(mText, line * LCD + track * 7, 7).trim();
-    }
-
-    String getTime() {
-        return new String(mTime).trim();
     }
 
     private void setLight(int number, boolean on) {
@@ -209,38 +218,8 @@ final class Daw {
         }
     }
 
-    void receive(byte[] data) {
-        for (byte signed : data) {
-            final int value = signed & 0xff;
-            if (value >= 0xf8) {
-                continue;
-            }
-            if (value == 0xf0) {
-                mInSysex = true;
-                mSysex.reset();
-            } else if (value >= 0x80) {
-                if (mInSysex && value == 0xf7) {
-                    onSysex(mSysex.toByteArray());
-                }
-                mInSysex = false;
-                mStatus = value < 0xf0 ? value : 0;
-                mFirst = -1;
-            } else if (mInSysex) {
-                if (mSysex.size() < 1024) {
-                    mSysex.write(value);
-                }
-            } else if (mStatus >= 0xc0 && mStatus < 0xe0) {
-                onMessage(mStatus, value, 0);
-            } else if (mStatus != 0 && mFirst < 0) {
-                mFirst = value;
-            } else if (mStatus != 0) {
-                onMessage(mStatus, mFirst, value);
-                mFirst = -1;
-            }
-        }
-    }
-
-    private void onMessage(int status, int first, int second) {
+    @Override
+    void onMessage(int status, int first, int second) {
         if (mHui) {
             onHui(status, first, second);
         } else if (status == 0x90 || status == 0x80) {
@@ -289,7 +268,8 @@ final class Daw {
         }
     }
 
-    private void onSysex(byte[] data) {
+    @Override
+    void onSysex(byte[] data) {
         // 00 00 66: Mackie, then the console
         if (data.length < 5 || data[0] != 0 || data[1] != 0 || data[2] != 0x66) {
             return;

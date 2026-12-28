@@ -225,6 +225,49 @@
     <string name="profile_remove">Delete profile</string>
     <string name="profile_remove_question">Delete “%s”?</string>
     <string name="profile_delete">Delete</string>
+    <string name="type_scale">Pads in a scale</string>
+    <string name="kind_obs">OBS Studio</string>
+    <string name="connection">Connection</string>
+    <string name="connect">Connect</string>
+    <string name="help">Help</string>
+    <string name="password">Password</string>
+    <string name="pc_address">Address of the PC (for example 192.168.1.20)</string>
+    <string name="pc_port">Port</string>
+    <string name="wrong_password">Wrong password</string>
+    <string name="help_obs">The PC and the tablet are on the same network. OBS 28 or newer.\n\nIn OBS: Tools > WebSocket Server Settings. Turn on the server. “Show Connect Info” gives the address, the port and the password.</string>
+    <string name="help_osc">The PC and the tablet are on the same network. In the program, turn on OSC. Its address for the answers: %1$s, port 9000.</string>
+    <string name="help_reaper">In REAPER: Options > Preferences > Control/OSC/web > Add > OSC.\nMode: Configure device IP + local port\nDevice IP: %1$s\nDevice port: 9000\nLocal listen port: 8000\nThen write the address of the PC here.</string>
+    <string name="help_ardour">In Ardour: Edit > Preferences > Control Surfaces, turn on Open Sound Control (OSC). Then write the address of the PC here.</string>
+    <string name="help_apc">In Live: Preferences > Link, Tempo &amp; MIDI. Control Surface: APC mini. Input and Output: TB-X605F MIDI. Turn on Track for the input.\n\nThe pads take the light of the clips: green plays, red records, yellow is loaded. Shift with a scene button chooses what the lower buttons do.</string>
+    <string name="help_flstudio">On the PC, copy the folder TB-X605F of the page usbtools/pc of this project to:\nDocuments/Image-Line/FL Studio/Settings/Hardware\n\nIn FL Studio: Options > MIDI settings. Input TB-X605F MIDI: turn on Enable, Controller type “TB-X605F”, port 60. Output TB-X605F MIDI: port 60.</string>
+    <string name="help_cubase">On the PC, copy the file Lenovo_TB-X605F.js of the page usbtools/pc of this project to:\nDocuments/Steinberg/Cubase/MIDI Remote/Driver Scripts/Local/Lenovo/TB-X605F\n(or Nuendo instead of Cubase)\n\nIn Cubase 12 or newer: MIDI Remote > Reload Scripts.</string>
+    <string name="help_mcu">In the software, add a Mackie Control (MCU). Input and output: TB-X605F MIDI.\n\nLive: Preferences > Link, Tempo &amp; MIDI, MackieControl.\nFL Studio: Options > MIDI settings, Mackie Control Universal, the same port for the input and the output.\nLogic: Control Surfaces > Setup > New > Mackie Control.\nStudio One: Options > External Devices > Mackie Control.\nCubase: Studio Setup > Mackie Control.\nPremiere, Audition: Preferences > Control Surface > Mackie.</string>
+    <string name="help_fairlight">In Resolve: Preferences > System > Control Panels. Turn on “Use MIDI audio console”, choose MCU Compatible and TB-X605F MIDI, then start Resolve again.</string>
+    <string name="help_hui">In Pro Tools: Setup > Peripherals > MIDI Controllers. Type HUI, receive from and send to TB-X605F MIDI, 8 channels.</string>
+    <string name="help_dj">Mixxx: copy the two files TB-X605F of the page usbtools/pc of this project to the folder controllers of Mixxx, then choose TB-X605F in Preferences > Controllers.\n\nOther DJ software: use its MIDI learn. Deck A is the channel 1, deck B the channel 2.</string>
+    <string name="help_mpe">Each finger has its own channel: slide sideways to bend the note, up and down to change its sound. In the software, turn on MPE for this input. Bend range: 48 semitones.</string>
+    <string name="help_midi">Use the MIDI learn of the software. If it sends its values back to TB-X605F MIDI, the buttons light up and the sliders follow.</string>
+    <string name="profile_steps">Step sequencer</string>
+    <string name="profile_scale_pads">Pads in a scale</string>
+    <string name="profile_mpe">Expressive pads (MPE)</string>
+    <string name="profile_key_down">Key −</string>
+    <string name="profile_key_up">Key +</string>
+    <string name="profile_next_scale">Scale</string>
+    <string name="profile_loop">Song</string>
+    <string name="profile_mix">Mixer</string>
+    <string name="profile_focused">Focused knobs</string>
+    <string name="profile_quantize">Quantize</string>
+    <string name="profile_go_live">Go live</string>
+    <string name="profile_record">Record</string>
+    <string name="profile_pause">Pause</string>
+    <string name="profile_virtual_camera">Virtual camera</string>
+    <string name="profile_replay">Replay</string>
+    <string name="profile_save_replay">Save replay</string>
+    <string name="profile_two_screens">Studio mode</string>
+    <string name="profile_opacity">Opacity</string>
+    <string name="profile_flow">Flow</string>
+    <string name="help_flmixer">@string/help_flstudio</string>
+    <string name="help_cubasequick">@string/help_cubase</string>
     <string-array name="color_names">
         <item>Gray</item>
         <item>Blue</item>
@@ -234,5 +277,18 @@
         <item>Orange</item>
         <item>Purple</item>
         <item>Turquoise</item>
+    </string-array>
+    <string-array name="scales">
+        <item>Major</item>
+        <item>Minor</item>
+        <item>Dorian</item>
+        <item>Mixolydian</item>
+        <item>Phrygian</item>
+        <item>Lydian</item>
+        <item>Harmonic minor</item>
+        <item>Major pentatonic</item>
+        <item>Minor pentatonic</item>
+        <item>Blues</item>
+        <item>All notes</item>
     </string-array>
 </resources>
