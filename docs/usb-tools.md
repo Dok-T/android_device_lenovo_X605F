@@ -87,7 +87,28 @@ MIDI controller | `0x010c` | `midi.0`, `hid.0`, `hid.1` | one MIDI port each way
 
 ## Profiles
 
-Games, gamepads, guitars, music and editing use the same screen: buttons, sticks, faders, knobs, wheels, pads, piano keys, touchpad. [`res/raw/profiles.txt`](../usbtools/res/raw/profiles.txt) has the 33 profiles of the application. Each one can be copied and changed on the tablet: move and resize the controls on a grid of 64 x 40, change their name, colour and action, add and remove some. Actions are keys, a place on the keyboard whatever its layout (`pos:1a` is W on a US keyboard and Z on a French one), mouse, controller, MIDI notes and controls, and the functions of a mixer. A button can hold, toggle, or go through several states.
+Games, gamepads, guitars, music and editing use the same screen: buttons, sticks, faders, knobs, wheels, pads, piano keys, touchpad. [`res/raw/profiles.txt`](../usbtools/res/raw/profiles.txt) has the 45 profiles of the application. Each one can be copied and changed on the tablet: move and resize the controls on a grid of 64 x 40, change their name, colour and action, add and remove some. Actions are keys, a place on the keyboard whatever its layout (`pos:1a` is W on a US keyboard and Z on a French one), mouse, controller, MIDI notes and controls, the functions of a mixer, those of OBS and any OSC message. A button can hold, toggle, or go through several states.
+
+## Languages of the programs
+
+A program that answers lights the buttons, names the tracks, moves the faders and shows its levels.
+
+language | programs | on the PC | tried with
+--------:|:---------|:----------|:----------
+Akai APC mini (MIDI) | Ableton Live: clips, scenes, faders | nothing | messages only
+own script (MIDI) | FL Studio: step sequencer, mixer. Cubase and Nuendo 12: mixer, quick controls, commands | a file of [`usbtools/pc`](../usbtools/pc) | an imitation of the program, made from its published interface
+[obs-websocket 5](https://github.com/obsproject/obs-websocket/blob/release/5.0.0/docs/generated/protocol.md) (Wi-Fi) | OBS 28 and newer: scenes, sources, sound, recording, studio mode | nothing | OBS 30.0.2
+[OSC](https://www.reaper.fm/sdk/osc/osc.php) (Wi-Fi) | REAPER, [Ardour](https://manual.ardour.org/using-control-surfaces/controlling-ardour-with-osc/) | nothing | REAPER 7 and Ardour 8.4
+Mackie Control, HUI (MIDI) | the others, and Fairlight in DaVinci Resolve | nothing | messages only
+MIDI with feedback | DJ programs, with a mapping for Mixxx. Lightroom with MIDI2LR | a file for Mixxx | messages only
+MPE (MIDI) | synthesizers that know it | nothing | messages only
+
+- The scale pads only have the notes of the chosen scale (11 scales, any root). The pads of MPE give each finger its own channel, for the bend and the sound.
+- The screen does not measure how hard a pad is hit: the height of the finger on the pad gives the velocity.
+- The application has the `INTERNET` permission for OBS, REAPER and Ardour. It connects to the address that the user writes, and to nothing else. For OSC it listens on the UDP port 9000 while such a profile is open, and only takes the packets of that address.
+- UDP does not say when the program is closed or not started yet: after 5 seconds of silence the application asks again.
+- REAPER answers from another port than the one where it listens. The sender is therefore checked by its address, without its port.
+- Not possible: Pro Tools with EUCON needs an agreement with Avid. Final Cut Pro has no such language. These keep HUI and shortcuts.
 
 ## Kernel defects found by the test, fixed in r48
 
@@ -112,7 +133,7 @@ The new modes have their own checks, 0 failure: both controllers with vibration,
 
 Not tested with Windows.
 
-`dummy_hcd` has no isochronous transfer: the test adds them to a private copy, never to this kernel. The application has 29 Robolectric tests, on SDK 28 and 29.
+`dummy_hcd` has no isochronous transfer: the test adds them to a private copy, never to this kernel. The application has 35 Robolectric tests, on SDK 28 and 29.
 
 ## Look for a problem
 

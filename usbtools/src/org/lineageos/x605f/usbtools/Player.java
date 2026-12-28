@@ -24,6 +24,10 @@ import java.util.Map;
  * bend, program:5       other MIDI messages
  * octave:1              moves the notes up or down
  * daw:play              a button of a mixing console; fader1, pan1, jog
+ * obs:scene1            a button of OBS, see Obs
+ * osc:/track/1/mute     a message over Wi-Fi, see Osc
+ * page:mixer            another profile
+ * root:1, scale:1       the next key and the next scale of the pads; a minus sign for the one before
  * </pre>
  */
 final class Player {
@@ -36,11 +40,17 @@ final class Player {
         void onPad(byte[] state);
 
         void onMidiOut(byte[] data);
+
+        void onPage(String profile);
     }
 
     private static final Map<String, Integer> KEYS = new HashMap<>();
     /** Bits of the two bytes of buttons, little endian. */
     private static final Map<String, Integer> PAD = new HashMap<>();
+    /** The channels 2 to 11 of MPE. */
+    static final int VOICES = 10;
+    /** How far a note of MPE can slide, in semitones. */
+    private static final int BEND_RANGE = 48;
     private static final String[] MOUSE = {"left", "right", "middle", "back", "forward"};
     static final String[] MODIFIERS = {"Mod", "Ctrl", "Shift", "Alt", "Win"};
 
@@ -70,8 +80,8 @@ final class Player {
     private final Output mOutput;
     private final String mLayout;
     private final boolean mMac;
-    /** Only with a console, or null. */
-    private final Daw mDaw;
+    /** What answers, or null. */
+    private final Remote mRemote;
     /** True when the game knows the tilt of a guitar. Otherwise it is also the button Back. */
     private boolean mXbox;
     /** The whammy bar of a guitar is not in the middle when nobody touches it. */
@@ -90,12 +100,16 @@ final class Player {
     private float mMouseY;
     private int mOctave;
     private boolean mStar;
+    private int mRoot;
+    private int mScale = Scale.MINOR;
+    /** For each finger: the note, then what was sent last: bend, height, pressure. */
+    private final int[][] mVoices = new int[VOICES][];
 
-    Player(Output output, String layout, boolean mac, Daw daw) {
+    Player(Output output, String layout, boolean mac, Remote remote) {
         mOutput = output;
         mLayout = layout;
         mMac = mac;
-        mDaw = daw;
+        mRemote = remote;
     }
 
     void setXbox(boolean xbox) {
@@ -293,12 +307,12 @@ final class Player {
     }
 
     /** The channel after a slash, 0 to 15. */
-    private static int getChannel(String value) {
+    static int getChannel(String value) {
         final int slash = value.indexOf('/');
         return slash < 0 ? 0 : Math.max(0, Math.min(15, parse(value.substring(slash + 1).split("=")[0], 10, 1) - 1));
     }
 
-    private static int getNumber(String value) {
+    static int getNumber(String value) {
         return Math.max(0, Math.min(127, parse(value.split("[/=]")[0], 10, 0)));
     }
 
@@ -370,6 +384,9 @@ final class Player {
             case "cc":
                 final int equals = value.indexOf('=');
                 if (equals < 0) {
+                    if (mRemote != null && mRemote.knows(action)) {
+                        mRemote.press(action, down);
+                    }
                     sendMidi(0xb0 | getChannel(value), getNumber(value), down ? 127 : 0);
                 } else if (down) {
                     sendMidi(0xb0 | getChannel(value), getNumber(value), getNumber(value.substring(equals + 1)));
@@ -385,13 +402,26 @@ final class Player {
                     mOctave = Math.max(-4, Math.min(4, mOctave + parse(value, 10, 0)));
                 }
                 break;
+            case "root":
+                if (down) {
+                    mRoot = Math.floorMod(mRoot + parse(value, 10, 0), 12);
+                }
+                break;
+            case "scale":
+                if (down) {
+                    mScale = Math.floorMod(mScale + parse(value, 10, 0), Scale.COUNT);
+                }
+                break;
+            case "page":
+                if (down) {
+                    mOutput.onPage(value);
+                }
+                break;
             case "daw":
-                if (mDaw != null) {
-                    if (value.startsWith("fader")) {
-                        mDaw.touch(getTrack(value), down);
-                    } else {
-                        mDaw.press(value.startsWith("pan") ? value.replace("pan", "push") : value, down);
-                    }
+            case "obs":
+            case "osc":
+                if (mRemote != null && mRemote.knows(action)) {
+                    mRemote.press(action, down);
                 }
                 break;
             default:
@@ -399,14 +429,72 @@ final class Player {
         }
     }
 
-    /** From 0. The master is the ninth fader. */
-    static int getTrack(String value) {
-        return value.isEmpty() ? -1 : value.charAt(value.length() - 1) - '1';
+    int getRoot() {
+        return mRoot;
+    }
+
+    int getScale() {
+        return mScale;
+    }
+
+    void setScale(int root, int scale) {
+        mRoot = Math.floorMod(root, 12);
+        mScale = Math.floorMod(scale, Scale.COUNT);
+    }
+
+    // MPE: one channel for each finger, so each note has its own bend and its own sound
+
+    /** Tells the software that the ten channels after the first belong together. */
+    void startMpe() {
+        for (int[] pair : new int[][] {{0x64, 6}, {0x65, 0}, {0x06, VOICES}}) {
+            sendMidi(0xb0, pair[0], pair[1]);
+        }
+    }
+
+    /** The height is from 0 at the bottom of the pad to 1. */
+    void startVoice(int finger, int note, int velocity, float height) {
+        final int real = Math.max(0, Math.min(127, note + 12 * mOctave));
+        mVoices[finger] = new int[] {real, -1, -1, -1, note};
+        moveVoice(finger, note, height, velocity);
+        sendMidi(0x91 + finger, real, Math.max(1, Math.min(127, velocity)));
+    }
+
+    /** The pitch goes between two notes when the finger does. */
+    void moveVoice(int finger, float pitch, float height, int pressure) {
+        final int[] voice = mVoices[finger];
+        if (voice == null) {
+            return;
+        }
+        final int bend = Math.max(0, Math.min(0x3fff, 0x2000 + Math.round((pitch - voice[4]) / BEND_RANGE * 0x2000)));
+        final int timbre = Math.max(0, Math.min(127, Math.round(height * 127)));
+        final int push = Math.max(0, Math.min(127, pressure));
+        if (bend != voice[1]) {
+            voice[1] = bend;
+            sendMidi(0xe1 + finger, bend & 0x7f, bend >> 7);
+        }
+        if (timbre != voice[2]) {
+            voice[2] = timbre;
+            sendMidi(0xb1 + finger, 74, timbre);
+        }
+        if (push != voice[3]) {
+            voice[3] = push;
+            mOutput.onMidiOut(new byte[] {(byte) (0xd1 + finger), (byte) push});
+        }
+    }
+
+    void stopVoice(int finger) {
+        if (mVoices[finger] != null) {
+            sendMidi(0x81 + finger, mVoices[finger][0], 0);
+            mVoices[finger] = null;
+        }
     }
 
     /** A knob or a fader: 0 to 1. */
     void setValue(String action, float position) {
         final String value = getValue(action);
+        if (mRemote != null && mRemote.knows(action)) {
+            mRemote.move(action, position);
+        }
         switch (getKind(action)) {
             case "cc":
                 sendMidi(0xb0 | getChannel(value), getNumber(value), Math.round(position * 127));
@@ -414,11 +502,6 @@ final class Player {
             case "bend":
                 final int bend = Math.min(0x3fff, Math.round(position * 0x4000));
                 sendMidi(0xe0 | getChannel(value), bend & 0x7f, bend >> 7);
-                break;
-            case "daw":
-                if (mDaw != null && value.startsWith("fader")) {
-                    mDaw.move(getTrack(value), position);
-                }
                 break;
             case "pad":
                 if (value.equals("lt") || value.equals("rt")) {
@@ -443,17 +526,17 @@ final class Player {
             }
             return;
         }
-        final String value = getValue(action);
         if (action.startsWith("mouse:")) {
             mOutput.onMouse(join(mMouse), 0, 0, Math.max(-127, Math.min(127, steps)));
-        } else if (action.startsWith("daw:") && mDaw != null) {
-            mDaw.turn(value.equals("jog") ? 0 : getTrack(value) + 1, steps);
+        } else if (mRemote != null && mRemote.knows(action)) {
+            mRemote.turn(action, steps);
         }
     }
 
     /** True for the knobs that turn without an end. */
-    static boolean isEndless(String action) {
-        return action.indexOf('|') >= 0 || action.startsWith("mouse:") || action.startsWith("daw:");
+    boolean isEndless(String action) {
+        return action.indexOf('|') >= 0 || action.startsWith("mouse:")
+                || (mRemote != null && mRemote.knows(action) && mRemote.isEndless(action));
     }
 
     private void setAxis(String name, float value) {
