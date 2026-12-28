@@ -1,0 +1,105 @@
+{
+    "Comment": "TB-X605F and TB-X605L. Only the skin is watched, through a virtual sensor: a real one would write its threshold in the kernel. 43 C is the limit of Lenovo for the case sensor, 50 C the one of Qualcomm for the skin",
+    "Sensors": [
+        {
+            "Name": "apc1-cpu0-usr",
+            "Type": "CPU",
+            "Multiplier": 0.001,
+            "HotThreshold": ["NAN", "NAN", "NAN", 95.0, "NAN", "NAN", "NAN"],
+            "VrThreshold": "NAN"
+        },
+        {
+            "Name": "apc1-cpu1-usr",
+            "Type": "CPU",
+            "Multiplier": 0.001,
+            "HotThreshold": ["NAN", "NAN", "NAN", 95.0, "NAN", "NAN", "NAN"],
+            "VrThreshold": "NAN"
+        },
+        {
+            "Name": "apc1-cpu2-usr",
+            "Type": "CPU",
+            "Multiplier": 0.001,
+            "HotThreshold": ["NAN", "NAN", "NAN", 95.0, "NAN", "NAN", "NAN"],
+            "VrThreshold": "NAN"
+        },
+        {
+            "Name": "apc1-cpu3-usr",
+            "Type": "CPU",
+            "Multiplier": 0.001,
+            "HotThreshold": ["NAN", "NAN", "NAN", 95.0, "NAN", "NAN", "NAN"],
+            "VrThreshold": "NAN"
+        },
+        {
+            "Name": "apc0-cpu0-usr",
+            "Type": "CPU",
+            "Multiplier": 0.001,
+            "HotThreshold": ["NAN", "NAN", "NAN", 95.0, "NAN", "NAN", "NAN"],
+            "VrThreshold": "NAN"
+        },
+        {
+            "Name": "apc0-cpu1-usr",
+            "Type": "CPU",
+            "Multiplier": 0.001,
+            "HotThreshold": ["NAN", "NAN", "NAN", 95.0, "NAN", "NAN", "NAN"],
+            "VrThreshold": "NAN"
+        },
+        {
+            "Name": "apc0-cpu2-usr",
+            "Type": "CPU",
+            "Multiplier": 0.001,
+            "HotThreshold": ["NAN", "NAN", "NAN", 95.0, "NAN", "NAN", "NAN"],
+            "VrThreshold": "NAN"
+        },
+        {
+            "Name": "apc0-cpu3-usr",
+            "Type": "CPU",
+            "Multiplier": 0.001,
+            "HotThreshold": ["NAN", "NAN", "NAN", 95.0, "NAN", "NAN", "NAN"],
+            "VrThreshold": "NAN"
+        },
+        {
+            "Name": "gpu0-usr",
+            "Type": "GPU",
+            "Multiplier": 0.001,
+            "HotThreshold": ["NAN", "NAN", "NAN", 95.0, "NAN", "NAN", "NAN"],
+            "VrThreshold": "NAN"
+        },
+        {
+            "Name": "gpu1-usr",
+            "Type": "GPU",
+            "Multiplier": 0.001,
+            "HotThreshold": ["NAN", "NAN", "NAN", 95.0, "NAN", "NAN", "NAN"],
+            "VrThreshold": "NAN"
+        },
+        {
+            "Name": "battery",
+            "Type": "BATTERY",
+            "Multiplier": 0.001,
+            "HotThreshold": ["NAN", "NAN", "NAN", "NAN", "NAN", "NAN", "NAN"],
+            "VrThreshold": "NAN"
+        },
+        {
+            "Name": "case-therm-adc",
+            "Type": "UNKNOWN",
+            "Hidden": true,
+            "Multiplier": 0.001,
+            "HotThreshold": ["NAN", "NAN", "NAN", "NAN", "NAN", "NAN", "NAN"],
+            "VrThreshold": "NAN"
+        },
+        {
+            "Name": "skin",
+            "Type": "SKIN",
+            "VirtualSensor": true,
+            "Formula": "MAXIMUM",
+            "Combination": ["case-therm-adc"],
+            "Coefficient": [1.0],
+            "HotThreshold": ["NAN", 43.0, "NAN", 50.0, "NAN", "NAN", "NAN"],
+            "HotHysteresis": [0.0, 2.0, 0.0, 2.0, 0.0, 0.0, 0.0],
+            "Multiplier": 0.001,
+            "Monitor": true,
+            "PollingDelay": 30000,
+            "PassiveDelay": 10000,
+            "VrThreshold": "NAN"
+        }
+    ]
+}

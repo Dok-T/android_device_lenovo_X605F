@@ -36,6 +36,10 @@ on boot
     chown system system /sys/bus/i2c/devices/3-0038/fts_gesture_mode
     chmod 0660 /sys/bus/i2c/devices/3-0038/fts_gesture_mode
 
+# The temperature service waits for this. Its script of links is for the Pixel phones: nothing here uses the links
+on post-fs-data
+    setprop vendor.thermal.link_ready 1
+
 # FM radio: the radio application sets hw.fm.init, and the driver opens or closes the channel of the chip
 on property:hw.fm.init=*
     write /sys/module/radio_iris_transport/parameters/fmsmd_set ${hw.fm.init}

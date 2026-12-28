@@ -20,6 +20,8 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
 
 PRODUCT_SOONG_NAMESPACES += \
     $(LOCAL_PATH) \
+    hardware/google/interfaces \
+    hardware/google/pixel \
     vendor/qcom/opensource/usb/etc
 
 # Boot animation: the panel is 1200x1920, portrait
@@ -302,6 +304,14 @@ PRODUCT_PACKAGES += \
 
 PRODUCT_COPY_FILES += \
     $(call find-copy-subdir-files,*.conf,$(LOCAL_PATH)/configs/sensors/,$(TARGET_COPY_OUT_VENDOR)/etc/sensors)
+
+# Temperatures for Android. The service only reads them: the kernel and thermal-engine slow the chip down. It does not
+# use the thresholds of the kernel, that belong to thermal-engine
+PRODUCT_PACKAGES += \
+    android.hardware.thermal-service.pixel
+
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/thermal_info_config.json:$(TARGET_COPY_OUT_VENDOR)/etc/thermal_info_config.json
 
 # Libraries of Android 9 that the Lenovo files look for: Widevine and the modem settings use protobuf,
 # dpmd uses the UTF-16 functions of libcutils

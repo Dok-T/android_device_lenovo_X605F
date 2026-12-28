@@ -12,11 +12,13 @@ FILES = (
     "etc/mixer_paths_mtp.xml",
     "etc/permissions/handheld_core_hardware.xml",
     "etc/sound_trigger_mixer_paths.xml",
+    "etc/thermal_info_config.json",
     "etc/wifi/WCNSS_qcom_cfg.ini",
     "firmware/wlan/prima/WCNSS_qcom_wlan_nv.bin",
     "lib/modules/pronto/pronto_wlan.ko",
     "bin/hw/android.hardware.bluetooth@1.0-service-qti",
     "bin/hw/android.hardware.light-service.x605f",
+    "bin/hw/android.hardware.thermal-service.pixel",
     "bin/hw/vendor.lineage.touch-service.x605f",
     "rfs/msm/adsp/readonly/firmware",
 )
