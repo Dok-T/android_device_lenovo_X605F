@@ -178,7 +178,8 @@ runs:
       if: (steps.build.outputs.result || steps.analysis.outputs.result) == 'failed'
       shell: bash
       run: |
-        [ -z "$VENDOR" ] || { echo "::error::build error, see the Build step. Nothing is kept of a build with the Lenovo files"; exit 1; }
+        # The job of a ROM goes on, and waits for a fix
+        [ -z "$VENDOR" ] || { echo "::warning::build error, see the Build step"; exit 0; }
         echo "::error::build error, see the Build step. The state is kept 2 days: start again from $GITHUB_RUN_ID/$PART"
         exit 1
       env:

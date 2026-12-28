@@ -12,7 +12,7 @@ Product configuration (`lunch lineage_X605F-bp1a-userdebug`) | passes on a PC
 Analysis of the whole source tree | passes in the CI, [run 51514082654](https://github.com/Dok-T/android_device_lenovo_X605F/actions/runs/51514082654), every package of `device.mk` exists
 SELinux policy with its `neverallow` rules, light service, touch service, libinit | compiled in the same run, never executed
 `system`, `vendor` and `boot`, without the Lenovo files | compiled in the CI, [run 51686452157](https://github.com/Dok-T/android_device_lenovo_X605F/actions/runs/51686452157), interfaces declared compatible
-ROM with the Lenovo files, signed | written (`rom` input of the workflow, `tools/ci/rom.sh`), never run
+ROM with the Lenovo files, signed | written (`rom` input of the workflow, `tools/ci/rom.sh`). Compiled once in full, then refused by a wrong check. An error now waits for a fix (`tools/ci/repair.sh`)
 Additions of the LineageOS 17.1 ROM (next section) | checked on a PC, not compiled by the CI yet
 Start on the tablet | to do
 

@@ -1,0 +1,58 @@
+name: End of a ROM, one try
+description: Checks and signature of the ROM. From the second try, first wait for a fix on the branch (tools/ci/repair.sh)
+inputs:
+  try:
+    description: Number of this try
+    required: true
+  built:
+    description: Result of the build step, done or failed
+    required: true
+  goals:
+    required: true
+    description: What to build again after a fix
+  bringup:
+    required: true
+    description: '"true" for a first start: ADB open, SELinux permissive'
+  signing-keys:
+    required: true
+    description: X605F_SIGNING_KEYS
+runs:
+  using: composite
+  steps:
+    - name: Wait for a fix
+      if: inputs.try != '1'
+      shell: bash
+      env:
+        SPLIT_DEVICE: device/lenovo/X605F
+        SPLIT_BRINGUP: ${{ inputs.bringup }}
+      run: tools/ci/repair.sh wait
+    # Without the keys, as the first build
+    - name: Build again when needed, and checks
+      shell: bash
+      env:
+        BUILT: ${{ inputs.built }}
+        SPLIT_DEVICE: device/lenovo/X605F
+        SPLIT_PART: rom (try ${{ inputs.try }})
+        SPLIT_MINUTES: "330"
+        SPLIT_LUNCH: lineage_X605F-bp1a-userdebug
+        SPLIT_GOALS: ${{ inputs.goals }}
+      run: |
+        tools/ci/repair.sh build
+        bash tools/ci/rom.sh check 2>&1 | tee "$SPLIT_LOG/check.txt"
+    - name: Sign the ROM
+      shell: bash
+      env:
+        SIGNING_KEYS: ${{ inputs.signing-keys }}
+      run: |
+        rc=0
+        bash tools/ci/rom.sh sign 2>&1 | tee "$SPLIT_LOG/sign.txt" || rc=$?
+        # GitHub hides the keys in its own log only, not in a file
+        ! grep -qF -- "${SIGNING_KEYS:0:60}" "$SPLIT_LOG/sign.txt" || rm -f "$SPLIT_LOG/sign.txt"
+        exit $rc
+    # Readable while the job waits
+    - if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: log-rom-try${{ inputs.try }}
+        path: ${{ runner.temp }}/split-log
+        retention-days: 14

@@ -61,6 +61,8 @@ jobs:
     if: ${{ inputs.rom }}
     runs-on: ubuntu-24.04
     timeout-minutes: 360
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -95,17 +97,52 @@ jobs:
           vendor: 672b82a8a116758254cedfec8b3b9dfd03d3cd09
           bringup: ${{ inputs.bringup }}
       - name: Stop when the build is not finished
-        if: steps.part.outputs.result != 'done'
+        if: ${{ !contains(fromJSON('["done", "failed"]'), steps.part.outputs.result) }}
         run: |
           echo "::error::the build ran out of time. Nothing is kept of a build with the Lenovo files: run a trial with these goals first, then the ROM from its state"
           exit 1
-      - name: Checks of the ROM
-        run: bash tools/ci/rom.sh check
-      # A step of its own: the thousands of build commands before it never see the keys
-      - name: Sign the ROM
-        env:
-          SIGNING_KEYS: ${{ secrets.X605F_SIGNING_KEYS }}
-        run: bash tools/ci/rom.sh sign
+      # An error here does not lose the build: the job waits for a fix on the branch and goes on, three times
+      - uses: ./.github/actions/rom-try
+        id: try1
+        continue-on-error: true
+        with:
+          try: 1
+          built: ${{ steps.part.outputs.result }}
+          goals: -k target-files-package otatools
+          bringup: ${{ inputs.bringup }}
+          signing-keys: ${{ secrets.X605F_SIGNING_KEYS }}
+      - uses: ./.github/actions/rom-try
+        id: try2
+        if: steps.try1.outcome == 'failure'
+        continue-on-error: true
+        with:
+          try: 2
+          built: ${{ steps.part.outputs.result }}
+          goals: -k target-files-package otatools
+          bringup: ${{ inputs.bringup }}
+          signing-keys: ${{ secrets.X605F_SIGNING_KEYS }}
+      - uses: ./.github/actions/rom-try
+        id: try3
+        if: steps.try2.outcome == 'failure'
+        continue-on-error: true
+        with:
+          try: 3
+          built: ${{ steps.part.outputs.result }}
+          goals: -k target-files-package otatools
+          bringup: ${{ inputs.bringup }}
+          signing-keys: ${{ secrets.X605F_SIGNING_KEYS }}
+      - uses: ./.github/actions/rom-try
+        id: try4
+        if: steps.try3.outcome == 'failure'
+        with:
+          try: 4
+          built: ${{ steps.part.outputs.result }}
+          goals: -k target-files-package otatools
+          bringup: ${{ inputs.bringup }}
+          signing-keys: ${{ secrets.X605F_SIGNING_KEYS }}
+      # The commit with the fixes
+      - id: commit
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7
         with:
           name: lineage-ota
@@ -136,6 +173,7 @@ jobs:
         with:
           persist-credentials: false
           path: src
+          ref: ${{ needs.rom.outputs.sha }}
       - uses: actions/download-artifact@v8
         with:
           name: lineage-images
@@ -147,8 +185,9 @@ jobs:
       - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+          SHA: ${{ needs.rom.outputs.sha }}
           RELEASE_NOTE: ${{ inputs.bringup && 'For the first starts only, not for daily use. ADB is open without a question on the screen and SELinux only reports.' || '' }}
-        run: src/tools/ci/publish_release.sh 22.2 flash "$GITHUB_SHA" ota
+        run: src/tools/ci/publish_release.sh 22.2 flash "$SHA" ota
       - uses: actions/checkout@v6
         if: ${{ !inputs.bringup }}
         with:

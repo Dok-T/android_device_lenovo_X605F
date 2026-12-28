@@ -16,6 +16,8 @@ FLASH=$RUNNER_TEMP/flash
 check() {
 	local tree=$ROOT/src/device/lenovo/X605F images f fail=0
 	local kernel=$tree/prebuilt/kernel-4.19
+	# A second try, after an error in the signature
+	if [ -s "$UNSIGNED" ]; then echo "already checked"; return; fi
 	set -- "$OUT"/target/product/X605F/obj/PACKAGING/target_files_intermediates/*-target_files*.zip
 	test "$#" -eq 1 && test -s "$1"
 	images=$(mktemp -d -p "$ROOT")
@@ -37,6 +39,7 @@ check() {
 	done
 	test "$fail" = 0
 	unzip -p "$1" SYSTEM/build.prop | grep -qx 'lineage.updater.uri=.*/ota/22\.2/{device}\.json'
+	rm -rf "$FLASH"
 	mkdir -p "$FLASH"
 	cp "$images/build.prop" "$FLASH/"
 	cp "$ROOT/lock.json" "$FLASH/sources.json"
@@ -67,15 +70,16 @@ sign() {
 	trap "rm -rf '$keys'" EXIT
 	printf '%s' "$archive" | base64 -di | tar -xz -C "$keys"
 	unset archive
+	# The unsigned zip stays until the end: after an error, repair.sh starts again from it
+	rm -f "$signed"
 	"$host/bin/sign_target_files_apks" -p "$host" -o -d "$keys/x605f" "$UNSIGNED" "$signed"
-	rm -f "$UNSIGNED"
 	version=$(unzip -p "$signed" SYSTEM/build.prop | sed -n 's/^ro.lineage.version=//p')
 	test -n "$version"
 	mkdir -p "$RUNNER_TEMP/ota"
 	name=lineage-$version.zip
 	"$host/bin/ota_from_target_files" -p "$host" -k "$keys/x605f/releasekey" --block --backup=true "$signed" "$ROOT/$name"
 	python3 "$here/signing.py" rom "$keys/x605f" "$signed" "$ROOT/$name"
-	rm -f "$signed"
+	rm -f "$UNSIGNED" "$signed"
 	mv "$ROOT/$name" "$RUNNER_TEMP/ota/"
 	# The signature changes the tags of the build properties
 	unzip -p "$RUNNER_TEMP/ota/$name" META-INF/com/android/metadata
