@@ -14,7 +14,8 @@ UNSIGNED=$ROOT/unsigned-target_files.zip
 FLASH=$RUNNER_TEMP/flash
 
 check() {
-	local kernel=$ROOT/src/device/lenovo/X605F/prebuilt/kernel-4.19 images f fail=0
+	local tree=$ROOT/src/device/lenovo/X605F images f fail=0
+	local kernel=$tree/prebuilt/kernel-4.19
 	set -- "$OUT"/target/product/X605F/obj/PACKAGING/target_files_intermediates/*-target_files*.zip
 	test "$#" -eq 1 && test -s "$1"
 	images=$(mktemp -d -p "$ROOT")
@@ -24,7 +25,8 @@ check() {
 	# The kernel in boot.img is the prebuilt one
 	python3 -c 'import struct, sys; b = open(sys.argv[1], "rb").read(); n, p = struct.unpack_from("<I", b, 8)[0], struct.unpack_from("<I", b, 36)[0]; sys.exit(b[p:p + n] != open(sys.argv[2], "rb").read())' "$images/boot.img" "$kernel/Image.gz-dtb"
 	python3 "$here/check_vendor.py" "$1"
-	python3 "$here/check_viper.py" "$1"
+	# The files of ViPER4Android are only in the tree of the build: part.sh downloads them there, not in this checkout
+	python3 "$tree/tools/ci/check_viper.py" "$1"
 	# The additions of this tree
 	unzip -Z1 "$1" > "$images/files.txt"
 	for f in SYSTEM/app/{X605FSettings/X605FSettings,X605FUsbTools/X605FUsbTools,X605FCdPlayer/X605FCdPlayer,X605FFaceUnlock/X605FFaceUnlock}.apk \
