@@ -46,6 +46,35 @@ PRODUCT_ENABLE_UFFD_GC := true
 PRODUCT_SET_DEBUGFS_RESTRICTIONS := true
 PRODUCT_SYSTEM_SERVER_COMPILER_FILTER := speed-profile
 
+# Android 15 only checks the applications of the image ("verify") and compiles them on the tablet after days of use.
+# The eight Cortex-A53 cores are slow at it: compile the ones with a screen during the build. SystemUI and the home
+# screen already are.
+PRODUCT_DEXPREOPT_SPEED_APPS += \
+    Aperture \
+    Camelot \
+    Contacts \
+    DeskClock \
+    DocumentsUI \
+    Etar \
+    ExactCalculator \
+    FMRadio \
+    Glimpse \
+    IntentResolver \
+    Jelly \
+    LatinIME \
+    LineageParts \
+    PackageInstaller \
+    Recorder \
+    Settings \
+    SettingsIntelligence \
+    ThemePicker \
+    Twelve \
+    Updater \
+    X605FCdPlayer \
+    X605FFaceUnlock \
+    X605FSettings \
+    X605FUsbTools
+
 # Init
 $(call soong_config_set,libinit,vendor_init_lib,//$(LOCAL_PATH):libinit_x605f)
 
