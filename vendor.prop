@@ -126,6 +126,9 @@ ro.vendor.extension_library=libqti-perfd-client.so
 ro.vendor.qti.config.swap=1
 sys.vendor.shutdown.waittime=500
 
+# Pick-up sensor of sensors.ssc, for the ambient display
+ro.vendor.sensors.pug=true
+
 # USB
 sys.usb.mtp.batchcancel=1
 vendor.usb.controller=7000000.dwc3
