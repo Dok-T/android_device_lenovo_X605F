@@ -2,7 +2,6 @@
 <!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
 <resources>
     <string name="app_name">USB araçları</string>
-    <string name="app_summary">Tableti bilgisayar için klavye, sürücü veya web kamerası olarak kullanın</string>
     <string name="off">Kapalı</string>
     <string name="off_summary">Bilgisayarın ne göreceğini seçin, sonra USB kablosunu bağlayın</string>
     <string name="keyboard">Klavye ve fare</string>
@@ -13,7 +12,6 @@
     <string name="writable">Bilgisayarın yazmasına izin ver</string>
     <string name="writable_summary">Bilgisayar dosyayı değiştirebilir. ISO dosyaları salt okunur kalır</string>
     <string name="webcam">Web kamerası</string>
-    <string name="webcam_summary">Bilgisayar kameranın görüntüsünü sessiz olarak görür</string>
     <string name="front_camera">Ön kamera</string>
     <string name="connected">Bilgisayar tableti kullanıyor</string>
     <string name="waiting">Bilgisayar bekleniyor</string>

@@ -14,51 +14,59 @@ import android.os.Bundle;
 import android.preference.ListPreference;
 import android.preference.Preference;
 import android.preference.PreferenceFragment;
+import android.preference.PreferenceManager;
 import android.widget.Toast;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class UsbToolsFragment extends PreferenceFragment implements UsbToolsService.Listener {
 
-    private static final int REQUEST_FILE = 1;
-    private static final int REQUEST_CAMERA = 2;
+    private static final int REQUEST_FILE = 100;
+    /** The keys of usb_tools.xml, in the order of the modes. */
+    private static final String[] KEYS = {null, "keyboard", "drive", "webcam", "tablet", "games", "gamepad", "guitar",
+            "music", "editing", "sound"};
 
+    private final CharSequence[] mSummaries = new CharSequence[KEYS.length];
     private Preference mStatus;
     private Preference mStop;
-    /** The screen of the keyboard opens as soon as it has started. */
-    private boolean mOpen;
+    /** The screen of this mode opens as soon as it has started. */
+    private int mOpen;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         addPreferencesFromResource(R.xml.usb_tools);
         mStatus = findPreference("status");
+        mStatus.setOnPreferenceClickListener(preference -> {
+            open();
+            return true;
+        });
         mStop = findPreference("stop");
         mStop.setOnPreferenceClickListener(preference -> {
             UsbToolsService.stop();
             return true;
         });
-        setKeyboard("keyboard", UsbToolsService.MODE_KEYBOARD);
-        setKeyboard("tablet", UsbToolsService.MODE_TABLET);
-        findPreference("drive").setOnPreferenceClickListener(preference -> {
-            try {
-                startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
-                        .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), REQUEST_FILE);
-            } catch (ActivityNotFoundException e) {
-                Toast.makeText(getActivity(), R.string.error_file, Toast.LENGTH_LONG).show();
-            }
-            return true;
-        });
-        findPreference("webcam").setOnPreferenceClickListener(preference -> {
-            if (getActivity().checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
-                UsbToolsService.start(getActivity(), UsbToolsService.MODE_WEBCAM, null);
-            } else {
-                requestPermissions(new String[] {Manifest.permission.CAMERA}, REQUEST_CAMERA);
-            }
-            return true;
-        });
+        for (int i = 1; i < KEYS.length; i++) {
+            final int mode = i;
+            final Preference preference = findPreference(KEYS[i]);
+            mSummaries[i] = preference.getSummary();
+            preference.setOnPreferenceClickListener(p -> {
+                choose(mode);
+                return true;
+            });
+        }
         final ListPreference layout = (ListPreference) findPreference(KeyboardActivity.KEY_LAYOUT);
         layout.setEntries(Keys.LAYOUT_NAMES);
         layout.setEntryValues(Keys.LAYOUTS);
         layout.setValue(KeyboardActivity.getLayout(getActivity()));
+        // What the PC sees changes: it must see the tablet again
+        for (String key : new String[] {UsbToolsService.KEY_XBOX, UsbToolsService.KEY_WEBCAM_SOUND}) {
+            findPreference(key).setOnPreferenceChangeListener((preference, value) -> {
+                getView().post(() -> restart(key));
+                return true;
+            });
+        }
     }
 
     @Override
@@ -74,40 +82,93 @@ public class UsbToolsFragment extends PreferenceFragment implements UsbToolsServ
         super.onPause();
     }
 
-    private void setKeyboard(String key, int mode) {
-        findPreference(key).setOnPreferenceClickListener(preference -> {
-            if (UsbToolsService.getMode() != mode) {
-                mOpen = true;
-                UsbToolsService.start(getActivity(), mode, null);
-            } else {
-                startActivity(new Intent(getActivity(), KeyboardActivity.class));
+    private static boolean hasScreen(int mode) {
+        return UsbToolsService.isKeyboard(mode) || UsbToolsService.getFamily(mode) != null;
+    }
+
+    private void open() {
+        final int mode = UsbToolsService.getMode();
+        if (hasScreen(mode)) {
+            startActivity(new Intent(getActivity(),
+                    UsbToolsService.isKeyboard(mode) ? KeyboardActivity.class : SurfaceActivity.class));
+        }
+    }
+
+    private void choose(int mode) {
+        if (mode == UsbToolsService.MODE_DRIVE) {
+            try {
+                startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                        .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), REQUEST_FILE);
+            } catch (ActivityNotFoundException e) {
+                Toast.makeText(getActivity(), R.string.error_file, Toast.LENGTH_LONG).show();
             }
-            return true;
-        });
+        } else if (UsbToolsService.getMode() == mode && hasScreen(mode)) {
+            open();
+        } else {
+            start(mode);
+        }
+    }
+
+    private String[] getMissing(int mode) {
+        final List<String> missing = new ArrayList<>();
+        if (mode == UsbToolsService.MODE_WEBCAM) {
+            missing.add(Manifest.permission.CAMERA);
+        }
+        if (mode == UsbToolsService.MODE_SOUND || (mode == UsbToolsService.MODE_WEBCAM && PreferenceManager
+                .getDefaultSharedPreferences(getActivity()).getBoolean(UsbToolsService.KEY_WEBCAM_SOUND, true))) {
+            missing.add(Manifest.permission.RECORD_AUDIO);
+        }
+        missing.removeIf(name -> getActivity().checkSelfPermission(name) == PackageManager.PERMISSION_GRANTED);
+        return missing.toArray(new String[0]);
+    }
+
+    private void start(int mode) {
+        final String[] missing = getMissing(mode);
+        if (missing.length > 0) {
+            // The answer comes with the mode
+            requestPermissions(missing, mode);
+            return;
+        }
+        mOpen = hasScreen(mode) ? mode : UsbToolsService.MODE_OFF;
+        UsbToolsService.start(getActivity(), mode, null);
+    }
+
+    private void restart(String key) {
+        final int mode = UsbToolsService.getMode();
+        if (key.equals(UsbToolsService.KEY_XBOX)
+                ? mode == UsbToolsService.MODE_GAMEPAD || mode == UsbToolsService.MODE_GUITAR
+                : mode == UsbToolsService.MODE_WEBCAM) {
+            start(mode);
+            mOpen = UsbToolsService.MODE_OFF;
+        }
     }
 
     @Override
     public void onUsbChanged() {
-        final boolean started = mOpen && UsbToolsService.isKeyboard(UsbToolsService.getMode());
+        final boolean started = mOpen != UsbToolsService.MODE_OFF && mOpen == UsbToolsService.getMode();
         update();
         if (started) {
-            mOpen = false;
-            startActivity(new Intent(getActivity(), KeyboardActivity.class));
+            mOpen = UsbToolsService.MODE_OFF;
+            open();
         }
     }
 
     private void update() {
         final int mode = UsbToolsService.getMode();
-        final int[] titles = {R.string.off, R.string.keyboard, R.string.drive, R.string.webcam,
-                R.string.tablet};
-        mStatus.setTitle(titles[mode]);
+        mStatus.setTitle(UsbToolsService.TITLES[mode]);
         if (mode == UsbToolsService.MODE_OFF) {
             final int error = UsbToolsService.getError();
             mStatus.setSummary(error == 0 ? R.string.off_summary : error);
         } else {
-            mStatus.setSummary(UsbToolsService.isPcConnected() ? R.string.connected : R.string.waiting);
+            final String state = getString(UsbToolsService.isPcConnected() ? R.string.connected : R.string.waiting);
+            mStatus.setSummary(hasScreen(mode) ? getString(R.string.active_open, state) : state);
         }
         mStop.setEnabled(mode != UsbToolsService.MODE_OFF);
+        for (int i = 1; i < KEYS.length; i++) {
+            final CharSequence summary = i == UsbToolsService.MODE_WEBCAM && i == mode
+                    && UsbToolsService.getWebcams() == 1 ? getString(R.string.webcam_one) : mSummaries[i];
+            findPreference(KEYS[i]).setSummary(i == mode ? getString(R.string.active, summary) : summary);
+        }
     }
 
     @Override
@@ -118,15 +179,15 @@ public class UsbToolsFragment extends PreferenceFragment implements UsbToolsServ
         }
     }
 
+    /** The request is the mode that needs them. */
     @Override
     public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
-        if (request != REQUEST_CAMERA) {
-            return;
-        }
-        if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) {
-            UsbToolsService.start(getActivity(), UsbToolsService.MODE_WEBCAM, null);
+        final String[] missing = getMissing(request);
+        if (missing.length == 0) {
+            start(request);
         } else {
-            Toast.makeText(getActivity(), R.string.camera_needed, Toast.LENGTH_LONG).show();
+            Toast.makeText(getActivity(), missing[0].equals(Manifest.permission.CAMERA) ? R.string.camera_needed
+                    : R.string.microphone_needed, Toast.LENGTH_LONG).show();
         }
     }
 }

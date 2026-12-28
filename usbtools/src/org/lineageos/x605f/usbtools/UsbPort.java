@@ -17,14 +17,15 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
 /**
- * The connection to x605f_usbd, see daemon/x605f_usbd.c for the messages. The tablet stays a keyboard, a drive
- * or a webcam as long as it is open: Android gets its USB port back when it closes, even if the app crashes.
+ * The connection to x605f_usbd, see daemon/x605f_usbd.c for the messages. The tablet stays a keyboard, a drive,
+ * a webcam... as long as it is open: Android gets its USB port back when it closes, even if the app crashes.
  */
 final class UsbPort {
 
     /** Called on a thread of this class. */
     interface Listener {
-        void onStarted();
+        /** With this number of webcams: two, one if the port cannot do more, or 0 for the other modes. */
+        void onStarted(int webcams);
 
         void onError(String message);
 
@@ -35,8 +36,20 @@ final class UsbPort {
         /** True when the PC wants the fingers, false when it only knows a mouse. */
         void onTouchpad(boolean precise);
 
-        /** All 0 when the PC closes the webcam. */
-        void onWebcam(int width, int height, int speed);
+        /** The front (0) or the back (1). All 0 when the PC closes this webcam. */
+        void onWebcam(int number, int width, int height, int speed);
+
+        /** Bits of Sound: what the PC uses now. */
+        void onSoundUsed(int used);
+
+        void onSound(byte[] sound);
+
+        /** True for a controller for Xbox, false for a common one. */
+        void onController(boolean xbox);
+
+        void onRumble(int heavy, int light);
+
+        void onMidi(byte[] data);
 
         void onClosed();
     }
@@ -62,7 +75,7 @@ final class UsbPort {
                 input.readFully(data);
                 switch (type) {
                     case 'O':
-                        listener.onStarted();
+                        listener.onStarted(data.length > 0 ? data[0] : 0);
                         break;
                     case 'E':
                         listener.onError(new String(data, StandardCharsets.UTF_8));
@@ -77,7 +90,22 @@ final class UsbPort {
                         listener.onTouchpad(data[0] != 0);
                         break;
                     case 'R':
-                        listener.onWebcam(get16(data, 0), get16(data, 2), get16(data, 4));
+                        listener.onWebcam(data[0], get16(data, 1), get16(data, 3), get16(data, 5));
+                        break;
+                    case 'Q':
+                        listener.onSoundUsed(data[0]);
+                        break;
+                    case 'A':
+                        listener.onSound(data);
+                        break;
+                    case 'X':
+                        listener.onController(data[0] != 0);
+                        break;
+                    case 'U':
+                        listener.onRumble(data[0] & 0xff, data[1] & 0xff);
+                        break;
+                    case 'I':
+                        listener.onMidi(data);
                         break;
                     default:
                         break;
@@ -109,8 +137,30 @@ final class UsbPort {
         send('D', new byte[] {(byte) (cd ? 1 : 0), (byte) (writable ? 1 : 0)}, 2, file);
     }
 
-    void startWebcam() {
-        send('V', new byte[0], 0, null);
+    /** The two webcams, the microphone and the speakers, or all of it. */
+    void startWebcam(boolean webcams, boolean sound) {
+        send('V', new byte[] {(byte) ((webcams ? 1 : 0) | (sound ? 2 : 0))}, 1, null);
+    }
+
+    void startController(boolean guitar, boolean xbox) {
+        send('J', new byte[] {(byte) (guitar ? 7 : 1), (byte) (xbox ? 1 : 0)}, 2, null);
+    }
+
+    /** With a keyboard and a mouse. */
+    void startMidi() {
+        send('Y', new byte[0], 0, null);
+    }
+
+    void sendPad(byte[] state) {
+        send('X', state, state.length, null);
+    }
+
+    void sendMidi(byte[] data) {
+        send('I', data, data.length, null);
+    }
+
+    void sendSound(byte[] sound, int length) {
+        send('A', sound, length, null);
     }
 
     void sendKeys(byte[] report) {
@@ -130,6 +180,7 @@ final class UsbPort {
                 (byte) (pressure >> 8)}, 7, null);
     }
 
+    /** The first byte is the number of the webcam. */
     void sendPicture(byte[] jpeg, int length) {
         send('F', jpeg, length, null);
     }

@@ -1,0 +1,919 @@
+# Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0
+#
+# The profiles of the controls. See Profile.java, Control.java and Player.java:
+# [family/id;protocol;name], then type;x;y;width;height;color;label;action in a grid of 64 x 40
+# The word @undo is the string profile_undo
+
+[games/shooter;;@shooter]
+stick;1;16;20;23;1;;pos:1a|pos:04|pos:16|pos:07
+trackpad;22;0;42;24;0;@look;mouse:move
+button;0;8;7;7;5;Shift;key:Shift
+button;7;8;7;7;5;Ctrl;key:Ctrl
+button;14;8;7;7;0;Tab;key:Tab
+button;0;0;7;7;0;Esc;key:Esc
+button;7;0;7;7;0;;pos:0a
+button;14;0;7;7;0;;pos:19
+button;52;24;12;16;3;@fire;mouse:left
+button;40;24;12;8;6;@aim;mouse:right
+button;40;32;12;8;2;@jump;key:Space
+button;22;24;6;8;0;;pos:08
+button;28;24;6;8;0;;pos:09
+button;34;24;6;8;0;;pos:15
+button;22;32;6;8;0;;pos:14
+button;28;32;6;8;0;;pos:06
+button;34;32;6;8;0;;pos:1d
+
+[games/keys;;@keys_only]
+button;0;8;8;8;0;Tab;key:Tab
+button;8;8;8;8;0;;pos:14
+button;16;8;8;8;1;;pos:1a
+button;24;8;8;8;0;;pos:08
+button;32;8;8;8;0;;pos:15
+button;40;8;8;8;0;;pos:17
+button;56;8;8;8;0;Esc;key:Esc
+button;0;16;8;8;5;Shift;key:Shift
+button;8;16;8;8;1;;pos:04
+button;16;16;8;8;1;;pos:16
+button;24;16;8;8;1;;pos:07
+button;32;16;8;8;0;;pos:09
+button;40;16;8;8;0;;pos:0a
+button;56;16;8;8;6;↑;key:Up
+button;0;24;8;8;5;Ctrl;key:Ctrl
+button;8;24;8;8;0;;pos:1d
+button;16;24;8;8;0;;pos:1b
+button;24;24;8;8;0;;pos:06
+button;32;24;8;8;0;;pos:19
+button;48;24;8;8;6;←;key:Left
+button;56;24;8;8;6;→;key:Right
+button;0;0;8;8;0;;pos:1e
+button;8;0;8;8;0;;pos:1f
+button;16;0;8;8;0;;pos:20
+button;24;0;8;8;0;;pos:21
+button;32;0;8;8;0;;pos:22
+button;40;0;8;8;0;F1;key:F1
+button;48;0;8;8;0;F2;key:F2
+button;56;0;8;8;0;↵;key:Enter
+button;0;32;8;8;5;Alt;key:Alt
+button;8;32;40;8;2;Space;key:Space
+button;48;32;16;8;6;↓;key:Down
+
+[games/osu;;osu!]
+trackpad;0;0;40;30;0;@mouse;mouse:move
+button;0;30;20;10;6;K1;key:Z
+button;20;30;20;10;6;K2;key:X
+fret;40;14;12;26;1;K1;key:Z
+fret;52;14;12;26;3;K2;key:X
+button;40;0;8;7;0;Esc;key:Esc
+button;48;0;8;7;0;Space;key:Space
+button;56;0;8;7;0;Skip;key:Space
+button;40;7;8;7;0;F2;key:F2
+button;48;7;8;7;0;Retry;pos:35
+button;56;7;8;7;0;↵;key:Enter
+
+[games/mania;;osu!mania 7K]
+fret;0;8;9;32;0;S;key:S
+fret;9;8;9;32;1;D;key:D
+fret;18;8;9;32;0;F;key:F
+fret;27;8;9;32;4;Space;key:Space
+fret;37;8;9;32;0;J;key:J
+fret;46;8;9;32;1;K;key:K
+fret;55;8;9;32;0;L;key:L
+button;0;0;16;8;0;Esc;key:Esc
+button;16;0;16;8;0;Retry;pos:35
+button;32;0;16;8;0;F3 −;key:F3
+button;48;0;16;8;0;F4 +;key:F4
+
+[games/mania4;;osu!mania 4K / DDR]
+fret;0;8;16;32;6;←;key:D
+fret;16;8;16;32;1;↓;key:F
+fret;32;8;16;32;2;↑;key:J
+fret;48;8;16;32;3;→;key:K
+button;0;0;16;8;0;Esc;key:Esc
+button;16;0;16;8;0;Retry;pos:35
+button;32;0;16;8;0;F3 −;key:F3
+button;48;0;16;8;0;F4 +;key:F4
+
+[games/moba;;MOBA]
+trackpad;0;0;64;20;0;@mouse;mouse:move
+button;0;20;9;11;1;;pos:14
+button;9;20;9;11;1;;pos:1a
+button;18;20;9;11;1;;pos:08
+button;27;20;9;11;3;;pos:15
+button;0;31;9;9;5;;pos:07
+button;9;31;9;9;5;;pos:09
+button;18;31;9;9;2;;pos:05
+button;27;31;9;9;0;@shop;pos:13
+button;46;20;18;20;6;@move;mouse:right
+button;37;20;9;10;3;Click;mouse:left
+button;37;30;9;10;0;Space;key:Space
+
+[games/racing;;@racing]
+fret;0;14;16;26;1;←;key:Left
+fret;16;14;16;26;1;→;key:Right
+button;48;14;16;26;2;↑;key:Up
+button;36;20;12;20;3;↓;key:Down
+button;0;0;8;8;0;Esc;key:Esc
+button;8;0;8;8;5;Nitro;key:Shift
+button;16;0;8;8;4;@handbrake;key:Space
+button;24;0;8;8;0;Camera;pos:06
+button;32;0;8;8;0;Reset;pos:15
+button;40;0;8;8;0;@horn;pos:0b
+button;48;0;8;8;0;Tab;key:Tab
+button;56;0;8;8;0;↵;key:Enter
+
+[games/arrows;;@retro]
+cross;2;12;24;26;1;;key:Up|key:Left|key:Down|key:Right
+button;38;22;12;14;3;B;key:X
+button;51;15;12;14;2;A;key:Z
+button;22;1;10;7;0;Select;key:Shift
+button;33;1;10;7;0;Start;key:Enter
+button;0;1;12;8;0;L;key:A
+button;52;1;12;8;0;R;key:S
+
+[gamepad/standard;;@gamepad]
+button;0;0;13;6;0;LT;pad:LT
+button;0;6;13;6;0;LB;pad:LB
+button;51;0;13;6;0;RT;pad:RT
+button;51;6;13;6;0;RB;pad:RB
+button;19;1;8;6;0;Back;pad:BACK
+button;28;1;8;6;2;Guide;pad:GUIDE
+button;37;1;8;6;0;Start;pad:START
+button;52;13;6;7;4;Y;pad:Y
+button;46;19;6;7;1;X;pad:X
+button;58;19;6;7;3;B;pad:B
+button;52;25;6;7;2;A;pad:A
+stick;0;13;18;20;0;L;pad:left
+stick;32;21;14;18;0;R;pad:right
+cross;18;22;13;16;0;;pad:UP|pad:LEFT|pad:DOWN|pad:RIGHT
+button;0;34;8;6;0;L3;pad:L3
+button;56;34;8;6;0;R3;pad:R3
+
+[gamepad/triggers;;@analog]
+wheel;0;0;8;30;1;LT;pad:lt
+wheel;56;0;8;30;1;RT;pad:rt
+button;8;0;10;8;0;LB;pad:LB
+button;46;0;10;8;0;RB;pad:RB
+stick;9;14;18;24;0;L;pad:left
+stick;28;18;14;20;0;R;pad:right
+button;19;1;8;6;0;Back;pad:BACK
+button;28;1;8;6;2;Guide;pad:GUIDE
+button;37;1;8;6;0;Start;pad:START
+button;46;12;5;6;4;Y;pad:Y
+button;42;18;5;6;1;X;pad:X
+button;50;18;5;6;3;B;pad:B
+button;46;24;5;6;2;A;pad:A
+button;0;32;8;8;0;L3;pad:L3
+button;56;32;8;8;0;R3;pad:R3
+cross;43;31;12;9;0;;pad:UP|pad:LEFT|pad:DOWN|pad:RIGHT
+
+[gamepad/tilt;;@racing_tilt]
+tilt;8;9;48;5;1;@turn;pad:lx
+wheel;0;14;14;26;3;@brake;pad:lt
+wheel;50;14;14;26;2;@gas;pad:rt
+button;0;0;13;9;0;LB;pad:LB
+button;51;0;13;9;0;RB;pad:RB
+button;19;1;8;7;0;Back;pad:BACK
+button;28;1;8;7;2;Guide;pad:GUIDE
+button;37;1;8;7;0;Start;pad:START
+button;39;22;8;8;4;Y;pad:Y
+button;31;22;8;8;1;X;pad:X
+button;39;31;8;8;3;B;pad:B
+button;31;31;8;8;2;A;pad:A
+cross;15;20;15;20;0;;pad:UP|pad:LEFT|pad:DOWN|pad:RIGHT
+
+[gamepad/arcade;;@arcade]
+cross;1;8;26;30;3;;pad:UP|pad:LEFT|pad:DOWN|pad:RIGHT
+fret;30;8;8;13;1;X;pad:X
+fret;38;8;8;13;4;Y;pad:Y
+fret;46;8;8;13;6;RB;pad:RB
+fret;54;8;8;13;6;LB;pad:LB
+fret;30;21;8;13;2;A;pad:A
+fret;38;21;8;13;3;B;pad:B
+fret;46;21;8;13;5;RT;pad:RT
+fret;54;21;8;13;5;LT;pad:LT
+button;20;0;8;6;0;Back;pad:BACK
+button;28;0;8;6;0;Guide;pad:GUIDE
+button;36;0;8;6;0;Start;pad:START
+
+[guitar/right;;@right_handed]
+fret;0;8;8;32;2; ;pad:A
+fret;8;8;8;32;3; ;pad:B
+fret;16;8;8;32;4; ;pad:Y
+fret;24;8;8;32;1; ;pad:X
+fret;32;8;8;32;5; ;pad:LB
+fret;42;12;14;13;0;▲ Strum;pad:UP
+fret;42;26;14;13;0;▼ Strum;pad:DOWN
+wheel;57;8;7;32;7;Whammy;pad:whammy
+tilt;0;0;30;6;6;★ Star Power;pad:star
+button;31;0;8;6;6;★;pad:BACK
+button;40;0;8;6;2;Guide;pad:GUIDE
+button;49;0;8;6;0;Start;pad:START
+
+[guitar/left;;@left_handed]
+fret;56;8;8;32;2; ;pad:A
+fret;48;8;8;32;3; ;pad:B
+fret;40;8;8;32;4; ;pad:Y
+fret;32;8;8;32;1; ;pad:X
+fret;24;8;8;32;5; ;pad:LB
+fret;8;12;14;13;0;▲ Strum;pad:UP
+fret;8;26;14;13;0;▼ Strum;pad:DOWN
+wheel;0;8;7;32;7;Whammy;pad:whammy
+tilt;34;0;30;6;6;★ Star Power;pad:-star
+button;25;0;8;6;6;★;pad:BACK
+button;16;0;8;6;2;Guide;pad:GUIDE
+button;7;0;8;6;0;Start;pad:START
+
+[guitar/tap;;@tap]
+fret;0;8;11;32;2; ;pad:A|pad:DOWN
+fret;11;8;11;32;3; ;pad:B|pad:DOWN
+fret;22;8;11;32;4; ;pad:Y|pad:DOWN
+fret;33;8;11;32;1; ;pad:X|pad:DOWN
+fret;44;8;11;32;5; ;pad:LB|pad:DOWN
+wheel;56;8;8;32;7;Whammy;pad:whammy
+tilt;0;0;30;6;6;★ Star Power;pad:star
+button;31;0;8;6;6;★;pad:BACK
+button;40;0;8;6;2;Guide;pad:GUIDE
+button;49;0;8;6;0;Start;pad:START
+
+[music/piano;;@piano]
+piano;8;18;56;22;0;;note:48:14
+wheel;0;18;4;22;1;Bend;bend
+fader;4;18;4;22;1;Mod;cc:1
+knob;0;0;7;11;7;Volume;cc:7
+knob;7;0;7;11;7;Pan;cc:10
+knob;14;0;7;11;7;Cutoff;cc:74
+knob;21;0;7;11;7;Reso;cc:71
+knob;28;0;7;11;7;Attack;cc:73
+knob;35;0;7;11;7;Release;cc:72
+knob;42;0;7;11;7;Reverb;cc:91
+knob;49;0;7;11;7;Chorus;cc:93
+button;0;11;8;7;0;Oct −;octave:-1
+button;8;11;8;7;0;Oct +;octave:1
+button;16;11;12;7;2;Sustain;cc:64
+toggle;28;11;12;7;2;Hold;cc:64
+steps;40;11;12;7;6;Piano|E-Piano|Organ|Strings|Lead;program:0|program:4|program:16|program:48|program:80
+button;52;11;12;7;3;Panic;cc:123=0
+fader;57;0;7;11;5;Expr;cc:11
+
+[music/bigpiano;;@big_piano]
+piano;0;4;64;17;0;;note:60:15
+piano;0;21;64;19;0;;note:36:15
+button;0;0;16;4;0;Oct −;octave:-1
+button;16;0;16;4;0;Oct +;octave:1
+button;32;0;16;4;2;Sustain;cc:64
+toggle;48;0;16;4;2;Hold;cc:64
+
+[music/pads;;@pads]
+fret;0;30;10;10;3;Kick;note:36/10
+fret;10;30;10;10;3;Rim;note:37/10
+fret;20;30;10;10;3;Snare;note:38/10
+fret;30;30;10;10;3;Clap;note:39/10
+fret;0;20;10;10;4;Snare 2;note:40/10
+fret;10;20;10;10;4;Tom 1;note:41/10
+fret;20;20;10;10;4;HH;note:42/10
+fret;30;20;10;10;4;Tom 2;note:43/10
+fret;0;10;10;10;1;HH ped;note:44/10
+fret;10;10;10;10;1;Tom 3;note:45/10
+fret;20;10;10;10;1;HH open;note:46/10
+fret;30;10;10;10;1;Tom 4;note:47/10
+fret;0;0;10;10;7;Tom 5;note:48/10
+fret;10;0;10;10;7;Crash;note:49/10
+fret;20;0;10;10;7;Tom 6;note:50/10
+fret;30;0;10;10;7;Ride;note:51/10
+knob;40;0;6;10;7;CC 20;cc:20
+knob;46;0;6;10;7;CC 21;cc:21
+knob;52;0;6;10;7;CC 22;cc:22
+knob;58;0;6;10;7;CC 23;cc:23
+knob;40;10;6;10;7;CC 24;cc:24
+knob;46;10;6;10;7;CC 25;cc:25
+knob;52;10;6;10;7;CC 26;cc:26
+knob;58;10;6;10;7;CC 27;cc:27
+xy;40;20;24;20;6;X / Y;cc:16|cc:17
+
+[music/chords;;@chords]
+fret;0;0;16;9;1;C;note:48,60,64,67
+fret;16;0;16;9;1;Dm;note:50,62,65,69
+fret;32;0;16;9;1;Em;note:52,64,67,71
+fret;48;0;16;9;1;F;note:53,65,69,72
+fret;0;9;16;9;1;G;note:55,67,71,74
+fret;16;9;16;9;1;Am;note:57,69,72,76
+fret;32;9;16;9;1;B°;note:59,71,74,77
+fret;48;9;16;9;7;C7;note:48,58,64,67
+fret;0;18;16;9;7;Cmaj7;note:48,59,64,67
+fret;16;18;16;9;7;Dm7;note:50,60,65,69
+fret;32;18;16;9;7;Em7;note:52,62,67,71
+fret;48;18;16;9;7;Fmaj7;note:53,64,69,72
+fret;0;27;16;9;7;G7;note:55,65,71,74
+fret;16;27;16;9;7;Am7;note:57,67,72,76
+fret;32;27;16;9;5;E;note:52,64,68,71
+fret;48;27;16;9;5;A;note:57,69,73,76
+button;0;36;16;4;0;Oct −;octave:-1
+button;16;36;16;4;0;Oct +;octave:1
+button;32;36;16;4;2;Sustain;cc:64
+fader;48;36;16;4;7;Volume;cc:7
+
+[music/controls;;@controls]
+knob;0;0;8;10;7;CC 20;cc:20
+toggle;0;10;8;6;5;1;cc:80
+fader;0;16;8;24;1;1;cc:102
+knob;8;0;8;10;7;CC 21;cc:21
+toggle;8;10;8;6;5;2;cc:81
+fader;8;16;8;24;1;2;cc:103
+knob;16;0;8;10;7;CC 22;cc:22
+toggle;16;10;8;6;5;3;cc:82
+fader;16;16;8;24;1;3;cc:104
+knob;24;0;8;10;7;CC 23;cc:23
+toggle;24;10;8;6;5;4;cc:83
+fader;24;16;8;24;1;4;cc:105
+knob;32;0;8;10;7;CC 24;cc:24
+toggle;32;10;8;6;5;5;cc:84
+fader;32;16;8;24;1;5;cc:106
+knob;40;0;8;10;7;CC 25;cc:25
+toggle;40;10;8;6;5;6;cc:85
+fader;40;16;8;24;1;6;cc:107
+knob;48;0;8;10;7;CC 26;cc:26
+toggle;48;10;8;6;5;7;cc:86
+fader;48;16;8;24;1;7;cc:108
+knob;56;0;8;10;7;CC 27;cc:27
+toggle;56;10;8;6;5;8;cc:87
+fader;56;16;8;24;1;8;cc:109
+
+[music/launch;;@launch]
+button;0;0;7;8;2;;note:68
+button;7;0;7;8;2;;note:69
+button;14;0;7;8;2;;note:70
+button;21;0;7;8;2;;note:71
+button;28;0;7;8;2;;note:72
+button;35;0;7;8;2;;note:73
+button;42;0;7;8;2;;note:74
+button;49;0;7;8;2;;note:75
+button;0;8;7;8;1;;note:60
+button;7;8;7;8;1;;note:61
+button;14;8;7;8;1;;note:62
+button;21;8;7;8;1;;note:63
+button;28;8;7;8;1;;note:64
+button;35;8;7;8;1;;note:65
+button;42;8;7;8;1;;note:66
+button;49;8;7;8;1;;note:67
+button;0;16;7;8;6;;note:52
+button;7;16;7;8;6;;note:53
+button;14;16;7;8;6;;note:54
+button;21;16;7;8;6;;note:55
+button;28;16;7;8;6;;note:56
+button;35;16;7;8;6;;note:57
+button;42;16;7;8;6;;note:58
+button;49;16;7;8;6;;note:59
+button;0;24;7;8;5;;note:44
+button;7;24;7;8;5;;note:45
+button;14;24;7;8;5;;note:46
+button;21;24;7;8;5;;note:47
+button;28;24;7;8;5;;note:48
+button;35;24;7;8;5;;note:49
+button;42;24;7;8;5;;note:50
+button;49;24;7;8;5;;note:51
+button;0;32;7;8;7;;note:36
+button;7;32;7;8;7;;note:37
+button;14;32;7;8;7;;note:38
+button;21;32;7;8;7;;note:39
+button;28;32;7;8;7;;note:40
+button;35;32;7;8;7;;note:41
+button;42;32;7;8;7;;note:42
+button;49;32;7;8;7;;note:43
+button;56;0;8;8;4;Scene 1;note:1/2
+button;56;8;8;8;4;Scene 2;note:2/2
+button;56;16;8;8;4;Scene 3;note:3/2
+button;56;24;8;8;4;Scene 4;note:4/2
+button;56;32;8;8;4;Scene 5;note:5/2
+
+[music/mixer;mcu;@mixer]
+text;0;0;6;4;0;1;daw:name1
+knob;0;4;6;8;7;1;daw:pan1
+button;0;12;3;4;3;R;daw:rec1
+button;3;12;3;4;4;S;daw:solo1
+button;0;16;3;4;5;M;daw:mute1
+button;3;16;3;4;1;▣;daw:select1
+fader;0;20;6;20;1;1;daw:fader1
+text;6;0;6;4;0;2;daw:name2
+knob;6;4;6;8;7;2;daw:pan2
+button;6;12;3;4;3;R;daw:rec2
+button;9;12;3;4;4;S;daw:solo2
+button;6;16;3;4;5;M;daw:mute2
+button;9;16;3;4;1;▣;daw:select2
+fader;6;20;6;20;1;2;daw:fader2
+text;12;0;6;4;0;3;daw:name3
+knob;12;4;6;8;7;3;daw:pan3
+button;12;12;3;4;3;R;daw:rec3
+button;15;12;3;4;4;S;daw:solo3
+button;12;16;3;4;5;M;daw:mute3
+button;15;16;3;4;1;▣;daw:select3
+fader;12;20;6;20;1;3;daw:fader3
+text;18;0;6;4;0;4;daw:name4
+knob;18;4;6;8;7;4;daw:pan4
+button;18;12;3;4;3;R;daw:rec4
+button;21;12;3;4;4;S;daw:solo4
+button;18;16;3;4;5;M;daw:mute4
+button;21;16;3;4;1;▣;daw:select4
+fader;18;20;6;20;1;4;daw:fader4
+text;24;0;6;4;0;5;daw:name5
+knob;24;4;6;8;7;5;daw:pan5
+button;24;12;3;4;3;R;daw:rec5
+button;27;12;3;4;4;S;daw:solo5
+button;24;16;3;4;5;M;daw:mute5
+button;27;16;3;4;1;▣;daw:select5
+fader;24;20;6;20;1;5;daw:fader5
+text;30;0;6;4;0;6;daw:name6
+knob;30;4;6;8;7;6;daw:pan6
+button;30;12;3;4;3;R;daw:rec6
+button;33;12;3;4;4;S;daw:solo6
+button;30;16;3;4;5;M;daw:mute6
+button;33;16;3;4;1;▣;daw:select6
+fader;30;20;6;20;1;6;daw:fader6
+text;36;0;6;4;0;7;daw:name7
+knob;36;4;6;8;7;7;daw:pan7
+button;36;12;3;4;3;R;daw:rec7
+button;39;12;3;4;4;S;daw:solo7
+button;36;16;3;4;5;M;daw:mute7
+button;39;16;3;4;1;▣;daw:select7
+fader;36;20;6;20;1;7;daw:fader7
+text;42;0;6;4;0;8;daw:name8
+knob;42;4;6;8;7;8;daw:pan8
+button;42;12;3;4;3;R;daw:rec8
+button;45;12;3;4;4;S;daw:solo8
+button;42;16;3;4;5;M;daw:mute8
+button;45;16;3;4;1;▣;daw:select8
+fader;42;20;6;20;1;8;daw:fader8
+fader;48;20;5;20;3;M;daw:fader9
+text;48;0;16;4;2;;daw:time
+button;48;4;8;4;0;⏪;daw:rewind
+button;56;4;8;4;0;⏩;daw:forward
+button;48;8;8;4;0;■;daw:stop
+button;56;8;8;4;2;▶;daw:play
+button;48;12;8;4;3;●;daw:record
+button;56;12;8;4;4;↻;daw:cycle
+button;48;16;8;4;0;◀ Bank;daw:bank_left
+button;56;16;8;4;0;Bank ▶;daw:bank_right
+jog;53;20;11;12;0;Jog;daw:jog
+button;53;32;11;4;0;Undo;daw:undo
+button;53;36;11;4;2;Save;daw:save
+
+[music/mixer2;mcu;@mixer_functions]
+text;0;0;64;4;2;;daw:time
+button;0;4;8;8;0;⏪;daw:rewind
+button;8;4;8;8;0;⏩;daw:forward
+button;16;4;8;8;0;■;daw:stop
+button;24;4;8;8;2;▶;daw:play
+button;32;4;8;8;3;●;daw:record
+button;40;4;8;8;4;↻;daw:cycle
+button;48;4;8;8;0;Click;daw:click
+button;56;4;8;8;0;Drop;daw:drop
+button;0;12;8;6;6;Track;daw:assign_track
+button;8;12;8;6;6;Send;daw:assign_send
+button;16;12;8;6;6;Pan;daw:assign_pan
+button;24;12;8;6;6;Plug-in;daw:assign_plugin
+button;32;12;8;6;6;EQ;daw:assign_eq
+button;40;12;8;6;6;Instr;daw:assign_instrument
+button;48;12;8;6;5;Flip;daw:flip
+button;56;12;8;6;5;Global;daw:global
+button;0;18;8;6;2;Read;daw:read
+button;8;18;8;6;3;Write;daw:write
+button;16;18;8;6;4;Trim;daw:trim
+button;24;18;8;6;4;Touch;daw:touch
+button;32;18;8;6;4;Latch;daw:latch
+button;40;18;8;6;1;Marker;daw:marker
+button;48;18;8;6;1;Nudge;daw:nudge
+button;56;18;8;6;1;Replace;daw:replace
+button;0;24;8;6;0;F1;daw:f1
+button;8;24;8;6;0;F2;daw:f2
+button;16;24;8;6;0;F3;daw:f3
+button;24;24;8;6;0;F4;daw:f4
+button;32;24;8;6;0;F5;daw:f5
+button;40;24;8;6;0;F6;daw:f6
+button;48;24;8;6;0;F7;daw:f7
+button;56;24;8;6;0;F8;daw:f8
+button;0;30;8;5;0;◀ Track;daw:track_left
+button;8;30;8;5;0;Track ▶;daw:track_right
+button;16;30;8;5;0;◀ Bank;daw:bank_left
+button;24;30;8;5;0;Bank ▶;daw:bank_right
+button;0;35;8;5;5;Shift;daw:shift
+button;8;35;8;5;5;Option;daw:option
+button;16;35;8;5;5;Control;daw:control
+button;24;35;8;5;5;Alt;daw:alt
+button;39;30;5;3;0;▲;daw:up
+button;34;33;5;3;0;◀;daw:left
+button;39;33;5;3;1;Zoom;daw:zoom
+button;44;33;5;3;0;▶;daw:right
+button;39;36;5;4;0;▼;daw:down
+jog;50;30;10;10;0;Jog;daw:jog
+button;60;30;4;5;0;Scrub;daw:scrub
+button;60;35;4;5;0;Undo;daw:undo
+
+[music/protools;hui;Pro Tools (HUI)]
+text;0;0;6;4;0;1;daw:name1
+knob;0;4;6;8;7;1;daw:pan1
+button;0;12;3;4;3;R;daw:rec1
+button;3;12;3;4;4;S;daw:solo1
+button;0;16;3;4;5;M;daw:mute1
+button;3;16;3;4;1;▣;daw:select1
+fader;0;20;6;20;1;1;daw:fader1
+text;6;0;6;4;0;2;daw:name2
+knob;6;4;6;8;7;2;daw:pan2
+button;6;12;3;4;3;R;daw:rec2
+button;9;12;3;4;4;S;daw:solo2
+button;6;16;3;4;5;M;daw:mute2
+button;9;16;3;4;1;▣;daw:select2
+fader;6;20;6;20;1;2;daw:fader2
+text;12;0;6;4;0;3;daw:name3
+knob;12;4;6;8;7;3;daw:pan3
+button;12;12;3;4;3;R;daw:rec3
+button;15;12;3;4;4;S;daw:solo3
+button;12;16;3;4;5;M;daw:mute3
+button;15;16;3;4;1;▣;daw:select3
+fader;12;20;6;20;1;3;daw:fader3
+text;18;0;6;4;0;4;daw:name4
+knob;18;4;6;8;7;4;daw:pan4
+button;18;12;3;4;3;R;daw:rec4
+button;21;12;3;4;4;S;daw:solo4
+button;18;16;3;4;5;M;daw:mute4
+button;21;16;3;4;1;▣;daw:select4
+fader;18;20;6;20;1;4;daw:fader4
+text;24;0;6;4;0;5;daw:name5
+knob;24;4;6;8;7;5;daw:pan5
+button;24;12;3;4;3;R;daw:rec5
+button;27;12;3;4;4;S;daw:solo5
+button;24;16;3;4;5;M;daw:mute5
+button;27;16;3;4;1;▣;daw:select5
+fader;24;20;6;20;1;5;daw:fader5
+text;30;0;6;4;0;6;daw:name6
+knob;30;4;6;8;7;6;daw:pan6
+button;30;12;3;4;3;R;daw:rec6
+button;33;12;3;4;4;S;daw:solo6
+button;30;16;3;4;5;M;daw:mute6
+button;33;16;3;4;1;▣;daw:select6
+fader;30;20;6;20;1;6;daw:fader6
+text;36;0;6;4;0;7;daw:name7
+knob;36;4;6;8;7;7;daw:pan7
+button;36;12;3;4;3;R;daw:rec7
+button;39;12;3;4;4;S;daw:solo7
+button;36;16;3;4;5;M;daw:mute7
+button;39;16;3;4;1;▣;daw:select7
+fader;36;20;6;20;1;7;daw:fader7
+text;42;0;6;4;0;8;daw:name8
+knob;42;4;6;8;7;8;daw:pan8
+button;42;12;3;4;3;R;daw:rec8
+button;45;12;3;4;4;S;daw:solo8
+button;42;16;3;4;5;M;daw:mute8
+button;45;16;3;4;1;▣;daw:select8
+fader;42;20;6;20;1;8;daw:fader8
+button;48;0;8;5;0;⏪;daw:rewind
+button;56;0;8;5;0;⏩;daw:forward
+button;48;5;8;5;0;■;daw:stop
+button;56;5;8;5;2;▶;daw:play
+button;48;10;8;5;3;●;daw:record
+button;56;10;8;5;4;↻;daw:cycle
+button;48;15;8;5;0;◀ Bank;daw:bank_left
+button;56;15;8;5;0;Bank ▶;daw:bank_right
+button;48;20;8;5;0;◀ Track;daw:track_left
+button;56;20;8;5;0;Track ▶;daw:track_right
+button;48;25;8;5;0;Undo;daw:undo
+button;56;25;8;5;2;Save;daw:save
+jog;49;30;14;10;0;Jog;daw:jog
+
+[editing/premiere;;Premiere Pro]
+button;0;0;8;8;1;◀◀ J;key:J
+button;8;0;8;8;0;K;key:K
+button;16;0;8;8;1;L ▶▶;key:L
+button;24;0;8;8;2;▶ ❚❚;key:Space
+button;32;0;8;8;5;@in;key:I
+button;40;0;8;8;5;@out;key:O
+jog;48;0;16;16;0;@playhead;key:Left|key:Right
+button;0;8;8;8;1;@prev_edit;key:Up
+button;8;8;8;8;1;@next_edit;key:Down
+button;16;8;8;8;2;@marker;key:M
+button;24;8;8;8;4;@insert;key:,
+button;32;8;8;8;4;@overwrite;key:.
+button;40;8;8;8;3;Export;key:Mod+M
+button;0;16;8;8;0;@select;key:V
+button;8;16;8;8;0;@razor;key:C
+button;16;16;8;8;0;@ripple_tool;key:B
+button;24;16;8;8;0;@rolling;key:N
+button;32;16;8;8;0;@slip;key:Y
+button;40;16;8;8;0;@pen;key:P
+button;48;16;8;8;0;@hand;key:H
+button;56;16;8;8;0;@zoom;key:Z
+button;0;24;8;8;3;@cut_here;key:Mod+K
+button;8;24;8;8;3;@trim_start;key:Q
+button;16;24;8;8;3;@trim_end;key:W
+button;24;24;8;8;3;@ripple_delete;key:Shift+Delete
+button;32;24;8;8;6;@transition;key:Mod+D
+button;40;24;8;8;6;@audio_fade;key:Mod+Shift+D
+button;48;24;8;8;6;@audio_gain;key:G
+button;56;24;8;8;6;@snap;key:S
+button;0;32;8;8;0;@undo;key:Mod+Z
+button;8;32;8;8;0;@redo;key:Mod+Shift+Z
+button;16;32;8;8;0;@copy;key:Mod+C
+button;24;32;8;8;0;@paste;key:Mod+V
+button;32;32;8;8;2;@save;key:Mod+S
+button;40;32;8;8;5;@mark_clip;key:X
+knob;48;32;8;8;7;Zoom;key:-|key:=
+knob;56;32;8;8;7;@volume;key:[|key:]
+
+[editing/aftereffects;;After Effects]
+button;0;0;8;8;2;Space ▶;key:Space
+button;8;0;8;8;1;◀ Key;key:J
+button;16;0;8;8;1;Key ▶;key:K
+button;24;0;8;8;5;@work_in;key:B
+button;32;0;8;8;5;@work_out;key:N
+button;40;0;8;8;2;RAM ▶;key:Num0
+jog;48;0;16;16;0;@playhead;key:PageUp|key:PageDown
+button;0;8;8;8;7;Position;key:P
+button;8;8;8;8;7;Scale;key:S
+button;16;8;8;8;7;Rotation;key:R
+button;24;8;8;8;7;Opacity;key:T
+button;32;8;8;8;7;Anchor;key:A
+button;40;8;8;8;7;Keys;key:U
+button;0;16;8;8;0;@select;key:V
+button;8;16;8;8;0;@hand;key:H
+button;16;16;8;8;0;@zoom;key:Z
+button;24;16;8;8;0;@rotate;key:W
+button;32;16;8;8;0;@shape;key:Q
+button;40;16;8;8;0;@pen;key:G
+button;48;16;8;8;0;@text;key:Mod+T
+button;56;16;8;8;0;@brush;key:Mod+B
+button;0;24;8;8;6;Easy Ease;key:F9
+button;8;24;8;8;3;@split;key:Mod+Shift+D
+button;16;24;8;8;1;@duplicate;key:Mod+D
+button;24;24;8;8;1;Pre-comp;key:Mod+Shift+C
+button;32;24;8;8;3;@trim_start;key:Alt+[
+button;40;24;8;8;3;@trim_end;key:Alt+]
+button;48;24;8;8;5;@layer_in;key:[
+button;56;24;8;8;5;@layer_out;key:]
+button;0;32;8;8;0;@undo;key:Mod+Z
+button;8;32;8;8;0;@redo;key:Mod+Shift+Z
+button;16;32;8;8;0;@copy;key:Mod+C
+button;24;32;8;8;0;@paste;key:Mod+V
+button;32;32;8;8;2;@save;key:Mod+S
+button;40;32;8;8;3;Render;key:Mod+M
+knob;48;32;16;8;7;Zoom;key:-|key:=
+
+[editing/photoshop;;Photoshop]
+knob;48;0;16;16;1;@brush_size;key:[|key:]
+knob;48;16;16;12;7;@brush_hardness;key:Shift+[|key:Shift+]
+knob;48;28;16;12;5;Zoom;key:Mod+-|key:Mod+=
+button;0;0;8;8;1;@brush;key:B
+button;8;0;8;8;1;@eraser;key:E
+button;16;0;8;8;1;@clone;key:S
+button;24;0;8;8;1;@heal;key:J
+button;32;0;8;8;1;@fill;key:G
+button;40;0;8;8;1;@dropper;key:I
+button;0;8;8;8;0;@move_tool;key:V
+button;8;8;8;8;0;@marquee;key:M
+button;16;8;8;8;0;@lasso;key:L
+button;24;8;8;8;0;@wand;key:W
+button;32;8;8;8;0;@crop;key:C
+button;40;8;8;8;0;@text;key:T
+button;0;16;8;8;0;@pen;key:P
+button;8;16;8;8;0;@hand;key:H
+button;16;16;8;8;6;@swap_colors;key:X
+button;24;16;8;8;6;@default_colors;key:D
+button;32;16;8;8;6;@mask;key:Q
+button;40;16;8;8;6;@full_screen;key:F
+button;0;24;8;8;5;@duplicate;key:Mod+J
+button;8;24;8;8;5;@transform;key:Mod+T
+button;16;24;8;8;5;@deselect;key:Mod+D
+button;24;24;8;8;5;@invert;key:Mod+Shift+I
+button;32;24;8;8;5;@merge;key:Mod+E
+button;40;24;8;8;5;@fit;key:Mod+0
+button;0;32;8;8;3;@undo;key:Mod+Z
+button;8;32;8;8;3;@redo;key:Mod+Shift+Z
+button;16;32;8;8;0;@copy;key:Mod+C
+button;24;32;8;8;0;@paste;key:Mod+V
+button;32;32;8;8;2;@save;key:Mod+S
+button;40;32;8;8;0;Space;key:Space
+
+[editing/lightroom;;Lightroom Classic]
+button;0;0;8;10;1;◀;key:Left
+button;8;0;8;10;1;▶;key:Right
+button;16;0;8;10;2;@pick;key:P
+button;24;0;8;10;0;@unflag;key:U
+button;32;0;8;10;3;@reject;key:X
+button;40;0;8;10;6;@before_after;key:\
+button;0;10;8;10;4;★;key:1
+button;8;10;8;10;4;★★;key:2
+button;16;10;8;10;4;★★★;key:3
+button;24;10;8;10;4;4 ★;key:4
+button;32;10;8;10;4;5 ★;key:5
+button;40;10;8;10;0;0 ★;key:0
+button;0;20;8;10;3;@red;key:6
+button;8;20;8;10;4;@yellow;key:7
+button;16;20;8;10;2;@green;key:8
+button;24;20;8;10;1;@blue;key:9
+button;32;20;8;10;0;@grid;key:G
+button;40;20;8;10;0;@develop;key:D
+button;0;30;8;10;0;@undo;key:Mod+Z
+button;8;30;8;10;5;@copy_settings;key:Mod+Shift+C
+button;16;30;8;10;5;@paste_settings;key:Mod+Shift+V
+button;24;30;8;10;7;@crop;key:R
+button;32;30;8;10;7;@mask_brush;key:K
+button;40;30;8;10;2;Export;key:Mod+Shift+E
+knob;48;0;16;14;7;@slider_value;key:-|key:=
+knob;48;14;16;13;1;@slider_choice;key:,|key:.
+knob;48;27;16;13;5;@brush_size;key:[|key:]
+
+[editing/midi2lr;;Lightroom + MIDI2LR]
+knob;0;0;8;12;5;Exposure;cc:20
+knob;8;0;8;12;5;Contrast;cc:21
+knob;16;0;8;12;5;Highlights;cc:22
+knob;24;0;8;12;5;Shadows;cc:23
+knob;32;0;8;12;1;Whites;cc:24
+knob;40;0;8;12;1;Blacks;cc:25
+knob;48;0;8;12;1;Temp;cc:26
+knob;56;0;8;12;1;Tint;cc:27
+knob;0;12;8;12;7;Vibrance;cc:28
+knob;8;12;8;12;7;Saturation;cc:29
+knob;16;12;8;12;7;Texture;cc:30
+knob;24;12;8;12;7;Clarity;cc:31
+knob;32;12;8;12;6;Dehaze;cc:32
+knob;40;12;8;12;6;Sharpness;cc:33
+knob;48;12;8;12;6;Noise;cc:34
+knob;56;12;8;12;6;Vignette;cc:35
+button;0;24;8;8;1;◀;note:36
+button;8;24;8;8;1;▶;note:37
+button;16;24;8;8;2;@pick;note:38
+button;24;24;8;8;3;@reject;note:39
+button;32;24;8;8;0;@undo;note:40
+button;40;24;8;8;0;@redo;note:41
+button;48;24;8;8;6;@before_after;note:42
+button;56;24;8;8;2;Auto;note:43
+button;0;32;8;8;0;Preset 1;note:48
+button;8;32;8;8;0;Preset 2;note:49
+button;16;32;8;8;0;Preset 3;note:50
+button;24;32;8;8;0;Preset 4;note:51
+button;32;32;8;8;0;Preset 5;note:52
+button;40;32;8;8;0;Preset 6;note:53
+button;48;32;8;8;0;Preset 7;note:54
+button;56;32;8;8;0;Preset 8;note:55
+
+[editing/finalcut;;Final Cut Pro (Mac)]
+button;0;0;8;8;1;◀◀ J;key:J
+button;8;0;8;8;0;K;key:K
+button;16;0;8;8;1;L ▶▶;key:L
+button;24;0;8;8;2;▶ ❚❚;key:Space
+button;32;0;8;8;5;@in;key:I
+button;40;0;8;8;5;@out;key:O
+jog;48;0;16;16;0;@playhead;key:Left|key:Right
+button;0;8;8;8;1;@prev_edit;key:Up
+button;8;8;8;8;1;@next_edit;key:Down
+button;16;8;8;8;2;@marker;key:M
+button;24;8;8;8;4;@insert;key:W
+button;32;8;8;8;4;@append;key:E
+button;40;8;8;8;4;@overwrite;key:D
+button;0;16;8;8;0;@select;key:A
+button;8;16;8;8;0;@trim;key:T
+button;16;16;8;8;0;@position;key:P
+button;24;16;8;8;0;@range;key:R
+button;32;16;8;8;0;@blade;key:B
+button;40;16;8;8;0;@zoom;key:Z
+button;48;16;8;8;0;@hand;key:H
+button;56;16;8;8;4;@connect;key:Q
+button;0;24;8;8;3;@cut_here;key:Cmd+B
+button;8;24;8;8;3;@trim_start;key:Alt+[
+button;16;24;8;8;3;@trim_end;key:Alt+]
+button;24;24;8;8;3;@delete;key:Backspace
+button;32;24;8;8;6;@transition;key:Cmd+T
+button;40;24;8;8;5;@fit;key:Shift+Z
+button;48;24;8;8;5;@snap;key:N
+button;56;24;8;8;5;@skimming;key:S
+button;0;32;8;8;0;@undo;key:Cmd+Z
+button;8;32;8;8;0;@redo;key:Cmd+Shift+Z
+button;16;32;8;8;0;@copy;key:Cmd+C
+button;24;32;8;8;0;@paste;key:Cmd+V
+button;32;32;8;8;2;@favorite;key:F
+button;40;32;8;8;3;Export;key:Cmd+E
+knob;48;32;16;8;7;Zoom;key:Cmd+-|key:Cmd+=
+
+[editing/resolve;;DaVinci Resolve]
+button;0;0;8;8;1;◀◀ J;key:J
+button;8;0;8;8;0;K;key:K
+button;16;0;8;8;1;L ▶▶;key:L
+button;24;0;8;8;2;▶ ❚❚;key:Space
+button;32;0;8;8;5;@in;key:I
+button;40;0;8;8;5;@out;key:O
+jog;48;0;16;16;0;@playhead;key:Left|key:Right
+button;0;8;8;8;1;@prev_edit;key:Up
+button;8;8;8;8;1;@next_edit;key:Down
+button;16;8;8;8;2;@marker;key:M
+button;24;8;8;8;4;@insert;key:F9
+button;32;8;8;8;4;@overwrite;key:F10
+button;40;8;8;8;4;@replace;key:F11
+button;0;16;8;8;0;@select;key:A
+button;8;16;8;8;0;@trim;key:T
+button;16;16;8;8;0;@blade;key:B
+button;24;16;8;8;0;@snap;key:N
+button;32;16;8;8;3;@cut_here;key:Mod+B
+button;40;16;8;8;3;@delete;key:Backspace
+button;48;16;8;8;3;@ripple_delete;key:Delete
+button;56;16;8;8;6;@transition;key:Mod+T
+button;0;24;8;8;7;Media;key:Shift+2
+button;8;24;8;8;7;Cut;key:Shift+3
+button;16;24;8;8;7;Edit;key:Shift+4
+button;24;24;8;8;7;Fusion;key:Shift+5
+button;32;24;8;8;7;Color;key:Shift+6
+button;40;24;8;8;7;Fairlight;key:Shift+7
+button;48;24;8;8;7;Deliver;key:Shift+8
+button;56;24;8;8;5;@node;key:Alt+S
+button;0;32;8;8;0;@undo;key:Mod+Z
+button;8;32;8;8;0;@redo;key:Mod+Shift+Z
+button;16;32;8;8;0;@copy;key:Mod+C
+button;24;32;8;8;0;@paste;key:Mod+V
+button;32;32;8;8;2;@save;key:Mod+S
+button;40;32;8;8;5;@fit;key:Shift+Z
+knob;48;32;16;8;7;Zoom;key:Mod+-|key:Mod+=
+
+[editing/audition;mcu;Premiere / Audition (Mackie)]
+text;0;0;6;4;0;1;daw:name1
+knob;0;4;6;8;7;1;daw:pan1
+button;0;12;3;4;3;R;daw:rec1
+button;3;12;3;4;4;S;daw:solo1
+button;0;16;3;4;5;M;daw:mute1
+button;3;16;3;4;1;▣;daw:select1
+fader;0;20;6;20;1;1;daw:fader1
+text;6;0;6;4;0;2;daw:name2
+knob;6;4;6;8;7;2;daw:pan2
+button;6;12;3;4;3;R;daw:rec2
+button;9;12;3;4;4;S;daw:solo2
+button;6;16;3;4;5;M;daw:mute2
+button;9;16;3;4;1;▣;daw:select2
+fader;6;20;6;20;1;2;daw:fader2
+text;12;0;6;4;0;3;daw:name3
+knob;12;4;6;8;7;3;daw:pan3
+button;12;12;3;4;3;R;daw:rec3
+button;15;12;3;4;4;S;daw:solo3
+button;12;16;3;4;5;M;daw:mute3
+button;15;16;3;4;1;▣;daw:select3
+fader;12;20;6;20;1;3;daw:fader3
+text;18;0;6;4;0;4;daw:name4
+knob;18;4;6;8;7;4;daw:pan4
+button;18;12;3;4;3;R;daw:rec4
+button;21;12;3;4;4;S;daw:solo4
+button;18;16;3;4;5;M;daw:mute4
+button;21;16;3;4;1;▣;daw:select4
+fader;18;20;6;20;1;4;daw:fader4
+text;24;0;6;4;0;5;daw:name5
+knob;24;4;6;8;7;5;daw:pan5
+button;24;12;3;4;3;R;daw:rec5
+button;27;12;3;4;4;S;daw:solo5
+button;24;16;3;4;5;M;daw:mute5
+button;27;16;3;4;1;▣;daw:select5
+fader;24;20;6;20;1;5;daw:fader5
+text;30;0;6;4;0;6;daw:name6
+knob;30;4;6;8;7;6;daw:pan6
+button;30;12;3;4;3;R;daw:rec6
+button;33;12;3;4;4;S;daw:solo6
+button;30;16;3;4;5;M;daw:mute6
+button;33;16;3;4;1;▣;daw:select6
+fader;30;20;6;20;1;6;daw:fader6
+text;36;0;6;4;0;7;daw:name7
+knob;36;4;6;8;7;7;daw:pan7
+button;36;12;3;4;3;R;daw:rec7
+button;39;12;3;4;4;S;daw:solo7
+button;36;16;3;4;5;M;daw:mute7
+button;39;16;3;4;1;▣;daw:select7
+fader;36;20;6;20;1;7;daw:fader7
+text;42;0;6;4;0;8;daw:name8
+knob;42;4;6;8;7;8;daw:pan8
+button;42;12;3;4;3;R;daw:rec8
+button;45;12;3;4;4;S;daw:solo8
+button;42;16;3;4;5;M;daw:mute8
+button;45;16;3;4;1;▣;daw:select8
+fader;42;20;6;20;1;8;daw:fader8
+fader;48;20;5;20;3;M;daw:fader9
+text;48;0;16;4;2;;daw:time
+button;48;4;8;4;0;⏪;daw:rewind
+button;56;4;8;4;0;⏩;daw:forward
+button;48;8;8;4;0;■;daw:stop
+button;56;8;8;4;2;▶;daw:play
+button;48;12;8;4;3;●;daw:record
+button;56;12;8;4;4;↻;daw:cycle
+button;48;16;8;4;0;◀ Bank;daw:bank_left
+button;56;16;8;4;0;Bank ▶;daw:bank_right
+jog;53;20;11;12;0;Jog;daw:jog
+button;53;32;11;4;0;Undo;daw:undo
+button;53;36;11;4;2;Save;daw:save
+
+[editing/stream;;@stream]
+button;0;0;16;10;3;F13;key:F13
+button;16;0;16;10;3;F14;key:F14
+button;32;0;16;10;3;F15;key:F15
+button;48;0;16;10;3;F16;key:F16
+button;0;10;16;10;1;F17;key:F17
+button;16;10;16;10;1;F18;key:F18
+button;32;10;16;10;1;F19;key:F19
+button;48;10;16;10;1;F20;key:F20
+button;0;20;16;10;2;F21;key:F21
+button;16;20;16;10;2;F22;key:F22
+button;32;20;16;10;2;F23;key:F23
+button;48;20;16;10;2;F24;key:F24
+toggle;0;30;16;10;5;1;note:60
+toggle;16;30;16;10;6;2;note:61
+toggle;32;30;16;10;4;3;note:62
+toggle;48;30;16;10;7;4;note:63

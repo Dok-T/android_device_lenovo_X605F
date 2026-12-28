@@ -2,7 +2,6 @@
 <!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
 <resources>
     <string name="app_name">Instrumente USB</string>
-    <string name="app_summary">Folosiți tableta ca tastatură, unitate sau cameră web pentru un PC</string>
     <string name="off">Dezactivat</string>
     <string name="off_summary">Alegeți ce va vedea PC-ul, apoi conectați cablul USB</string>
     <string name="keyboard">Tastatură și mouse</string>
@@ -13,7 +12,6 @@
     <string name="writable">Permiteți PC-ului să scrie</string>
     <string name="writable_summary">PC-ul poate modifica fișierul. Fișierele ISO rămân doar pentru citire</string>
     <string name="webcam">Cameră web</string>
-    <string name="webcam_summary">PC-ul vede imaginea camerei, fără sunet</string>
     <string name="front_camera">Camera frontală</string>
     <string name="connected">PC-ul folosește tableta</string>
     <string name="waiting">Se așteaptă PC-ul</string>

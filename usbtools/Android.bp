@@ -13,6 +13,7 @@ cc_binary {
     shared_libs: [
         "libcutils",
         "liblog",
+        "libtinyalsa",
     ],
     init_rc: ["daemon/x605f_usbd.rc"],
     // Android 15 keeps the USB gadget from the daemons of the system image
