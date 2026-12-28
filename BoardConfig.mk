@@ -72,7 +72,6 @@ BOARD_KERNEL_CMDLINE := \
     androidboot.bootdevice=7824900.sdhci \
     androidboot.boot_devices=soc/7824900.sdhci \
     androidboot.init_fatal_reboot_target=recovery \
-    androidboot.usbconfigfs=true \
     ehci-hcd.park=3 \
     firmware_class.path=/vendor/firmware_mnt/image \
     loop.max_part=7 \
