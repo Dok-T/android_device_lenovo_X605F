@@ -37,6 +37,7 @@ from the application | data | effect
 `V` | 1 byte | start 1: the two webcams, 2: the microphone and the speakers, 3: both. 4 more for one webcam only
 `F` | number of the webcam (0 front, 1 back) and one JPEG, 1 MiB at most | one picture
 `A` | sound, 48 kHz, 16 bits, one channel | what the microphone hears
+`C` | 2 bytes, low byte first | press a media key and let it go: its number in the consumer page of HID. Only with the sound alone
 `J` | 2 bytes | start a game controller. First byte: 1 for a gamepad, 7 for a guitar. Second byte: 1 to be one for Xbox 360
 `X` | 12 bytes | state of the controller: buttons, triggers, sticks, in the order of a report of Xbox 360
 `Y` | none | start the MIDI controller, with the keyboard and the mouse
@@ -67,7 +68,7 @@ graphics tablet | `0x0108` | `hid.2`, `hid.0` | an external pen (HID digitizer):
 drive | `0x0105` | `mass_storage.0` | CD drive, or removable disk, read-only unless asked
 one webcam, alone or with sound | `0x0106`, `0x010f` | `uvc.0`, `uac2.0` | UVC 1.0, MJPEG, 1280x720 and 640x480, 30, 20 and 10 pictures per second
 two webcams, alone or with sound | `0x010d`, `0x010e` | `uvc.0`, `uvc.1`, `uac2.0` | "TB-X605F front" and "TB-X605F back"
-microphone and speakers | `0x0110` | `uac2.0` | UAC2, 48 kHz, 16 bits: microphone in mono, speakers in stereo
+microphone and speakers | `0x0111` | `uac2.0`, `hid.4` | UAC2, 48 kHz, 16 bits: microphone in mono, speakers in stereo. The media keys of a common keyboard. `0x0110` was the same without them: Windows remembers the drivers of a number
 controller for Xbox 360 | `0x0109` | `ffs.x605f_pad` | the interface of the controller of Microsoft, with vibration. Windows finds its driver by the name `XUSB10`
 common controller | `0x010a`, `0x010b` for a guitar | `hid.3` | HID gamepad
 MIDI controller | `0x010c` | `midi.0`, `hid.0`, `hid.1` | one MIDI port each way, with a keyboard and a mouse for the programs without MIDI
@@ -82,6 +83,7 @@ MIDI controller | `0x010c` | `midi.0`, `hid.0`, `hid.1` | one MIDI port each way
 - **One webcam**: with "Both cameras at once" off. "Change camera", in the app and in its notification, changes the camera while the PC films. The USB stream stays open, as in the [webcam of Android 14](https://android.googlesource.com/platform/packages/services/DeviceAsWebcam/): the PC keeps the last picture until the other camera starts.
 - **Two webcams**: the PC lists both cameras. If the hardware refuses two at once, the last one that the PC opens films. The daemon tries everything first, then without sound, then with one webcam: how much the USB controller of the tablet has room for is not measured yet.
 - **Sound**: the PC hears the microphone, and plays on the speakers of the tablet or on what is plugged into it. The application records and plays, the daemon passes the sound to the sound card of the gadget. SELinux cannot tell this card from the one of the tablet: the daemon looks for its name.
+- **Media keys**: with the sound alone, the notification and a widget send previous, play or pause, next, mute and volume to the PC, which sees a common keyboard. No driver and no program. The tablet does not know whether the PC plays, so one button does both. The notification has the look of a music player (`Notification.MediaStyle`) without a `MediaSession`: a session would also take the buttons of a Bluetooth headset away from the music of the tablet.
 - **Controller for Xbox 360**: most games only know this one. It does not take a number of Microsoft: Windows accepts the name `XUSB10` instead ([Microsoft OS descriptors](https://learn.microsoft.com/en-us/windows-hardware/drivers/usbcon/microsoft-defined-usb-descriptors)). A Linux PC only looks at the number: switch "Xbox 360 controller" off there. Not tested with Windows.
 - **Tilt**: the tablet has an accelerometer and no gyroscope. The angle for the wheel of a car and for Star Power comes from gravity.
 - **MIDI**: mixers in the Mackie Control protocol (Ableton Live, FL Studio, Logic, Cubase, Studio One, Bitwig, Reaper, Premiere Pro, Audition) and HUI (Pro Tools), with the names, meters and faders that the program sends. Final Cut Pro, Photoshop, Lightroom and After Effects have no MIDI of their own: these profiles send keyboard shortcuts.
