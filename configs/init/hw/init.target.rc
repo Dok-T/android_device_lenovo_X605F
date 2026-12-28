@@ -298,6 +298,11 @@ on property:init.svc.zygote=running
 on property:init.svc.zygote=restarting
     stop ppd
 
+# Asked to end by itself, it crashes: it sets its signal handler with a structure that it never filled. Here init kills
+# it before that
+on shutdown
+    stop ppd
+
 on charger
     setprop persist.sys.usb.config mass_storage
     start qcom-post-boot
