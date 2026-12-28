@@ -293,9 +293,13 @@ final class SurfaceView extends View {
 
     private void pressButton(Finger finger, Control control, float y) {
         performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+        final boolean held = control.down;
         control.down = true;
         for (String action : Control.split(control.action)) {
-            mPlayer.press(action, true, getVelocity(y, getRect(control)));
+            // Two fingers on one key are one press, as on a real keyboard: up() lets it go only once. A note starts again
+            if (!held || Player.getKind(action).equals("note")) {
+                mPlayer.press(action, true, getVelocity(y, getRect(control)));
+            }
         }
         finger.control = control;
     }
@@ -409,6 +413,11 @@ final class SurfaceView extends View {
         if (control.type.equals(Control.TOGGLE)) {
             return;
         }
+        if (finger.action != null) {
+            // Each touch has its own step
+            mPlayer.press(finger.action, false, 0);
+            finger.action = null;
+        }
         for (Finger other : mFingers) {
             // The other hand still holds it
             if (other.control == control && !control.type.equals(Control.PIANO)
@@ -418,10 +427,6 @@ final class SurfaceView extends View {
         }
         if (finger.note >= 0) {
             stopNote(finger, control);
-        }
-        if (finger.action != null) {
-            mPlayer.press(finger.action, false, 0);
-            finger.action = null;
         }
         control.down = false;
         switch (control.type) {
@@ -534,9 +539,7 @@ final class SurfaceView extends View {
         if (note == finger.note) {
             return;
         }
-        if (finger.note >= 0) {
-            mPlayer.press(getNote(control, finger.note), false, 0);
-        }
+        stopNote(finger, control);
         // Louder near the edge, as on a real key
         mPlayer.press(getNote(control, note), true, 50 + Math.round(77 * Math.max(0, Math.min(1, depth))));
         finger.note = note;
