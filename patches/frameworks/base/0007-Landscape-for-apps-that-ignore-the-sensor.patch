@@ -1,0 +1,23 @@
+Date: Mon, 28 Dec 2026 19:18:08 +0000
+Subject: [PATCH] Landscape for apps that ignore the sensor
+
+An activity with screenOrientation="nosensor" gets the natural rotation of the
+panel, even when the user locked the tablet in landscape. That is portrait on
+the TB-X605F. The first pages of face unlock in Settings are such activities:
+the setup wizard turned in the middle. Give the usual side, landscape.
+Activities that ask for portrait still get it.
+
+---
+--- a/services/core/java/com/android/server/wm/DisplayRotation.java
++++ b/services/core/java/com/android/server/wm/DisplayRotation.java
+@@ -1430,7 +1430,9 @@
+                 if (preferredRotation >= 0) {
+                     return preferredRotation;
+                 }
+-                return Surface.ROTATION_0;
++                // The usual side of the TB-X605F is landscape, on a panel in portrait. NOSENSOR alone comes here: the
++                // face unlock pages of Settings turned the tablet to portrait
++                return mLandscapeRotation;
+         }
+     }
+ 
