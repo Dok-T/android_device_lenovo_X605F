@@ -53,8 +53,17 @@ on post-fs
     setrlimit 8 67108864 67108864
 
     start vendor.qseecomd
-    exec - system system -- /vendor/bin/init.qti.qseecomd.sh
+    exec_start vendor.qseecomd-wait
     write /dev/ipa 1
+
+# Waits until qseecomd is ready, 0.3 s in practice. The script has no limit of its own: if qseecomd did not start, the
+# tablet would stay on the logo, without ADB. After 30 s init says so in the kernel log and goes on.
+service vendor.qseecomd-wait /vendor/bin/init.qti.qseecomd.sh
+    user system
+    group system
+    disabled
+    oneshot
+    timeout_period 30
 
 on post-fs-data
     mkdir /data/tombstones 0771 system system
