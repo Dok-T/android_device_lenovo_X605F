@@ -83,6 +83,7 @@ public class UsbToolsService extends Service {
     private final Webcam[] mWebcams = new Webcam[2];
     /** How many of them the PC sees. */
     private int mCount;
+    private boolean mHasSound;
     /** What the PC asked last from the first one: width, height, pictures per second. */
     private int[] mAsked = new int[3];
     private volatile Sound mSound;
@@ -162,6 +163,11 @@ public class UsbToolsService extends Service {
     /** One when the USB port cannot do two webcams, for example with an older kernel. */
     static int getWebcams() {
         return sService == null ? 0 : sService.mCount;
+    }
+
+    /** False when the PC gets the webcams without a microphone. */
+    static boolean hasSound() {
+        return sService != null && sService.mHasSound;
     }
 
     static boolean isFrontCamera(Context context) {
@@ -302,9 +308,10 @@ public class UsbToolsService extends Service {
         }
 
         @Override
-        public void onStarted(int webcams) {
+        public void onStarted(int webcams, boolean sound) {
             post(() -> {
                 mCount = webcams;
+                mHasSound = sound;
                 getSystemService(NotificationManager.class).notify(1, getNotification());
             });
         }

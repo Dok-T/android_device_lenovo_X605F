@@ -18,6 +18,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.Socket;
+import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -40,6 +41,7 @@ final class Obs extends Network {
     static final int PORT = 4455;
     private static final String PREFIX = "obs:";
     private static final int CONNECT_MS = 5000;
+    private static final int SILENCE_MS = 5000;
     private static final int MAX_FRAME = 4 << 20;
     private static final int WRONG_PASSWORD = 4009;
     /** General, scenes, inputs, outputs, items of a scene, windows, and the levels of the sounds. */
@@ -108,7 +110,7 @@ final class Obs extends Network {
     /** From 0, for scene1 or volume12, or -1. */
     private static int getIndex(String name) {
         final String digits = name.replaceAll("\\D", "");
-        return digits.isEmpty() ? -1 : Integer.parseInt(digits) - 1;
+        return Player.parse(digits, 10, 0) - 1;
     }
 
     private static <T> T get(List<T> list, int index) {
@@ -482,6 +484,7 @@ final class Obs extends Network {
             setLink(socket);
             socket.connect(new InetSocketAddress(mHost, mPort), CONNECT_MS);
             socket.setTcpNoDelay(true);
+            socket.setSoTimeout(SILENCE_MS);
             final byte[] key = new byte[16];
             mRandom.nextBytes(key);
             final OutputStream out = socket.getOutputStream();
@@ -522,8 +525,21 @@ final class Obs extends Network {
 
     private void readFrames(DataInputStream in) throws IOException {
         final ByteArrayOutputStream text = new ByteArrayOutputStream();
+        boolean asked = false;
         while (true) {
-            final int head = in.readUnsignedByte();
+            final int head;
+            try {
+                head = in.readUnsignedByte();
+            } catch (SocketTimeoutException e) {
+                // A PC that sleeps or a lost Wi-Fi does not end the link: only a ping without answer tells it
+                if (asked) {
+                    throw e;
+                }
+                asked = true;
+                onSender(() -> writeFrame(9, new byte[0]));
+                continue;
+            }
+            asked = false;
             final int second = in.readUnsignedByte();
             long size = second & 0x7f;
             if (size == 126) {

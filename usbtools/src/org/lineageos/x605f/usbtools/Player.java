@@ -164,7 +164,7 @@ final class Player {
         }
     }
 
-    private static int parse(String text, int radix, int other) {
+    static int parse(String text, int radix, int other) {
         try {
             return Integer.parseInt(text.trim(), radix);
         } catch (NumberFormatException e) {
@@ -309,11 +309,11 @@ final class Player {
     /** The channel after a slash, 0 to 15. */
     static int getChannel(String value) {
         final int slash = value.indexOf('/');
-        return slash < 0 ? 0 : Math.max(0, Math.min(15, parse(value.substring(slash + 1).split("=")[0], 10, 1) - 1));
+        return slash < 0 ? 0 : Math.max(0, Math.min(15, parse(value.substring(slash + 1).split("=", -1)[0], 10, 1) - 1));
     }
 
     static int getNumber(String value) {
-        return Math.max(0, Math.min(127, parse(value.split("[/=]")[0], 10, 0)));
+        return Math.max(0, Math.min(127, parse(value.split("[/=]", -1)[0], 10, 0)));
     }
 
     private void sendMidi(int status, int first, int second) {
@@ -330,7 +330,7 @@ final class Player {
             }
             return;
         }
-        final String[] text = value.split("/")[0].split(",");
+        final String[] text = value.split("/", -1)[0].split(",");
         final int[] notes = new int[text.length];
         for (int i = 0; i < text.length; i++) {
             notes[i] = Math.max(0, Math.min(127, parse(text[i], 10, 60) + 12 * mOctave));
