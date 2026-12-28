@@ -1,5 +1,6 @@
 /*
- * Turns the USB port of the tablet into a keyboard and a mouse, a drive or a webcam for a PC.
+ * Turns the USB port of the tablet into a keyboard and a mouse, a game controller, a MIDI controller, a drive or
+ * webcams with sound for a PC.
  *
  * The X605FUsbTools app connects to the socket and asks for one of them. The daemon then unbinds the
  * USB gadget of Android, binds its own, and gives the port back to Android when the app disconnects.
@@ -14,15 +15,25 @@
  *   P 28 bytes         fingers on the touchpad, only after T 1: struct touch without its number
  *   G 7 bytes          the pen of a graphics tablet: struct pen without its number
  *   D 2 bytes + file   start the drive: 1 for a CD drive, 1 to let the PC write. The file comes with SCM_RIGHTS
- *   V                  start the webcam
- *   F jpeg             one picture of the webcam
+ *   V 1 byte           start 1: the two webcams, 2: the microphone and the speakers, 3: both
+ *   F number, jpeg     one picture of the webcam 0 (front) or 1 (back)
+ *   A sound            what the microphone hears: 48 kHz, 16 bits, one channel
+ *   J 2 bytes          start a game controller: 1 for a gamepad or 7 for a guitar, 1 to be one for Xbox
+ *   X 12 bytes         state of the controller: struct xbox without its two first bytes and its end
+ *   Y                  start the MIDI controller, the keyboard and the mouse
+ *   I bytes            MIDI
  * To the app:
- *   O                  started
+ *   O 1 byte           started, with this number of webcams
  *   E text             it did not start
  *   S 1 byte           1 when the PC uses the tablet, 0 when it does not
  *   L 1 byte           lights of the keyboard: 1 num lock, 2 caps lock, 4 scroll lock
  *   T 1 byte           1 when the PC reads the fingers itself, 0 when it only knows a mouse
- *   R 6 bytes          the PC opens the webcam: width, height, pictures per second. All 0 when it closes it
+ *   R 7 bytes          the PC opens a webcam: number, width, height, pictures per second. 0 for the last six when it closes it
+ *   Q 1 byte           1: the PC listens to the microphone, 2: it plays something, 3: both
+ *   A sound            what the PC plays: 48 kHz, 16 bits, two channels
+ *   X 1 byte           1 when the controller is one for Xbox, 0 when it is a common one
+ *   U 2 bytes          the game wants the controller to shake: heavy motor, light motor
+ *   I bytes            MIDI
  */
 
 #define _GNU_SOURCE
@@ -33,6 +44,7 @@
 #include <pthread.h>
 #include <signal.h>
 #include <stdarg.h>
+#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -48,6 +60,7 @@
 #include <linux/usb/ch9.h>
 #include <linux/usb/functionfs.h>
 #include <linux/videodev2.h>
+#include <tinyalsa/asoundlib.h>
 
 #ifdef __ANDROID__
 #include <cutils/sockets.h>
@@ -60,11 +73,14 @@
 #define GADGETS "/config/usb_gadget"
 #define NAME "x605f"
 #define G GADGETS "/" NAME
-#define UVC G "/functions/uvc.0"
 /* The touchpad needs answers that the HID function of the kernel cannot give: it is a FunctionFS. init makes and
  * mounts it once (x605f_usbd.rc), because SELinux lets no other program mount a file system. */
 #define TOUCHPAD G "/functions/ffs.x605f"
 #define TOUCHPAD_FILES "/dev/x605f_touchpad"
+#define XBOX G "/functions/ffs.x605f_pad"           /* the same for a controller for Xbox */
+#define XBOX_FILES "/dev/x605f_gamepad"
+#define CAMERAS 2
+#define RATE 48000
 #define MAX_FRAME (1024 * 1024)
 #define ARRAY_SIZE(a) (sizeof(a) / sizeof((a)[0]))
 
@@ -115,6 +131,35 @@ static const uint8_t mouse_desc[] = {
     0x15, 0x81, 0x25, 0x7f, 0x75, 0x08, 0x95, 0x03, 0x81, 0x06,
     0x05, 0x0c, 0x0a, 0x38, 0x02, 0x95, 0x01, 0x81, 0x06,       /* sideways wheel */
     0xc0, 0xc0,
+};
+
+/* A gamepad with the numbers that Android wants: source.android.com/docs/compatibility/10/android-10-cdd#7_2_6_1
+ * Linux, macOS and Steam know them too */
+struct __attribute__((packed)) gamepad {
+    uint16_t buttons;                               /* A B - X Y - LB RB - - back start guide L3 R3 - */
+    uint8_t hat;                                    /* 0 up, then clockwise to 7. 8: nothing */
+    int16_t x, y, z, rz;
+    uint8_t gas, brake;
+};
+
+static const uint8_t gamepad_desc[] = {
+    0x05, 0x01, 0x09, 0x05, 0xa1, 0x01,
+    0x05, 0x09, 0x19, 0x01, 0x29, 0x10, 0x15, 0x00, 0x25, 0x01, 0x75, 0x01, 0x95, 0x10, 0x81, 0x02,
+    0x05, 0x01, 0x09, 0x39, 0x25, 0x07, 0x35, 0x00, 0x46, 0x3b, 0x01, 0x65, 0x14, /* hat, in degrees */
+    0x75, 0x04, 0x95, 0x01, 0x81, 0x42, 0x65, 0x00, 0x45, 0x00, 0x81, 0x03,
+    0x09, 0x30, 0x09, 0x31, 0x09, 0x32, 0x09, 0x35, 0x16, 0x01, 0x80, 0x26, 0xff, 0x7f, /* two sticks */
+    0x75, 0x10, 0x95, 0x04, 0x81, 0x02,
+    0x05, 0x02, 0x09, 0xc4, 0x09, 0xc5, 0x15, 0x00, 0x26, 0xff, 0x00, 0x75, 0x08, 0x95, 0x02, 0x81, 0x02,
+    0xc0,
+};
+
+/* What a wired controller for Xbox 360 says. Its bits and its axes are in drivers/input/joystick/xpad.c */
+struct __attribute__((packed)) xbox {
+    uint8_t type, size;
+    uint8_t buttons[2];                             /* up down left right start back L3 R3, LB RB guide - A B X Y */
+    uint8_t lt, rt;
+    int16_t lx, ly, rx, ry;                         /* up is positive */
+    uint8_t end[6];
 };
 
 enum { TOUCH = 1, ABILITIES, CERTIFICATE, INPUT_MODE, SWITCHES, POINTER, PEN };  /* numbers of the reports */
@@ -223,23 +268,39 @@ static const struct { uint16_t width, height; uint32_t max_size; } sizes[] = {
 static const uint32_t intervals[] = { 333333, 500000, 1000000 };
 
 static int client = -1;
-static int keyboard = -1, mouse = -1, pen = -1, video = -1;
-static int touchpad = -1;                           /* the control file of the FunctionFS */
+static int keyboard = -1, mouse = -1, pen = -1, gamepad = -1, midi = -1;
+static int touchpad = -1, xbox = -1;                /* the control files of the FunctionFS */
 static uint8_t input_mode, switches;
-/* Pictures of the fingers that wait for the PC. A thread writes them, since FunctionFS has no write without wait */
-static struct {
+/* Reports that wait for the PC. A thread writes them, since FunctionFS has no write without wait */
+struct writer {
     pthread_t thread;
     pthread_mutex_t lock;
     pthread_cond_t wake;
-    struct touch queue[16];
+    uint8_t queue[16][32];
+    size_t size;
+    int (*same)(const void *, const void *);        /* 1 when a report can take the place of the one before */
     unsigned count;
     int file, stop;
-} pad = { .lock = PTHREAD_MUTEX_INITIALIZER, .wake = PTHREAD_COND_INITIALIZER, .file = -1 };
+};
+#define WRITER { .lock = PTHREAD_MUTEX_INITIALIZER, .wake = PTHREAD_COND_INITIALIZER, .file = -1 }
+static struct writer fingers = WRITER, buttons = WRITER;
+static struct xbox pad;
+static struct { pthread_t thread; int file; volatile int stop; } shake = { .file = -1 };
 static char udc[128], android_gadget[64];
-static struct uvc_control probe, commit;
-static int uvc_selector, uvc_streaming;
-static struct { void *start; size_t length; } buffers[4];
-static unsigned buffer_count, buffer_used;
+static struct camera {
+    int number, video, selector, streaming;
+    struct uvc_control probe, commit;
+    struct { void *start; size_t length; } buffers[4];
+    unsigned count, used;
+} cameras[CAMERAS] = { { .video = -1 }, { .number = 1, .video = -1 } };
+static struct {
+    pthread_t thread;
+    pthread_mutex_t lock;
+    int card, running;
+    volatile int stop;
+    int16_t heard[RATE / 25];                       /* 40 ms of the microphone */
+    unsigned count;
+} sound = { .lock = PTHREAD_MUTEX_INITIALIZER };
 static uint8_t *frame;
 
 /* ---- files ---- */
@@ -359,91 +420,159 @@ static int receive(void *data, size_t size, int *file)
     return 0;
 }
 
+/* ---- reports through FunctionFS ---- */
+
+static void *writer_thread(void *data)
+{
+    struct writer *w = data;
+    uint8_t report[sizeof(w->queue[0])];
+
+    pthread_mutex_lock(&w->lock);
+    for (;;) {
+        while (!w->count && !w->stop)
+            pthread_cond_wait(&w->wake, &w->lock);
+        if (w->stop)
+            break;
+        memcpy(report, w->queue[0], w->size);
+        memmove(w->queue, w->queue + 1, --w->count * sizeof(report));
+        pthread_mutex_unlock(&w->lock);
+        /* Ends when the PC took it, or when the port is given back. EAGAIN: no PC */
+        if (write(w->file, report, w->size) < 0 && errno != ESHUTDOWN && errno != EINTR && errno != EAGAIN)
+            LOG("report: %s", strerror(errno));
+        pthread_mutex_lock(&w->lock);
+    }
+    pthread_mutex_unlock(&w->lock);
+    return NULL;
+}
+
+static void write_later(struct writer *w, const void *report)
+{
+    if (w->file < 0)
+        return;
+    pthread_mutex_lock(&w->lock);
+    /* Only the newest place counts, but no finger or button comes or goes unseen. A full queue: the PC sleeps */
+    if (w->count && w->same(report, w->queue[w->count - 1]))
+        w->count--;
+    else if (w->count == ARRAY_SIZE(w->queue))
+        w->count = 0;
+    memcpy(w->queue[w->count++], report, w->size);
+    pthread_cond_signal(&w->wake);
+    pthread_mutex_unlock(&w->lock);
+}
+
+static int start_writer(struct writer *w, const char *path, size_t size, int (*same)(const void *, const void *))
+{
+    w->file = open(path, O_RDWR | O_NONBLOCK | O_CLOEXEC);
+    w->stop = w->count = 0;
+    w->size = size;
+    w->same = same;
+    if (w->file >= 0 && !pthread_create(&w->thread, NULL, writer_thread, w))
+        return 0;
+    if (w->file >= 0)
+        close(w->file);
+    w->file = -1;
+    return -1;
+}
+
+/* The gadget must be off: this wakes the thread up */
+static void stop_writer(struct writer *w)
+{
+    if (w->file < 0)
+        return;
+    pthread_mutex_lock(&w->lock);
+    w->stop = 1;
+    pthread_cond_signal(&w->wake);
+    pthread_mutex_unlock(&w->lock);
+    pthread_join(w->thread, NULL);
+    close(w->file);
+    w->file = -1;
+}
+
 /* ---- webcam ---- */
 
-static void video_off(void)
+static void video_off(struct camera *c)
 {
     enum v4l2_buf_type type = V4L2_BUF_TYPE_VIDEO_OUTPUT;
     struct v4l2_requestbuffers request = { .type = type, .memory = V4L2_MEMORY_MMAP };
-    static const uint8_t closed[6];
+    uint8_t closed[7] = { c->number };
     unsigned i;
 
-    if (!uvc_streaming)
+    if (!c->streaming)
         return;
-    uvc_streaming = 0;
-    ioctl(video, VIDIOC_STREAMOFF, &type);
-    for (i = 0; i < buffer_count; i++)
-        munmap(buffers[i].start, buffers[i].length);
-    buffer_count = 0;
-    ioctl(video, VIDIOC_REQBUFS, &request);
+    c->streaming = 0;
+    ioctl(c->video, VIDIOC_STREAMOFF, &type);
+    for (i = 0; i < c->count; i++)
+        munmap(c->buffers[i].start, c->buffers[i].length);
+    c->count = 0;
+    ioctl(c->video, VIDIOC_REQBUFS, &request);
     reply('R', closed, sizeof(closed));
 }
 
-static void video_on(void)
+static void video_on(struct camera *c)
 {
     enum v4l2_buf_type type = V4L2_BUF_TYPE_VIDEO_OUTPUT;
-    struct v4l2_requestbuffers request = { .count = ARRAY_SIZE(buffers), .type = type,
+    struct v4l2_requestbuffers request = { .count = ARRAY_SIZE(c->buffers), .type = type,
                                            .memory = V4L2_MEMORY_MMAP };
-    const int size = commit.frame - 1;
+    const int size = c->commit.frame - 1;
     struct v4l2_format format = { .type = type };
-    uint8_t opened[6];
+    uint8_t opened[7] = { c->number };
 
-    video_off();
+    video_off(c);
     format.fmt.pix.width = sizes[size].width;
     format.fmt.pix.height = sizes[size].height;
     format.fmt.pix.pixelformat = V4L2_PIX_FMT_MJPEG;
     format.fmt.pix.sizeimage = sizes[size].max_size;
     /* The kernel answers VIDIOC_REQBUFS with the number of buffers */
-    if (ioctl(video, VIDIOC_S_FMT, &format) < 0 || ioctl(video, VIDIOC_REQBUFS, &request) < 0) {
+    if (ioctl(c->video, VIDIOC_S_FMT, &format) < 0 || ioctl(c->video, VIDIOC_REQBUFS, &request) < 0) {
         LOG("webcam buffers: %s", strerror(errno));
         return;
     }
-    for (buffer_count = 0; buffer_count < request.count; buffer_count++) {
-        struct v4l2_buffer b = { .index = buffer_count, .type = type, .memory = V4L2_MEMORY_MMAP };
+    for (c->count = 0; c->count < request.count; c->count++) {
+        struct v4l2_buffer b = { .index = c->count, .type = type, .memory = V4L2_MEMORY_MMAP };
         void *start = MAP_FAILED;
 
-        if (!ioctl(video, VIDIOC_QUERYBUF, &b))
-            start = mmap(NULL, b.length, PROT_READ | PROT_WRITE, MAP_SHARED, video, b.m.offset);
+        if (!ioctl(c->video, VIDIOC_QUERYBUF, &b))
+            start = mmap(NULL, b.length, PROT_READ | PROT_WRITE, MAP_SHARED, c->video, b.m.offset);
         if (start == MAP_FAILED) {
-            LOG("webcam buffer %u: %s", buffer_count, strerror(errno));
+            LOG("webcam buffer %u: %s", c->count, strerror(errno));
             break;
         }
-        buffers[buffer_count].start = start;
-        buffers[buffer_count].length = b.length;
+        c->buffers[c->count].start = start;
+        c->buffers[c->count].length = b.length;
     }
-    buffer_used = 0;
-    uvc_streaming = 1;
-    if (!buffer_count || ioctl(video, VIDIOC_STREAMON, &type)) {
+    c->used = 0;
+    c->streaming = 1;
+    if (!c->count || ioctl(c->video, VIDIOC_STREAMON, &type)) {
         LOG("webcam start: %s", strerror(errno));
-        video_off();
+        video_off(c);
         return;
     }
-    LOG("webcam %ux%u, %u pictures per second", sizes[size].width, sizes[size].height,
-        10000000 / commit.interval);
-    put16(opened, sizes[size].width);
-    put16(opened + 2, sizes[size].height);
-    put16(opened + 4, 10000000 / commit.interval);
+    LOG("webcam %d: %ux%u, %u pictures per second", c->number, sizes[size].width, sizes[size].height,
+        10000000 / c->commit.interval);
+    put16(opened + 1, sizes[size].width);
+    put16(opened + 3, sizes[size].height);
+    put16(opened + 5, 10000000 / c->commit.interval);
     reply('R', opened, sizeof(opened));
 }
 
 /* A picture that comes while all the buffers wait for the PC is lost, the next one is newer anyway */
-static void video_frame(size_t size)
+static void video_frame(struct camera *c, const uint8_t *picture, size_t size)
 {
     struct v4l2_buffer b = { .type = V4L2_BUF_TYPE_VIDEO_OUTPUT, .memory = V4L2_MEMORY_MMAP };
 
-    if (!uvc_streaming || !size || size > buffers[0].length)
+    if (!c->streaming || !size || size > c->buffers[0].length)
         return;
-    if (buffer_used < buffer_count)
-        b.index = buffer_used;
-    else if (ioctl(video, VIDIOC_DQBUF, &b))
+    if (c->used < c->count)
+        b.index = c->used;
+    else if (ioctl(c->video, VIDIOC_DQBUF, &b))
         return;
-    memcpy(buffers[b.index].start, frame, size);
+    memcpy(c->buffers[b.index].start, picture, size);
     b = (struct v4l2_buffer){ .index = b.index, .type = V4L2_BUF_TYPE_VIDEO_OUTPUT,
                               .memory = V4L2_MEMORY_MMAP, .bytesused = size, .field = V4L2_FIELD_NONE };
-    if (ioctl(video, VIDIOC_QBUF, &b))
+    if (ioctl(c->video, VIDIOC_QBUF, &b))
         LOG("webcam picture: %s", strerror(errno));
-    else if (buffer_used < buffer_count)
-        buffer_used++;
+    else if (c->used < c->count)
+        c->used++;
 }
 
 static void fill_control(struct uvc_control *c, unsigned frame_index, uint32_t interval)
@@ -489,24 +618,24 @@ static int camera_control(const struct usb_ctrlrequest *req, uint8_t *data)
     return -1;
 }
 
-static void video_setup(const struct usb_ctrlrequest *req)
+static void video_setup(struct camera *c, const struct usb_ctrlrequest *req)
 {
     struct uvc_request_data answer = { .length = -1 };
     const int selector = req->wValue >> 8;
 
-    uvc_selector = 0;
+    c->selector = 0;
     if ((req->bRequestType & (USB_TYPE_MASK | USB_RECIP_MASK)) != (USB_TYPE_CLASS | USB_RECIP_INTERFACE)) {
         /* refused */
-    } else if ((req->wIndex & 0xff) == 0) {
+    } else if (!(req->wIndex & 1)) {
         answer.length = camera_control(req, answer.data);
     } else if (selector == 1 || selector == 2) {    /* probe or commit */
-        answer.length = sizeof(probe);
+        answer.length = sizeof(c->probe);
         switch (req->bRequest) {
         case 0x01:                                  /* SET_CUR */
-            uvc_selector = selector;
+            c->selector = selector;
             break;
         case 0x81:                                  /* GET_CUR */
-            memcpy(answer.data, selector == 1 ? &probe : &commit, sizeof(probe));
+            memcpy(answer.data, selector == 1 ? &c->probe : &c->commit, sizeof(c->probe));
             break;
         case 0x82:                                  /* GET_MIN */
         case 0x87:                                  /* GET_DEF */
@@ -519,7 +648,7 @@ static void video_setup(const struct usb_ctrlrequest *req)
         case 0x84:                                  /* GET_RES */
             break;
         case 0x85:                                  /* GET_LEN */
-            answer.data[0] = sizeof(probe);
+            answer.data[0] = sizeof(c->probe);
             answer.length = 2;
             break;
         case 0x86:                                  /* GET_INFO: can be read and set */
@@ -530,48 +659,48 @@ static void video_setup(const struct usb_ctrlrequest *req)
             answer.length = -1;
         }
     }
-    if (ioctl(video, UVCIOC_SEND_RESPONSE, &answer))
+    if (ioctl(c->video, UVCIOC_SEND_RESPONSE, &answer))
         LOG("webcam answer: %s", strerror(errno));
 }
 
-static void video_data(const struct uvc_request_data *data)
+static void video_data(struct camera *c, const struct uvc_request_data *data)
 {
     struct uvc_control asked;
 
-    if (!uvc_selector || data->length < 8)
+    if (!c->selector || data->length < 8)
         return;
     memset(&asked, 0, sizeof(asked));
     memcpy(&asked, data->data, sizeof(asked));
-    fill_control(uvc_selector == 1 ? &probe : &commit, asked.frame, asked.interval);
-    uvc_selector = 0;
+    fill_control(c->selector == 1 ? &c->probe : &c->commit, asked.frame, asked.interval);
+    c->selector = 0;
 }
 
-static void video_events(void)
+static void video_events(struct camera *c)
 {
     struct v4l2_event event;
 
-    while (video >= 0 && !ioctl(video, VIDIOC_DQEVENT, &event)) {
+    while (c->video >= 0 && !ioctl(c->video, VIDIOC_DQEVENT, &event)) {
         switch (event.type) {
         case UVC_EVENT_SETUP: {
             struct usb_ctrlrequest req;
 
             memcpy(&req, event.u.data, sizeof(req));
-            video_setup(&req);
+            video_setup(c, &req);
             break;
         }
         case UVC_EVENT_DATA: {
             struct uvc_request_data data;
 
             memcpy(&data, event.u.data, sizeof(data));
-            video_data(&data);
+            video_data(c, &data);
             break;
         }
         case UVC_EVENT_STREAMON:
-            video_on();
+            video_on(c);
             break;
         case UVC_EVENT_STREAMOFF:
         case UVC_EVENT_DISCONNECT:
-            video_off();
+            video_off(c);
             break;
         }
     }
@@ -581,38 +710,16 @@ static void video_events(void)
 
 static void set_input_mode(uint8_t mode)
 {
-    uint8_t fingers = mode == 3 && (switches & 1);
+    uint8_t precise = mode == 3 && (switches & 1);
 
-    if (fingers != (input_mode == 3 && touchpad >= 0))
-        reply('T', &fingers, 1);
-    input_mode = fingers ? 3 : 0;
+    if (precise != (input_mode == 3 && touchpad >= 0))
+        reply('T', &precise, 1);
+    input_mode = precise ? 3 : 0;
 }
 
-static void *touchpad_thread(void *unused)
+static int same_fingers(const void *first, const void *second)
 {
-    struct touch t;
-
-    (void)unused;
-    pthread_mutex_lock(&pad.lock);
-    for (;;) {
-        while (!pad.count && !pad.stop)
-            pthread_cond_wait(&pad.wake, &pad.lock);
-        if (pad.stop)
-            break;
-        t = pad.queue[0];
-        memmove(pad.queue, pad.queue + 1, --pad.count * sizeof(t));
-        pthread_mutex_unlock(&pad.lock);
-        /* Ends when the PC took it, or when the port is given back */
-        if (write(pad.file, &t, sizeof(t)) < 0 && errno != ESHUTDOWN && errno != EINTR)
-            LOG("touchpad: %s", strerror(errno));
-        pthread_mutex_lock(&pad.lock);
-    }
-    pthread_mutex_unlock(&pad.lock);
-    return NULL;
-}
-
-static int same_fingers(const struct touch *a, const struct touch *b)
-{
+    const struct touch *a = first, *b = second;
     int i;
 
     if (a->count != b->count)
@@ -627,18 +734,10 @@ static void touchpad_fingers(const uint8_t *data)
 {
     struct touch t = { .number = TOUCH };
 
-    if (input_mode != 3 || pad.file < 0)
+    if (input_mode != 3)
         return;
     memcpy(&t.number + 1, data, sizeof(t) - 1);
-    pthread_mutex_lock(&pad.lock);
-    /* Only the newest place counts, but no finger comes or goes unseen. A full queue: the PC sleeps */
-    if (pad.count && same_fingers(&t, &pad.queue[pad.count - 1]))
-        pad.count--;
-    else if (pad.count == ARRAY_SIZE(pad.queue))
-        pad.count = 0;
-    pad.queue[pad.count++] = t;
-    pthread_cond_signal(&pad.wake);
-    pthread_mutex_unlock(&pad.lock);
+    write_later(&fingers, &t);
 }
 
 static void touchpad_setup(const struct usb_ctrlrequest *req)
@@ -731,34 +830,334 @@ static int add_touchpad(void)
     if (touchpad < 0 || write(touchpad, &descs, sizeof(descs)) < 0 ||
         write(touchpad, &strings, sizeof(strings)) < 0 || make_link(TOUCHPAD, G "/configs/c.1/ffs.x605f"))
         return -1;
-    pad.file = open(TOUCHPAD_FILES "/ep1", O_RDWR | O_CLOEXEC);
-    pad.stop = pad.count = 0;
-    if (pad.file < 0 || pthread_create(&pad.thread, NULL, touchpad_thread, NULL)) {
-        if (pad.file >= 0)
-            close(pad.file);
-        pad.file = -1;
-        return -1;
-    }
-    return 0;
+    return start_writer(&fingers, TOUCHPAD_FILES "/ep1", sizeof(struct touch), same_fingers);
 }
 
-/* The gadget must be off: this wakes the thread up */
 static void remove_touchpad(void)
 {
-    if (pad.file >= 0) {
-        pthread_mutex_lock(&pad.lock);
-        pad.stop = 1;
-        pthread_cond_signal(&pad.wake);
-        pthread_mutex_unlock(&pad.lock);
-        pthread_join(pad.thread, NULL);
-        close(pad.file);
-        pad.file = -1;
-    }
+    stop_writer(&fingers);
     unlink(G "/configs/c.1/ffs.x605f");
     if (touchpad >= 0)
         close(touchpad);
     touchpad = -1;
     input_mode = 0;
+}
+
+/* ---- controller for Xbox ---- */
+
+static int same_buttons(const void *first, const void *second)
+{
+    return !memcmp(first, second, offsetof(struct xbox, lt));
+}
+
+static void *shake_thread(void *unused)
+{
+    uint8_t data[32];
+
+    (void)unused;
+    while (!shake.stop) {
+        ssize_t n = read(shake.file, data, sizeof(data));
+
+        /* The other message, 1 3 n, is for the lights around the guide button */
+        if (n >= 8 && data[0] == 0 && data[1] == 8)
+            reply('U', data + 3, 2);
+        else if (n < 0)
+            usleep(50000);                          /* no PC yet, or the port is given back */
+    }
+    return NULL;
+}
+
+/* Windows asks what the controller has, Linux only wants an answer */
+static void xbox_setup(const struct usb_ctrlrequest *req)
+{
+    static const uint8_t motors[8] = { 0, 8, 0, 0xff, 0xff };
+    struct xbox all = { 0, sizeof(all), { 0xff, 0xf7 }, 0xff, 0xff, -64, -64, -64, -64, { 0 } };
+    const int state = req->wValue == 0x0100;
+    const size_t size = state ? sizeof(all) : sizeof(motors);
+
+    if ((req->bRequestType & (USB_DIR_IN | USB_TYPE_MASK)) == (USB_DIR_IN | USB_TYPE_VENDOR) &&
+        req->bRequest == 1 && (state || !req->wValue)) {
+        if (write(xbox, state ? (const void *)&all : motors, size < req->wLength ? size : req->wLength) < 0)
+            LOG("controller answer: %s", strerror(errno));
+    } else if (req->bRequestType & USB_DIR_IN) {
+        (void)!read(xbox, &all, 0);                 /* the wrong direction is a refusal */
+    } else {
+        (void)!write(xbox, &all, 0);
+    }
+}
+
+static void xbox_events(void)
+{
+    struct usb_functionfs_event events[4];
+    ssize_t n = read(xbox, events, sizeof(events));
+    int i;
+
+    for (i = 0; i < n / (ssize_t)sizeof(events[0]); i++) {
+        if (events[i].type == FUNCTIONFS_SETUP)
+            xbox_setup(&events[i].u.setup);
+        else if (events[i].type == FUNCTIONFS_ENABLE)
+            write_later(&buttons, &pad);
+    }
+}
+
+/* Windows takes it for the name "XUSB10", so that it needs no number of Microsoft. The kernel must let the
+ * descriptor of 17 bytes through: since r51 */
+static int add_xbox(int kind)
+{
+#define XBOX_DESCS(in, out) \
+    USB_DT_INTERFACE_SIZE, USB_DT_INTERFACE, 0, 0, 2, USB_CLASS_VENDOR_SPEC, 0x5d, 1, 0, \
+    17, 0x21, 0x00, 0x01, 0, 0x25, 0x81, 0x14, 0, 0, 0, 0, 0x13, 0x01, 0x08, 0, 0, \
+    USB_DT_ENDPOINT_SIZE, USB_DT_ENDPOINT, USB_DIR_IN | 1, USB_ENDPOINT_XFER_INT, 32, 0, in, \
+    USB_DT_ENDPOINT_SIZE, USB_DT_ENDPOINT, USB_DIR_OUT | 2, USB_ENDPOINT_XFER_INT, 32, 0, out
+    static const uint8_t full[] = { XBOX_DESCS(1, 8) }, high[] = { XBOX_DESCS(4, 7) };
+    struct __attribute__((packed)) {
+        struct usb_functionfs_descs_head_v2 head;
+        uint32_t full_count, high_count, name_count;
+        uint8_t full[sizeof(full)], high[sizeof(high)];
+        struct usb_os_desc_header name_head;
+        struct usb_ext_compat_desc name;
+    } descs = {
+        .head = { FUNCTIONFS_DESCRIPTORS_MAGIC_V2, sizeof(descs),
+                  FUNCTIONFS_HAS_FS_DESC | FUNCTIONFS_HAS_HS_DESC | FUNCTIONFS_HAS_MS_OS_DESC },
+        .full_count = 4, .high_count = 4, .name_count = 1,
+        .name_head = { .dwLength = sizeof(descs.name_head) + sizeof(descs.name), .bcdVersion = 1, .wIndex = 4,
+                       .bCount = 1 },
+        .name = { .Reserved1 = 1, .CompatibleID = "XUSB10" },
+    };
+    const struct usb_functionfs_strings_head strings = { FUNCTIONFS_STRINGS_MAGIC, sizeof(strings), 0, 0 };
+
+    memcpy(descs.full, full, sizeof(full));
+    memcpy(descs.high, high, sizeof(high));
+    descs.full[USB_DT_INTERFACE_SIZE + 4] = descs.high[USB_DT_INTERFACE_SIZE + 4] = kind;
+    xbox = open(XBOX_FILES "/ep0", O_RDWR | O_NONBLOCK | O_CLOEXEC);
+    if (xbox < 0 || write(xbox, &descs, sizeof(descs)) < 0 || write(xbox, &strings, sizeof(strings)) < 0 ||
+        make_link(XBOX, G "/configs/c.1/ffs.x605f_pad") || set(G "/os_desc/b_vendor_code", "0x20\n") ||
+        set(G "/os_desc/qw_sign", "MSFT100") || set(G "/os_desc/use", "1\n") ||
+        make_link(G "/configs/c.1", G "/os_desc/c.1") ||
+        start_writer(&buttons, XBOX_FILES "/ep1", sizeof(struct xbox), same_buttons))
+        return -1;
+    shake.stop = 0;
+    shake.file = open(XBOX_FILES "/ep2", O_RDWR | O_NONBLOCK | O_CLOEXEC);
+    if (shake.file >= 0 && !pthread_create(&shake.thread, NULL, shake_thread, NULL))
+        return 0;
+    if (shake.file >= 0)
+        close(shake.file);
+    shake.file = -1;
+    return -1;
+}
+
+static void remove_xbox(void)
+{
+    stop_writer(&buttons);
+    if (shake.file >= 0) {
+        shake.stop = 1;
+        pthread_join(shake.thread, NULL);
+        close(shake.file);
+        shake.file = -1;
+    }
+    if (!unlink(G "/os_desc/c.1"))
+        set(G "/os_desc/use", "0\n");
+    unlink(G "/configs/c.1/ffs.x605f_pad");
+    if (xbox >= 0)
+        close(xbox);
+    xbox = -1;
+}
+
+static void send_report(int fd, const uint8_t *data, size_t size);
+
+static void pad_state(const uint8_t *data)
+{
+    /* Buttons of the HID gamepad for each bit of the Xbox one, from the start button on */
+    static const uint8_t places[16] = { 0, 0, 0, 0, 12, 11, 14, 15, 7, 8, 13, 0, 1, 2, 4, 5 };
+    /* For up, down, left and right together */
+    static const uint8_t hats[16] = { 8, 0, 4, 8, 6, 7, 5, 6, 2, 1, 3, 2, 8, 0, 4, 8 };
+    struct gamepad report = { 0 };
+    int i;
+
+    pad.size = sizeof(pad);
+    memcpy(pad.buttons, data, offsetof(struct xbox, end) - offsetof(struct xbox, buttons));
+    write_later(&buttons, &pad);
+    if (gamepad < 0)
+        return;
+    for (i = 4; i < 16; i++)
+        if (places[i] && pad.buttons[i / 8] >> i % 8 & 1)
+            report.buttons |= 1 << (places[i] - 1);
+    report.hat = hats[pad.buttons[0] & 15];
+#define AXIS(v) ((v) < -32767 ? -32767 : (v))
+    report.x = AXIS(pad.lx);
+    report.y = -AXIS(pad.ly);
+    report.z = AXIS(pad.rx);
+    report.rz = -AXIS(pad.ry);
+    report.gas = pad.rt;
+    report.brake = pad.lt;
+    send_report(gamepad, (const uint8_t *)&report, sizeof(report));
+}
+
+/* ---- sound ---- */
+
+/* The number of the sound card that the kernel made for this gadget */
+static int find_card(const char *name)
+{
+    char path[64], id[32];
+    int tries, i;
+
+    for (tries = 0; tries < 40; tries++) {
+        for (i = 0; i < 32; i++) {
+            snprintf(path, sizeof(path), "/sys/class/sound/card%d/id", i);
+            read_line(path, id, sizeof(id));
+            if (!strncmp(id, name, strlen(name)))
+                return i;
+        }
+        usleep(50000);
+    }
+    LOG("no sound card %s", name);
+    return -1;
+}
+
+static void sound_heard(const uint8_t *data, unsigned count)
+{
+    const unsigned room = ARRAY_SIZE(sound.heard);
+
+    if (count > room)
+        return;
+    pthread_mutex_lock(&sound.lock);
+    /* The clocks of the tablet and of the PC differ a little: the oldest sound goes */
+    if (sound.count + count > room) {
+        const unsigned old = sound.count + count - room;
+
+        memmove(sound.heard, sound.heard + old, (sound.count - old) * 2);
+        sound.count -= old;
+    }
+    memcpy(sound.heard + sound.count, data, count * 2);
+    sound.count += count;
+    pthread_mutex_unlock(&sound.lock);
+}
+
+/* A picture or a move is worth waiting for, a sound that is late is not */
+static void send_sound(const void *data, size_t size)
+{
+    uint8_t head[5] = { 'A', 0, 0, size >> 8, size };
+    struct iovec io[2] = { { head, sizeof(head) }, { (void *)data, size } };
+    struct msghdr message = { .msg_iov = io, .msg_iovlen = 2 };
+
+    (void)!sendmsg(client, &message, MSG_NOSIGNAL | MSG_DONTWAIT);
+}
+
+static void *sound_thread(void *unused)
+{
+    static const int16_t silence[RATE / 100];
+    const struct pcm_config microphone = { .channels = 1, .rate = RATE, .period_size = RATE / 200, .period_count = 8,
+                                           .format = PCM_FORMAT_S16_LE, .start_threshold = RATE / 200 };
+    const struct pcm_config speakers = { .channels = 2, .rate = RATE, .period_size = RATE / 200, .period_count = 16,
+                                         .format = PCM_FORMAT_S16_LE };
+    struct pcm *out = pcm_open(sound.card, 0, PCM_OUT, (struct pcm_config *)&microphone);
+    struct pcm *in = pcm_open(sound.card, 0, PCM_IN, (struct pcm_config *)&speakers);
+    int16_t data[RATE / 100 * 2];
+    int64_t listens = -1000, plays = -1000;
+    unsigned written = 0, taken = 0;
+    int state = 0;
+
+    (void)unused;
+    if (!pcm_is_ready(out) || !pcm_is_ready(in)) {
+        LOG("sound: %s %s", pcm_get_error(out), pcm_get_error(in));
+        sound.stop = 1;
+    }
+    while (!sound.stop) {
+        const int64_t now = now_ms();
+        struct timespec time;
+        unsigned room, n;
+        uint8_t next;
+
+        /* The PC takes the sound when it listens, and only then. Never write more than what fits: that would wait */
+        if (pcm_get_htimestamp(out, &room, &time)) {
+            pcm_stop(out);
+            pcm_write(out, silence, sizeof(silence));
+            written = taken = RATE / 100;
+        } else {
+            const unsigned waits = pcm_get_buffer_size(out) - room;
+
+            if (written - waits != taken) {
+                taken = written - waits;
+                listens = now;
+            }
+            pthread_mutex_lock(&sound.lock);
+            n = sound.count < room ? sound.count : room;
+            if (n > ARRAY_SIZE(data))
+                n = ARRAY_SIZE(data);
+            memcpy(data, sound.heard, n * 2);
+            sound.count -= n;
+            memmove(sound.heard, sound.heard + n, sound.count * 2);
+            pthread_mutex_unlock(&sound.lock);
+            if (n)
+                pcm_write(out, data, n * 2);
+            written += n;
+            /* Nothing heard in time */
+            if (waits + n < RATE / 100) {
+                n = RATE / 100 - waits - n;
+                pcm_write(out, silence, n * 2);
+                written += n;
+            }
+        }
+
+        if (pcm_get_htimestamp(in, &n, &time)) {
+            pcm_stop(in);
+            pcm_start(in);
+        } else {
+            while (n >= RATE / 200) {
+                const unsigned part = n < RATE / 100 ? n : RATE / 100;
+
+                if (pcm_read(in, data, part * 4))
+                    break;
+                send_sound(data, part * 4);
+                n -= part;
+                plays = now;
+            }
+        }
+
+        next = (now - listens < 500) | (now - plays < 500) << 1;
+        if (next != state) {
+            state = next;
+            reply('Q', &next, 1);
+        }
+        usleep(4000);
+    }
+    pcm_close(out);
+    pcm_close(in);
+    return NULL;
+}
+
+static int add_sound(void)
+{
+    /* p is what the PC records, c what it plays */
+    return make_dir(G "/functions/uac2.0") || set(G "/functions/uac2.0/p_chmask", "1\n") ||
+           set(G "/functions/uac2.0/p_srate", "%d\n", RATE) || set(G "/functions/uac2.0/p_ssize", "2\n") ||
+           set(G "/functions/uac2.0/c_chmask", "3\n") || set(G "/functions/uac2.0/c_srate", "%d\n", RATE) ||
+           set(G "/functions/uac2.0/c_ssize", "2\n") ||
+           make_link(G "/functions/uac2.0", G "/configs/c.1/uac2.0") ? -1 : 0;
+}
+
+static int start_sound(void)
+{
+    char path[2][32];
+    int tries;
+
+    sound.card = find_card("UAC2");
+    snprintf(path[0], sizeof(path[0]), "/dev/snd/pcmC%dD0p", sound.card);
+    snprintf(path[1], sizeof(path[1]), "/dev/snd/pcmC%dD0c", sound.card);
+    for (tries = 0; tries < 60 && (access(path[0], R_OK | W_OK) || access(path[1], R_OK | W_OK)); tries++)
+        usleep(50000);
+    sound.stop = sound.count = 0;
+    sound.running = sound.card >= 0 && !pthread_create(&sound.thread, NULL, sound_thread, NULL);
+    return sound.running ? 0 : -1;
+}
+
+static void stop_sound(void)
+{
+    if (!sound.running)
+        return;
+    sound.stop = 1;
+    pthread_join(sound.thread, NULL);
+    sound.running = 0;
 }
 
 /* ---- gadget ---- */
@@ -767,29 +1166,45 @@ static void remove_touchpad(void)
 static void remove_gadget(void)
 {
     static const char *const links[] = {
-        G "/configs/c.1/hid.0", G "/configs/c.1/hid.1", G "/configs/c.1/hid.2",
-        G "/configs/c.1/mass_storage.0", G "/configs/c.1/uvc.0",
-        UVC "/control/class/fs/h", UVC "/control/class/ss/h",
-        UVC "/streaming/class/fs/h", UVC "/streaming/class/hs/h", UVC "/streaming/class/ss/h",
-        UVC "/streaming/header/h/m",
+        "configs/c.1/hid.0", "configs/c.1/hid.1", "configs/c.1/hid.2", "configs/c.1/hid.3",
+        "configs/c.1/mass_storage.0", "configs/c.1/midi.0", "configs/c.1/uac2.0",
+        "configs/c.1/uvc.0", "configs/c.1/uvc.1",
+    };
+    static const char *const camera_links[] = {
+        "control/class/fs/h", "control/class/ss/h", "streaming/class/fs/h", "streaming/class/hs/h",
+        "streaming/class/ss/h", "streaming/header/h/m",
+    };
+    static const char *const camera_dirs[] = {
+        "streaming/header/h", "streaming/mjpeg/m/f1", "streaming/mjpeg/m/f2", "streaming/mjpeg/m", "control/header/h",
     };
     static const char *const dirs[] = {
-        UVC "/streaming/header/h", UVC "/streaming/mjpeg/m/f1", UVC "/streaming/mjpeg/m/f2",
-        UVC "/streaming/mjpeg/m", UVC "/control/header/h",
-        G "/functions/hid.0", G "/functions/hid.1", G "/functions/hid.2", G "/functions/mass_storage.0", UVC,
-        G "/configs/c.1/strings/0x409", G "/configs/c.1", G "/strings/0x409", G,
+        "functions/hid.0", "functions/hid.1", "functions/hid.2", "functions/hid.3", "functions/mass_storage.0",
+        "functions/midi.0", "functions/uac2.0", "functions/uvc.0", "functions/uvc.1",
+        "configs/c.1/strings/0x409", "configs/c.1", "strings/0x409",
     };
-    unsigned i;
+    char path[128];
+    unsigned i, c;
 
     if (access(G "/configs/c.1", F_OK))
         return;
     set(G "/UDC", "none\n");
     remove_touchpad();
+    remove_xbox();
+#define IN_GADGET(format, ...) (snprintf(path, sizeof(path), G "/" format, __VA_ARGS__), path)
     for (i = 0; i < ARRAY_SIZE(links); i++)
-        unlink(links[i]);
+        unlink(IN_GADGET("%s", links[i]));
+    for (c = 0; c < CAMERAS; c++) {
+        for (i = 0; i < ARRAY_SIZE(camera_links); i++)
+            unlink(IN_GADGET("functions/uvc.%u/%s", c, camera_links[i]));
+        for (i = 0; i < ARRAY_SIZE(camera_dirs); i++)
+            if (rmdir(IN_GADGET("functions/uvc.%u/%s", c, camera_dirs[i])) && errno != ENOENT)
+                LOG("rmdir %s: %s", path, strerror(errno));
+    }
     for (i = 0; i < ARRAY_SIZE(dirs); i++)
-        if (rmdir(dirs[i]) && errno != ENOENT && (i < ARRAY_SIZE(dirs) - 1 || access(TOUCHPAD, F_OK)))
-            LOG("rmdir %s: %s", dirs[i], strerror(errno));
+        if (rmdir(IN_GADGET("%s", dirs[i])) && errno != ENOENT)
+            LOG("rmdir %s: %s", path, strerror(errno));
+    if (access(TOUCHPAD, F_OK) && access(XBOX, F_OK) && rmdir(G))
+        LOG("rmdir " G ": %s", strerror(errno));
 }
 
 /* The gadget that Android uses now. Its init scripts have two of them, g1 and g2 */
@@ -941,6 +1356,55 @@ static int start_tablet(void)
     return pen < 0 || keyboard < 0 ? -1 : 0;
 }
 
+/* A gamepad, or a guitar whose tilt is an axis */
+static int start_pad(int kind, int for_xbox)
+{
+    const char *name = kind == 7 ? "TB-X605F guitar" : "TB-X605F gamepad";
+    uint8_t is_xbox = 0;
+
+    memset(&pad, 0, sizeof(pad));
+    pad.size = sizeof(pad);
+    if (for_xbox) {
+        is_xbox = !make_gadget(0x0109, 0, name) && !add_xbox(kind) && !bind_gadget();
+        if (!is_xbox)
+            LOG("no controller for Xbox, only a common one: %s", strerror(errno));
+    }
+    if (!is_xbox) {
+        if (make_gadget(kind == 7 ? 0x010b : 0x010a, 0, name) ||
+            add_hid(3, 0, sizeof(struct gamepad), gamepad_desc, sizeof(gamepad_desc)) || bind_gadget())
+            return -1;
+        gamepad = open_hid(3);
+        if (gamepad < 0)
+            return -1;
+    }
+    reply('X', &is_xbox, 1);
+    return 0;
+}
+
+/* The keyboard is for the programs that know shortcuts and no MIDI */
+static int start_midi(void)
+{
+    char path[32];
+    int tries;
+
+    if (make_gadget(0x010c, 0, "TB-X605F MIDI") || make_dir(G "/functions/midi.0") ||
+        set(G "/functions/midi.0/id", NAME) || make_link(G "/functions/midi.0", G "/configs/c.1/midi.0") ||
+        add_hid(0, 1, 8, keyboard_desc, sizeof(keyboard_desc)) ||
+        add_hid(1, 2, 5, mouse_desc, sizeof(mouse_desc)) || bind_gadget())
+        return -1;
+    keyboard = open_hid(0);
+    mouse = open_hid(1);
+    snprintf(path, sizeof(path), "/dev/snd/midiC%dD0", find_card(NAME));
+    for (tries = 0; tries < 60 && midi < 0; tries++) {
+        midi = open(path, O_RDWR | O_NONBLOCK | O_CLOEXEC);
+        if (midi < 0)
+            usleep(50000);
+    }
+    if (midi < 0)
+        LOG("%s: %s", path, strerror(errno));
+    return keyboard < 0 || mouse < 0 || midi < 0 ? -1 : 0;
+}
+
 static int start_drive(int file, int cdrom, int writable)
 {
     const char *lun = G "/functions/mass_storage.0/lun.0/";
@@ -957,19 +1421,50 @@ static int start_drive(int file, int cdrom, int writable)
     return bind_gadget();
 }
 
-static int add_frame_size(int index)
+static int add_camera(int number)
 {
-    char dir[80], path[112];
-    const unsigned width = sizes[index].width, height = sizes[index].height;
+    static const char *const names[CAMERAS] = { "TB-X605F front camera", "TB-X605F back camera" };
+    char path[128], other[128];
+    unsigned i;
 
-    snprintf(dir, sizeof(dir), UVC "/streaming/mjpeg/m/f%d", index + 1);
-#define SIZE(name) (snprintf(path, sizeof(path), "%s/" name, dir), path)
-    return make_dir(dir) || set(SIZE("wWidth"), "%u\n", width) || set(SIZE("wHeight"), "%u\n", height) ||
-           set(SIZE("dwMinBitRate"), "%u\n", width * height * 8) ||
-           set(SIZE("dwMaxBitRate"), "%u\n", width * height * 60) ||
-           set(SIZE("dwMaxVideoFrameBufferSize"), "%u\n", sizes[index].max_size) ||
-           set(SIZE("dwDefaultFrameInterval"), "%u\n", intervals[0]) ||
-           set(SIZE("dwFrameInterval"), "%u\n%u\n%u\n", intervals[0], intervals[1], intervals[2]) ? -1 : 0;
+#define UVC(name) (snprintf(path, sizeof(path), G "/functions/uvc.%d" name, number), path)
+#define UVC2(name) (snprintf(other, sizeof(other), G "/functions/uvc.%d" name, number), other)
+    /* The groups of all webcams were the same memory until r51 (Linux 4.20): a second one crashes the kernel. The same
+     * update brought the names */
+    if (number && access(G "/functions/uvc.0/function_name", F_OK)) {
+        errno = EOPNOTSUPP;
+        return -1;
+    }
+    if (make_dir(UVC("")) || set(UVC("/streaming_maxpacket"), "1024\n") ||
+        (!access(UVC("/function_name"), F_OK) && set(UVC("/function_name"), "%s", names[number])) ||
+        make_dir(UVC("/control/header/h")) ||
+        /* 1.0: the kernel says 1.5, where the PC wants more than struct uvc_control */
+        set(UVC("/control/header/h/bcdUVC"), "0x0100\n") ||
+        make_link(UVC("/control/header/h"), UVC2("/control/class/fs/h")) ||
+        make_link(UVC("/control/header/h"), UVC2("/control/class/ss/h")) ||
+        make_dir(UVC("/streaming/mjpeg/m")))
+        return -1;
+    for (i = 0; i < ARRAY_SIZE(sizes); i++) {
+        const unsigned width = sizes[i].width, height = sizes[i].height;
+        char size[128];
+
+#define SIZE(name) (snprintf(size, sizeof(size), G "/functions/uvc.%d/streaming/mjpeg/m/f%u" name, number, i + 1), size)
+        if (make_dir(SIZE("")) || set(SIZE("/wWidth"), "%u\n", width) || set(SIZE("/wHeight"), "%u\n", height) ||
+            set(SIZE("/dwMinBitRate"), "%u\n", width * height * 8) ||
+            set(SIZE("/dwMaxBitRate"), "%u\n", width * height * 60) ||
+            set(SIZE("/dwMaxVideoFrameBufferSize"), "%u\n", sizes[i].max_size) ||
+            set(SIZE("/dwDefaultFrameInterval"), "%u\n", intervals[0]) ||
+            set(SIZE("/dwFrameInterval"), "%u\n%u\n%u\n", intervals[0], intervals[1], intervals[2]))
+            return -1;
+    }
+    if (make_dir(UVC("/streaming/header/h")) ||
+        make_link(UVC("/streaming/mjpeg/m"), UVC2("/streaming/header/h/m")) ||
+        make_link(UVC("/streaming/header/h"), UVC2("/streaming/class/fs/h")) ||
+        make_link(UVC("/streaming/header/h"), UVC2("/streaming/class/hs/h")) ||
+        make_link(UVC("/streaming/header/h"), UVC2("/streaming/class/ss/h")))
+        return -1;
+    snprintf(other, sizeof(other), G "/configs/c.1/uvc.%d", number);
+    return make_link(UVC(""), other);
 }
 
 /* One bit for each /dev/video*. The camera of the tablet has some of them */
@@ -988,62 +1483,100 @@ static uint64_t video_devices(void)
     return found;
 }
 
-static int start_webcam(void)
+/* The kernel makes the devices of the webcams in their order */
+static int open_cameras(int count, uint64_t before)
 {
     struct v4l2_event_subscription sub = { 0 };
-    uint64_t before, added = 0;
+    uint64_t added = 0;
     char path[32];
-    unsigned i;
+    int i, tries;
 
-    /* The class of the device is "several interfaces for one function", which Windows needs here */
-    if (make_gadget(0x0106, 0xef, "TB-X605F webcam") || make_dir(UVC) ||
-        set(UVC "/streaming_maxpacket", "1024\n") ||
-        make_dir(UVC "/control/header/h") ||
-        /* 1.0: the kernel says 1.5, where the PC wants more than struct uvc_control */
-        set(UVC "/control/header/h/bcdUVC", "0x0100\n") ||
-        make_link(UVC "/control/header/h", UVC "/control/class/fs/h") ||
-        make_link(UVC "/control/header/h", UVC "/control/class/ss/h") ||
-        make_dir(UVC "/streaming/mjpeg/m") || add_frame_size(0) || add_frame_size(1) ||
-        make_dir(UVC "/streaming/header/h") ||
-        make_link(UVC "/streaming/mjpeg/m", UVC "/streaming/header/h/m") ||
-        make_link(UVC "/streaming/header/h", UVC "/streaming/class/fs/h") ||
-        make_link(UVC "/streaming/header/h", UVC "/streaming/class/hs/h") ||
-        make_link(UVC "/streaming/header/h", UVC "/streaming/class/ss/h") ||
-        make_link(UVC, G "/configs/c.1/uvc.0"))
-        return -1;
-    before = video_devices();
-    if (bind_gadget())
-        return -1;
-    for (i = 0; i < 60 && !added; i++) {
+    for (tries = 0; tries < 60 && __builtin_popcountll(added) < count; tries++) {
         added = video_devices() & ~before;
+        if (__builtin_popcountll(added) < count)
+            usleep(50000);
+    }
+    for (i = 0; i < count; i++, added &= added - 1) {
+        struct camera *c = &cameras[i];
+
         if (!added)
-            usleep(50000);
-    }
-    if (!added)
-        return -1;
-    snprintf(path, sizeof(path), "/dev/video%d", __builtin_ctzll(added));
-    for (i = 0; i < 60 && video < 0; i++) {
-        video = open(path, O_RDWR | O_NONBLOCK | O_CLOEXEC);
-        if (video < 0)
-            usleep(50000);
-    }
-    if (video < 0) {
-        LOG("%s: %s", path, strerror(errno));
-        return -1;
-    }
-    fill_control(&probe, 1, intervals[0]);
-    commit = probe;
-    for (sub.type = UVC_EVENT_CONNECT; sub.type <= UVC_EVENT_DATA; sub.type++)
-        if (ioctl(video, VIDIOC_SUBSCRIBE_EVENT, &sub))
             return -1;
+        snprintf(path, sizeof(path), "/dev/video%d", __builtin_ctzll(added));
+        for (tries = 0; tries < 60 && c->video < 0; tries++) {
+            c->video = open(path, O_RDWR | O_NONBLOCK | O_CLOEXEC);
+            if (c->video < 0)
+                usleep(50000);
+        }
+        if (c->video < 0) {
+            LOG("%s: %s", path, strerror(errno));
+            return -1;
+        }
+        fill_control(&c->probe, 1, intervals[0]);
+        c->commit = c->probe;
+        for (sub.type = UVC_EVENT_CONNECT; sub.type <= UVC_EVENT_DATA; sub.type++)
+            if (ioctl(c->video, VIDIOC_SUBSCRIBE_EVENT, &sub))
+                return -1;
+    }
     return 0;
+}
+
+static int start_webcam(int wanted)
+{
+    const int sounds = wanted >> 1 & 1;
+    int count = wanted & 1 ? CAMERAS : 0, with_sound = sounds;
+
+    /* Everything at once, then less if the USB controller has no room for it: the second webcam goes last */
+    for (;;) {
+        uint64_t before;
+        int i, failed;
+
+        /* The class of the device is "several interfaces for one function", which Windows needs here. The number
+         * changes with what is in it: Windows remembers the drivers by number */
+        failed = make_gadget(count == CAMERAS ? 0x010d + with_sound : count ? 0x0106 + 9 * with_sound : 0x0110, 0xef,
+                             count ? "TB-X605F webcam" : "TB-X605F sound");
+        for (i = 0; i < count && !failed; i++)
+            failed = add_camera(i);
+        if (!failed && with_sound)
+            failed = add_sound();
+        before = video_devices();
+        if (!failed && !bind_gadget()) {
+            if (with_sound && start_sound() && !count)
+                return -1;
+            return open_cameras(count, before);
+        }
+        LOG("%d webcams, sound %d: %s", count, with_sound, strerror(errno));
+        if (with_sound && count) {
+            with_sound = 0;
+        } else if (count > 1) {
+            count--;
+            with_sound = sounds;
+        } else {
+            return -1;
+        }
+    }
 }
 
 static void stop(void)
 {
     static const uint8_t none[8];
     static const struct pen away = { .number = PEN };
+    static const uint8_t still[offsetof(struct xbox, end) - offsetof(struct xbox, buttons)];
+    int i;
 
+    stop_sound();
+    if (gamepad >= 0 || xbox >= 0) {
+        pad_state(still);
+        usleep(30000);
+        if (gamepad >= 0)
+            close(gamepad);
+    }
+    if (midi >= 0) {
+        /* No note stays either */
+        for (i = 0; i < 16; i++)
+            (void)!write(midi, (const uint8_t[]){ 0xb0 | i, 123, 0 }, 3);
+        usleep(30000);
+        close(midi);
+    }
     if (keyboard >= 0) {
         /* No key stays down on the PC */
         (void)!write(keyboard, none, 8);
@@ -1056,11 +1589,14 @@ static void stop(void)
         close(mouse);
     if (pen >= 0)
         close(pen);
-    if (video >= 0) {
-        video_off();
-        close(video);
+    for (i = 0; i < CAMERAS; i++) {
+        if (cameras[i].video >= 0) {
+            video_off(&cameras[i]);
+            close(cameras[i].video);
+        }
+        cameras[i].video = -1;
     }
-    keyboard = mouse = pen = video = -1;
+    keyboard = mouse = pen = gamepad = midi = -1;
     remove_gadget();
     give_port_back();
 }
@@ -1085,7 +1621,7 @@ static void send_report(int fd, const uint8_t *data, size_t size)
 
 static int handle_message(void)
 {
-    uint8_t head[5], data[sizeof(struct touch) - 1] = { 0 };
+    uint8_t head[5], data[4096] = { 0 };
     int file = -1, failed = 0;
     size_t size;
 
@@ -1114,25 +1650,42 @@ static int handle_message(void)
         touchpad_fingers(data);
         break;
     case 'F':
-        video_frame(size);
+        if (size && frame[0] < CAMERAS)
+            video_frame(&cameras[frame[0]], frame + 1, size - 1);
+        break;
+    case 'A':
+        sound_heard(data, size / 2);
+        break;
+    case 'X':
+        pad_state(data);
+        break;
+    case 'I':
+        /* A full buffer: the PC does not listen */
+        if (midi >= 0 && write(midi, data, size) < 0 && errno != EAGAIN)
+            LOG("midi: %s", strerror(errno));
         break;
     case 'H':
     case 'B':
     case 'D':
     case 'V':
+    case 'J':
+    case 'Y':
         stop();
         if (head[0] == 'D' && file < 0)
             failed = 1;
         else
             failed = head[0] == 'H' ? start_hid() : head[0] == 'B' ? start_tablet() :
-                     head[0] == 'V' ? start_webcam() : start_drive(file, data[0], data[1]);
+                     head[0] == 'V' ? start_webcam(data[0]) : head[0] == 'J' ? start_pad(data[0], data[1]) :
+                     head[0] == 'Y' ? start_midi() : start_drive(file, data[0], data[1]);
         if (failed) {
             int error = errno;
 
             stop();
             reply_error(strerror(error));
         } else {
-            reply('O', "", 0);
+            const uint8_t webcams = (cameras[0].video >= 0) + (cameras[1].video >= 0);
+
+            reply('O', &webcams, 1);
         }
         break;
     default:
@@ -1140,7 +1693,7 @@ static int handle_message(void)
     }
     if (file >= 0)
         close(file);
-    return failed < 0 && !strchr("HBDV", head[0]) ? -1 : 0;
+    return failed < 0 && !strchr("HBDVJY", head[0]) ? -1 : 0;
 }
 
 static void serve(void)
@@ -1150,10 +1703,11 @@ static void serve(void)
     int64_t next = 0;
 
     for (;;) {
-        struct pollfd p[4] = { { client, POLLIN, 0 }, { keyboard, POLLIN, 0 }, { video, POLLPRI, 0 },
-                               { touchpad, POLLIN, 0 } };
+        struct pollfd p[] = { { client, POLLIN, 0 }, { keyboard, POLLIN, 0 }, { touchpad, POLLIN, 0 },
+                              { xbox, POLLIN, 0 }, { midi, POLLIN, 0 },
+                              { cameras[0].video, POLLPRI, 0 }, { cameras[1].video, POLLPRI, 0 } };
 
-        if (poll(p, 4, 500) < 0 && errno != EINTR)
+        if (poll(p, ARRAY_SIZE(p), 500) < 0 && errno != EINTR)
             return;
         if (p[1].revents & POLLIN) {
             uint8_t report[8];
@@ -1163,10 +1717,21 @@ static void serve(void)
                 reply('L', report, 1);
             }
         }
-        if (p[2].revents & POLLPRI)
-            video_events();
-        if (p[3].revents & POLLIN)
+        if (p[2].revents & POLLIN)
             touchpad_events();
+        if (p[3].revents & POLLIN)
+            xbox_events();
+        if (p[4].revents & POLLIN) {
+            uint8_t data[240];
+            ssize_t n = read(midi, data, sizeof(data));
+
+            if (n > 0)
+                reply('I', data, n);
+        }
+        if (p[5].revents & POLLPRI)
+            video_events(&cameras[0]);
+        if (p[6].revents & POLLPRI)
+            video_events(&cameras[1]);
         if (p[0].revents && handle_message())
             return;
         if (now_ms() < next || !udc[0])

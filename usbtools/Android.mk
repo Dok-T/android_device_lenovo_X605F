@@ -6,7 +6,7 @@ LOCAL_MODULE := x605f_usbd
 LOCAL_MODULE_TAGS := optional
 LOCAL_SRC_FILES := daemon/x605f_usbd.c
 LOCAL_CFLAGS := -Wall -Wextra -Werror
-LOCAL_SHARED_LIBRARIES := libcutils liblog
+LOCAL_SHARED_LIBRARIES := libcutils liblog libtinyalsa
 LOCAL_INIT_RC := daemon/x605f_usbd.rc
 
 include $(BUILD_EXECUTABLE)

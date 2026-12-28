@@ -218,24 +218,31 @@ public class KeyboardActivity extends Activity
         return row;
     }
 
-    private GradientDrawable createBackground() {
+    private static GradientDrawable createBackground(float density) {
         final GradientDrawable shape = new GradientDrawable();
-        shape.setCornerRadius(dp(6));
-        shape.setStroke(dp(2), 0xff000000);
+        shape.setCornerRadius(6 * density);
+        shape.setStroke(Math.round(2 * density), 0xff000000);
         shape.setColor(new ColorStateList(new int[][] {{android.R.attr.state_pressed},
                 {android.R.attr.state_activated}, {}}, new int[] {BLUE, BLUE, GRAY}));
         return shape;
     }
 
     private Button createButton(int text) {
-        final Button view = new Button(this, null, android.R.attr.borderlessButtonStyle);
+        final Button view = createButton(this);
         view.setText(text);
+        return view;
+    }
+
+    static Button createButton(Activity activity) {
+        final float density = activity.getResources().getDisplayMetrics().density;
+        final int side = Math.round(6 * density);
+        final Button view = new Button(activity, null, android.R.attr.borderlessButtonStyle);
         view.setAllCaps(false);
         view.setMaxLines(2);
         view.setAutoSizeTextTypeUniformWithConfiguration(10, 15, 1, TypedValue.COMPLEX_UNIT_SP);
-        view.setPadding(dp(6), 0, dp(6), 0);
+        view.setPadding(side, 0, side, 0);
         view.setTextColor(0xffffffff);
-        view.setBackground(createBackground());
+        view.setBackground(createBackground(density));
         return view;
     }
 
@@ -307,11 +314,15 @@ public class KeyboardActivity extends Activity
     public void onWindowFocusChanged(boolean focused) {
         super.onWindowFocusChanged(focused);
         if (focused) {
-            getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                    | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                    | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+            hideBars(this);
         }
+    }
+
+    static void hideBars(Activity activity) {
+        activity.getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
     }
 
     @Override

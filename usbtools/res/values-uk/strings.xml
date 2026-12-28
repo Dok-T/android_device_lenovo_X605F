@@ -2,7 +2,6 @@
 <!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
 <resources>
     <string name="app_name">Інструменти USB</string>
-    <string name="app_summary">Планшет як клавіатура, диск або вебкамера для ПК</string>
     <string name="off">Вимкнено</string>
     <string name="off_summary">Виберіть, що побачить ПК, і під’єднайте кабель USB</string>
     <string name="keyboard">Клавіатура й миша</string>
@@ -13,7 +12,6 @@
     <string name="writable">Дозволити ПК запис</string>
     <string name="writable_summary">ПК може змінювати файл. Файли ISO доступні лише для читання</string>
     <string name="webcam">Вебкамера</string>
-    <string name="webcam_summary">ПК бачить зображення камери, без звуку</string>
     <string name="front_camera">Фронтальна камера</string>
     <string name="connected">ПК використовує планшет</string>
     <string name="waiting">Очікування ПК</string>

@@ -2,7 +2,6 @@
 <!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
 <resources>
     <string name="app_name">Strumenti USB</string>
-    <string name="app_summary">Usa il tablet come tastiera, unità o webcam per un PC</string>
     <string name="off">Disattivato</string>
     <string name="off_summary">Scegli cosa vedrà il PC, poi collega il cavo USB</string>
     <string name="keyboard">Tastiera e mouse</string>
@@ -13,7 +12,6 @@
     <string name="writable">Consenti al PC di scrivere</string>
     <string name="writable_summary">Il PC può modificare il file. I file ISO restano di sola lettura</string>
     <string name="webcam">Webcam</string>
-    <string name="webcam_summary">Il PC vede l\'immagine della fotocamera, senza audio</string>
     <string name="front_camera">Fotocamera anteriore</string>
     <string name="connected">Il PC usa il tablet</string>
     <string name="waiting">In attesa del PC</string>

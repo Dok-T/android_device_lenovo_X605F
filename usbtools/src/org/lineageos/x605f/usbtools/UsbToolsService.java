@@ -12,12 +12,15 @@ import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.ParcelFileDescriptor;
 import android.os.PowerManager;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 import android.preference.PreferenceManager;
 import android.system.ErrnoException;
 import android.system.Os;
@@ -27,7 +30,7 @@ import android.view.WindowManager;
 
 import java.io.IOException;
 
-/** Keeps the tablet a keyboard, a drive or a webcam, also when the app is not on the screen. */
+/** Keeps the tablet a keyboard, a controller, a drive, a webcam... also when the app is not on the screen. */
 public class UsbToolsService extends Service {
 
     static final int MODE_OFF = 0;
@@ -35,9 +38,22 @@ public class UsbToolsService extends Service {
     static final int MODE_DRIVE = 2;
     static final int MODE_WEBCAM = 3;
     static final int MODE_TABLET = 4;
+    static final int MODE_GAMES = 5;
+    static final int MODE_GAMEPAD = 6;
+    static final int MODE_GUITAR = 7;
+    static final int MODE_MUSIC = 8;
+    static final int MODE_EDITING = 9;
+    static final int MODE_SOUND = 10;
+    static final int[] TITLES = {R.string.off, R.string.keyboard, R.string.drive, R.string.webcam, R.string.tablet,
+            R.string.games, R.string.gamepad, R.string.guitar, R.string.music, R.string.editing, R.string.sound};
+    /** The profiles of the modes with a screen of controls. */
+    private static final String[] FAMILIES = {null, null, null, null, null, "games", "gamepad", "guitar", "music",
+            "editing", null};
 
     static final String KEY_WRITABLE = "writable";
     static final String KEY_FRONT_CAMERA = "front_camera";
+    static final String KEY_WEBCAM_SOUND = "webcam_sound";
+    static final String KEY_XBOX = "xbox";
 
     private static final String ACTION_STOP = "stop";
     private static final String EXTRA_MODE = "mode";
@@ -47,6 +63,10 @@ public class UsbToolsService extends Service {
     /** For the screens of the app. Everything here is on the main thread. */
     interface Listener {
         void onUsbChanged();
+
+        /** From the music software. */
+        default void onMidi(byte[] data) {
+        }
     }
 
     private static final Handler sMain = new Handler(Looper.getMainLooper());
@@ -55,10 +75,14 @@ public class UsbToolsService extends Service {
     private static int sError;
 
     private UsbPort mPort;
-    private Webcam mWebcam;
+    private final Webcam[] mWebcams = new Webcam[2];
+    /** How many of them the PC sees. */
+    private int mCount;
+    private volatile Sound mSound;
+    private boolean mXbox;
     private PowerManager.WakeLock mWakeLock;
     /** Changes each time a mode ends. */
-    private int mStarts;
+    private volatile int mStarts;
     private int mMode;
     private int mLights;
     private boolean mPrecise;
@@ -113,6 +137,26 @@ public class UsbToolsService extends Service {
         return isKeyboard(getMode()) ? sService.mPort : null;
     }
 
+    /** The family of the profiles of a mode, or null when it has no screen of controls. */
+    static String getFamily(int mode) {
+        return FAMILIES[mode];
+    }
+
+    /** The port when the tablet is a screen of controls, or null. */
+    static UsbPort getSurface() {
+        return getFamily(getMode()) == null ? null : sService.mPort;
+    }
+
+    /** True when the PC sees a controller for Xbox. */
+    static boolean isXbox() {
+        return sService != null && sService.mXbox;
+    }
+
+    /** One when the USB port cannot do two webcams, for example with an older kernel. */
+    static int getWebcams() {
+        return sService == null ? 0 : sService.mCount;
+    }
+
     private static void changed() {
         if (sListener != null) {
             sListener.onUsbChanged();
@@ -153,10 +197,19 @@ public class UsbToolsService extends Service {
             end(R.string.error_start);
             return START_NOT_STICKY;
         }
-        if (isKeyboard(mode)) {
+        final SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(this);
+        if (isKeyboard(mode) || mode == MODE_GAMES) {
             mPort.startKeyboard(mode == MODE_TABLET);
-        } else if (mode == MODE_WEBCAM) {
-            mPort.startWebcam();
+        } else if (mode == MODE_GAMEPAD || mode == MODE_GUITAR) {
+            mPort.startController(mode == MODE_GUITAR, preferences.getBoolean(KEY_XBOX, true));
+        } else if (mode == MODE_MUSIC || mode == MODE_EDITING) {
+            mPort.startMidi();
+        } else if (mode == MODE_WEBCAM || mode == MODE_SOUND) {
+            final boolean sound = mode == MODE_SOUND || preferences.getBoolean(KEY_WEBCAM_SOUND, true);
+            if (sound) {
+                mSound = new Sound(mPort);
+            }
+            mPort.startWebcam(mode == MODE_WEBCAM, sound);
         } else if (!startDrive(intent.getData())) {
             end(R.string.error_file);
             return START_NOT_STICKY;
@@ -206,7 +259,8 @@ public class UsbToolsService extends Service {
         }
 
         @Override
-        public void onStarted() {
+        public void onStarted(int webcams) {
+            post(() -> mCount = webcams);
         }
 
         @Override
@@ -234,14 +288,65 @@ public class UsbToolsService extends Service {
         }
 
         @Override
-        public void onWebcam(int width, int height, int speed) {
+        public void onWebcam(int number, int width, int height, int speed) {
             post(() -> {
-                if (mWebcam == null) {
-                    mWebcam = new Webcam(mPort, getSystemService(WindowManager.class).getDefaultDisplay(),
-                            () -> post(() -> end(R.string.error_camera)));
+                if (mWebcams[0] == null) {
+                    for (int i = 0; i < mWebcams.length; i++) {
+                        mWebcams[i] = new Webcam(mPort, i, getSystemService(WindowManager.class).getDefaultDisplay(),
+                                () -> post(() -> end(R.string.error_camera)));
+                    }
+                    mWebcams[0].setOther(mWebcams[1]);
+                    mWebcams[1].setOther(mWebcams[0]);
                 }
-                mWebcam.show(PreferenceManager.getDefaultSharedPreferences(UsbToolsService.this)
-                        .getBoolean(KEY_FRONT_CAMERA, true), width, height, speed);
+                final boolean front = mCount > 1 ? number == 0 : PreferenceManager
+                        .getDefaultSharedPreferences(UsbToolsService.this).getBoolean(KEY_FRONT_CAMERA, true);
+                mWebcams[number].show(front, width, height, speed);
+            });
+        }
+
+        @Override
+        public void onSoundUsed(int used) {
+            post(() -> {
+                if (mSound != null) {
+                    mSound.setUsed(used);
+                }
+            });
+        }
+
+        /** Not on the main thread: a hundred times each second. */
+        @Override
+        public void onSound(byte[] data) {
+            final Sound sound = mSound;
+            if (sound != null && mStart == mStarts) {
+                sound.play(data);
+            }
+        }
+
+        @Override
+        public void onController(boolean xbox) {
+            post(() -> mXbox = xbox);
+        }
+
+        @Override
+        public void onRumble(int heavy, int light) {
+            sMain.post(() -> {
+                final Vibrator vibrator = getSystemService(Vibrator.class);
+                final int strength = Math.max(heavy, light);
+                if (mStart != mStarts || strength == 0) {
+                    vibrator.cancel();
+                } else {
+                    // The game says when it stops, but it may crash
+                    vibrator.vibrate(VibrationEffect.createOneShot(5000, strength));
+                }
+            });
+        }
+
+        @Override
+        public void onMidi(byte[] data) {
+            sMain.post(() -> {
+                if (mStart == mStarts && sListener != null) {
+                    sListener.onMidi(data);
+                }
             });
         }
 
@@ -252,14 +357,13 @@ public class UsbToolsService extends Service {
     }
 
     private Notification getNotification() {
-        final int[] titles = {R.string.app_name, R.string.keyboard, R.string.drive, R.string.webcam, R.string.tablet};
         final PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, UsbToolsActivity.class),
                 PendingIntent.FLAG_UPDATE_CURRENT);
         final PendingIntent stop = PendingIntent.getService(this, 0,
                 new Intent(this, UsbToolsService.class).setAction(ACTION_STOP), PendingIntent.FLAG_UPDATE_CURRENT);
         return new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_usb)
-                .setContentTitle(getString(titles[mMode]))
+                .setContentTitle(getString(mMode == MODE_OFF ? R.string.app_name : TITLES[mMode]))
                 .setContentText(getString(mConnected ? R.string.connected : R.string.waiting))
                 .setContentIntent(open)
                 .setOngoing(true)
@@ -270,9 +374,18 @@ public class UsbToolsService extends Service {
 
     private void close() {
         mStarts++;
-        if (mWebcam != null) {
-            mWebcam.close();
-            mWebcam = null;
+        for (int i = 0; i < mWebcams.length; i++) {
+            if (mWebcams[i] != null) {
+                mWebcams[i].close();
+                mWebcams[i] = null;
+            }
+        }
+        if (mSound != null) {
+            mSound.close();
+            mSound = null;
+        }
+        if (mMode == MODE_GAMEPAD || mMode == MODE_GUITAR) {
+            getSystemService(Vibrator.class).cancel();
         }
         if (mPort != null) {
             mPort.close();
@@ -285,6 +398,8 @@ public class UsbToolsService extends Service {
         mConnected = false;
         mLights = 0;
         mPrecise = false;
+        mXbox = false;
+        mCount = 0;
     }
 
     private void end(int error) {

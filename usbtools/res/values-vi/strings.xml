@@ -2,7 +2,6 @@
 <!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
 <resources>
     <string name="app_name">Công cụ USB</string>
-    <string name="app_summary">Dùng máy tính bảng làm bàn phím, ổ đĩa hoặc webcam cho PC</string>
     <string name="off">Đang tắt</string>
     <string name="off_summary">Chọn nội dung PC sẽ thấy rồi cắm cáp USB</string>
     <string name="keyboard">Bàn phím và chuột</string>
@@ -13,7 +12,6 @@
     <string name="writable">Cho phép PC ghi</string>
     <string name="writable_summary">PC có thể thay đổi tệp. Tệp ISO vẫn chỉ đọc</string>
     <string name="webcam">Webcam</string>
-    <string name="webcam_summary">PC thấy hình ảnh của máy ảnh, không có âm thanh</string>
     <string name="front_camera">Máy ảnh trước</string>
     <string name="connected">PC đang dùng máy tính bảng</string>
     <string name="waiting">Đang chờ PC</string>

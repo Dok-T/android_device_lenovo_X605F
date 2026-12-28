@@ -1,4 +1,4 @@
-# USB daemon of the X605FUsbTools app (usbtools/): the tablet as a keyboard, a drive or a webcam for a PC
+# USB daemon of the X605FUsbTools app (usbtools/): the tablet as a keyboard, a controller, a drive, a webcam... for a PC
 type x605f_usbd, domain, coredomain, mlstrustedsubject;
 type x605f_usbd_exec, system_file_type, exec_type, file_type;
 type x605f_usbd_socket, file_type, coredomain_socket, mlstrustedobject;
@@ -17,7 +17,11 @@ r_dir_file(x605f_usbd, sysfs_type)
 allow x605f_usbd device:dir r_dir_perms;
 allow x605f_usbd hidg_device:chr_file rw_file_perms;
 allow x605f_usbd video_device:chr_file rw_file_perms;
-# The touchpad. init makes and mounts it (x605f_usbd.rc)
+# The microphone, the speakers and the MIDI port that the gadget adds. SELinux cannot tell them from the ones of the
+# tablet: the daemon looks for the name of the card
+allow x605f_usbd audio_device:dir r_dir_perms;
+allow x605f_usbd audio_device:chr_file rw_file_perms;
+# The touchpad and the controller for Xbox. init makes and mounts them (x605f_usbd.rc)
 allow x605f_usbd functionfs:dir search;
 allow x605f_usbd functionfs:file rw_file_perms;
 

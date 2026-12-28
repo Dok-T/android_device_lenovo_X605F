@@ -32,6 +32,12 @@ final class Webcam {
             super(256 * 1024);
         }
 
+        /** The daemon wants the number of the webcam before the picture. */
+        void start(int number) {
+            reset();
+            write(number);
+        }
+
         byte[] getArray() {
             return buf;
         }
@@ -46,35 +52,65 @@ final class Webcam {
     private final Handler mHandler;
     private final Jpeg mJpeg = new Jpeg();
     private final UsbPort mPort;
+    private final int mNumber;
     private final Display mDisplay;
     private final Runnable mOnLost;
     private final Camera.CameraInfo mInfo = new Camera.CameraInfo();
     private SurfaceTexture mTexture;
     private Camera mCamera;
     private int mQuality;
+    /** The other camera: the tablet may not be able to use both at once. */
+    private Webcam mOther;
+    /** True while the pictures come. */
+    private volatile boolean mRunning;
+    /** The other camera has the place: try again when it stops. */
+    private Runnable mLater;
 
     /** One for all the sizes that the PC asks: two of them would take the camera from each other. */
-    Webcam(UsbPort port, Display display, Runnable onLost) {
+    Webcam(UsbPort port, int number, Display display, Runnable onLost) {
         mPort = port;
+        mNumber = number;
         mDisplay = display;
         mOnLost = onLost;
         mThread.start();
         mHandler = new Handler(mThread.getLooper());
     }
 
+    void setOther(Webcam other) {
+        mOther = other;
+    }
+
     /** The PC opens the webcam, or closes it when all is 0. Only its last word counts. */
     void show(boolean front, int width, int height, int speed) {
         mHandler.removeCallbacksAndMessages(null);
         if (width == 0) {
-            mHandler.post(this::pause);
+            mHandler.post(() -> {
+                mLater = null;
+                pause();
+                if (mOther != null) {
+                    mOther.wake();
+                }
+            });
             mHandler.postDelayed(this::release, RELEASE_DELAY);
         } else {
             mHandler.post(() -> open(front, width, height, speed, TRIES));
         }
     }
 
+    /** The other camera stopped. */
+    private void wake() {
+        mHandler.post(() -> {
+            final Runnable later = mLater;
+            mLater = null;
+            if (later != null) {
+                later.run();
+            }
+        });
+    }
+
     private void open(boolean front, int width, int height, int speed, int tries) {
         final int facing = front ? Camera.CameraInfo.CAMERA_FACING_FRONT : Camera.CameraInfo.CAMERA_FACING_BACK;
+        mLater = null;
         try {
             pause();
             if (mCamera != null && mInfo.facing != facing) {
@@ -104,7 +140,11 @@ final class Webcam {
 
     private void retry(boolean front, int width, int height, int speed, int tries) {
         release();
-        if (tries == 0) {
+        if (mOther != null && mOther.mRunning) {
+            // The one that the PC opened last films. Without this, they would take the place from each other for ever
+            Log.w(TAG, "webcam " + mNumber + ": the tablet films with the other camera");
+            mLater = () -> open(front, width, height, speed, TRIES);
+        } else if (tries == 0) {
             mOnLost.run();
         } else {
             mHandler.postDelayed(() -> open(front, width, height, speed, tries), RETRY_DELAY);
@@ -150,6 +190,7 @@ final class Webcam {
             camera.addCallbackBuffer(data);
         });
         mCamera.startPreview();
+        mRunning = true;
     }
 
     private void send(byte[] data, int width, int height, Camera.CameraInfo info) {
@@ -157,10 +198,10 @@ final class Webcam {
             turn(data, width * height);
         }
         final Rect all = new Rect(0, 0, width, height);
-        mJpeg.reset();
+        mJpeg.start(mNumber);
         new YuvImage(data, ImageFormat.NV21, width, height, null).compressToJpeg(all, mQuality, mJpeg);
         // The daemon tells the PC that a picture never has more than one byte for each point
-        if (mJpeg.size() > width * height) {
+        if (mJpeg.size() - 1 > width * height) {
             mQuality = Math.max(mQuality - 10, 10);
             return;
         }
@@ -207,6 +248,7 @@ final class Webcam {
     }
 
     private void pause() {
+        mRunning = false;
         if (mCamera != null) {
             mCamera.setPreviewCallbackWithBuffer(null);
             mCamera.stopPreview();

@@ -1,6 +1,6 @@
 # USB tools: the tablet as a USB device for a PC
 
-State: tested on a PC, never on the tablet. Needs the 4.19 kernel, r48 or later for the webcam and for images above 2.3 GB.
+State: the keyboard, the mouse and the webcam with the front camera work on the tablet. The rest is only tested on a PC. Needs the 4.19 kernel, r48 or later for the webcam and for images above 2.3 GB. Two webcams at once and the controller for Xbox need three patches that no published kernel has yet: without them the daemon starts one webcam, and a common USB controller.
 
 part | path
 ----:|:----
@@ -34,17 +34,27 @@ from the application | data | effect
 `P` | 28 bytes | touchpad: 5 fingers (state, x, y), time in 100 µs, number of fingers
 `G` | 7 bytes | pen: state (1 draws, 2 button, 4 eraser, 8 erases, 16 near), x and y from 0 to 32767, pressure from 0 to 1023
 `D` | 2 bytes and a file descriptor (`SCM_RIGHTS`) | start the drive. First byte: 1 for a CD drive. Second byte: 1 to let the PC write
-`V` | none | start the webcam
-`F` | one JPEG, 1 MiB at most | one picture
+`V` | 1 byte | start 1: the two webcams, 2: the microphone and the speakers, 3: both
+`F` | number of the webcam (0 front, 1 back) and one JPEG, 1 MiB at most | one picture
+`A` | sound, 48 kHz, 16 bits, one channel | what the microphone hears
+`J` | 2 bytes | start a game controller. First byte: 1 for a gamepad, 7 for a guitar. Second byte: 1 to be one for Xbox 360
+`X` | 12 bytes | state of the controller: buttons, triggers, sticks, in the order of a report of Xbox 360
+`Y` | none | start the MIDI controller, with the keyboard and the mouse
+`I` | MIDI bytes | to the PC
 
 to the application | data | meaning
 ------------------:|:-----|:-------
-`O` | none | started
+`O` | 1 byte | started, with this number of webcams
 `E` | text | did not start
 `S` | 1 byte | 1 when the PC has configured the device (`/sys/class/udc/*/state`)
 `L` | 1 byte | keyboard lights: 1 num lock, 2 caps lock, 4 scroll lock
 `T` | 1 byte | 1 when the PC reads the fingers of the touchpad itself, 0 when it only knows a mouse
-`R` | 6 bytes | the PC opens the webcam: width, height, pictures per second. All 0 when it closes it
+`R` | 7 bytes | the PC opens a webcam: number, width, height, pictures per second. The last six are 0 when it closes it
+`Q` | 1 byte | 1: the PC listens to the microphone, 2: it plays something, 3: both
+`A` | sound, 48 kHz, 16 bits, two channels | what the PC plays
+`X` | 1 byte | 1 when the controller is one for Xbox 360, 0 when it is a common one
+`U` | 2 bytes | the game wants the controller to shake: heavy motor, light motor
+`I` | MIDI bytes | from the PC, such as the positions of the faders
 
 ## What the PC sees
 
@@ -55,7 +65,12 @@ tool | product | function | details
 keyboard, touchpad and mouse | `0x0107` | `hid.0`, `hid.1`, `ffs.x605f` | keyboard and mouse with the HID boot protocol, no OUT endpoint, as a common keyboard: a BIOS expects that. The touchpad is a Windows Precision Touchpad
 graphics tablet | `0x0108` | `hid.2`, `hid.0` | an external pen (HID digitizer): position, 1024 levels of pressure, button, eraser. With a keyboard for the shortcuts
 drive | `0x0105` | `mass_storage.0` | CD drive, or removable disk, read-only unless asked
-webcam | `0x0106` | `uvc.0` | UVC 1.0, MJPEG, 1280x720 and 640x480, 30, 20 and 10 pictures per second, no sound
+one webcam, alone or with sound | `0x0106`, `0x010f` | `uvc.0`, `uac2.0` | UVC 1.0, MJPEG, 1280x720 and 640x480, 30, 20 and 10 pictures per second
+two webcams, alone or with sound | `0x010d`, `0x010e` | `uvc.0`, `uvc.1`, `uac2.0` | "TB-X605F front" and "TB-X605F back"
+microphone and speakers | `0x0110` | `uac2.0` | UAC2, 48 kHz, 16 bits: microphone in mono, speakers in stereo
+controller for Xbox 360 | `0x0109` | `ffs.x605f_pad` | the interface of the controller of Microsoft, with vibration. Windows finds its driver by the name `XUSB10`
+common controller | `0x010a`, `0x010b` for a guitar | `hid.3` | HID gamepad
+MIDI controller | `0x010c` | `midi.0`, `hid.0`, `hid.1` | one MIDI port each way, with a keyboard and a mouse for the programs without MIDI
 
 - **Keyboard**: US, UK, French, German and Spanish layouts. A lost key release would repeat a key for ever, so the daemon waits up to 100 ms for the PC to take each report, and releases all keys at the end.
 - **Touchpad**: the PC gets the position of each finger, up to 5, and makes the gestures itself, as with the touchpad of a laptop. It asks for that with HID feature reports, which the `f_hid` driver of the kernel cannot answer: the daemon answers them itself through FunctionFS. `init` mounts its files, because SELinux keeps `mount` for it. If the PC never asks (a BIOS, an old system), the application makes the gestures: taps with 1, 2 or 3 fingers, scrolling both ways, zoom (Ctrl and wheel), and Windows shortcuts for 3 fingers.
@@ -64,11 +79,23 @@ webcam | `0x0106` | `uvc.0` | UVC 1.0, MJPEG, 1280x720 and 640x480, 30, 20 and 1
 - **Drive**: the application opens the file and passes the descriptor. The daemon gives `/proc/self/fd/N` to the kernel, so it needs no path. An ISO without the start code of a disk (bytes `55 AA` at 510), like the ones of Windows, is shown as a CD drive. The others, Linux images among them, are shown as a USB drive, which works on more computers. A CD needs 600 KiB at least.
 - **Webcam**: the application takes the pictures with the Camera API 1 and compresses them (JPEG, quality 80 at first). The daemon answers the UVC questions: format negotiation, automatic exposure and brightness. A PC that changes the size closes the webcam and opens it again at once: the application keeps the camera for one more second, and tries again for 10 seconds if another application has it. The kernel offers UVC 1.5 by default, whose answers are longer than ours: a Linux PC then refuses the webcam, so the daemon writes `0x0100` in `bcdUVC`.
 
+- **Two webcams**: the PC lists both cameras. If the hardware refuses two at once, the last one that the PC opens films. The daemon tries everything first, then without sound, then with one webcam: how much the USB controller of the tablet has room for is not measured yet.
+- **Sound**: the PC hears the microphone, and plays on the speakers of the tablet or on what is plugged into it. The application records and plays, the daemon passes the sound to the sound card of the gadget. SELinux cannot tell this card from the one of the tablet: the daemon looks for its name.
+- **Controller for Xbox 360**: most games only know this one. It does not take a number of Microsoft: Windows accepts the name `XUSB10` instead ([Microsoft OS descriptors](https://learn.microsoft.com/en-us/windows-hardware/drivers/usbcon/microsoft-defined-usb-descriptors)). A Linux PC only looks at the number: switch "Xbox 360 controller" off there. Not tested with Windows.
+- **Tilt**: the tablet has an accelerometer and no gyroscope. The angle for the wheel of a car and for Star Power comes from gravity.
+- **MIDI**: mixers in the Mackie Control protocol (Ableton Live, FL Studio, Logic, Cubase, Studio One, Bitwig, Reaper, Premiere Pro, Audition) and HUI (Pro Tools), with the names, meters and faders that the program sends. Final Cut Pro, Photoshop, Lightroom and After Effects have no MIDI of their own: these profiles send keyboard shortcuts.
+
+## Profiles
+
+Games, gamepads, guitars, music and editing use the same screen: buttons, sticks, faders, knobs, wheels, pads, piano keys, touchpad. [`res/raw/profiles.txt`](../usbtools/res/raw/profiles.txt) has the 33 profiles of the application. Each one can be copied and changed on the tablet: move and resize the controls on a grid of 64 x 40, change their name, colour and action, add and remove some. Actions are keys, a place on the keyboard whatever its layout (`pos:1a` is W on a US keyboard and Z on a French one), mouse, controller, MIDI notes and controls, and the functions of a mixer. A button can hold, toggle, or go through several states.
+
 ## Kernel defects found by the test, fixed in r48
 
 - Removing our gadget also removed the device that Android watches (`android0`), because all of them have the number 0:0. Details in the [kernel documentation](https://github.com/Dok-T/android_kernel_lenovo_X605F/blob/4.19/docs/usb.md).
 - The webcam announced 20 camera controls that nothing answers.
 - An emulated CD stopped at 2.3 GB.
+
+Found later, fixed by patches that are not published yet: two webcams crash the kernel (the groups of configfs are shared, solved in Linux 4.20), both have the same name (solved in Linux 5.19), and FunctionFS refuses the 17-byte descriptor of the controller for Xbox 360.
 
 ## Test
 
@@ -81,9 +108,11 @@ device | udev | libinput
 graphics tablet | `ID_INPUT_TABLET=1`, 217 x 135 mm | capability `tablet`: pen near, tip, pressure, button, eraser
 touchpad | `ID_INPUT_TOUCHPAD=1` | tap with 1 and 2 fingers, swipe with 3 and 4 fingers
 
+The new modes have their own checks, 0 failure: both controllers with vibration, MIDI both ways, two webcams at once, sound both ways without a gap on the way to the speakers, sound and picture together.
+
 Not tested with Windows.
 
-`dummy_hcd` has no isochronous transfer: the test adds them to a private copy, never to this kernel. The application has 16 Robolectric tests, on SDK 28 and 29.
+`dummy_hcd` has no isochronous transfer: the test adds them to a private copy, never to this kernel. The application has 29 Robolectric tests, on SDK 28 and 29.
 
 ## Look for a problem
 

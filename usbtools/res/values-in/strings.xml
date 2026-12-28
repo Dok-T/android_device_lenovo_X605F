@@ -2,7 +2,6 @@
 <!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
 <resources>
     <string name="app_name">Alat USB</string>
-    <string name="app_summary">Gunakan tablet sebagai keyboard, drive, atau webcam untuk PC</string>
     <string name="off">Nonaktif</string>
     <string name="off_summary">Pilih yang akan dilihat PC, lalu sambungkan kabel USB</string>
     <string name="keyboard">Keyboard dan mouse</string>
@@ -13,7 +12,6 @@
     <string name="writable">Izinkan PC menulis</string>
     <string name="writable_summary">PC dapat mengubah file. File ISO tetap hanya baca</string>
     <string name="webcam">Webcam</string>
-    <string name="webcam_summary">PC melihat gambar kamera, tanpa suara</string>
     <string name="front_camera">Kamera depan</string>
     <string name="connected">PC menggunakan tablet</string>
     <string name="waiting">Menunggu PC</string>
