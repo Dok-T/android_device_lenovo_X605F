@@ -33,20 +33,21 @@ function 8953_sched_dcvs_eas()
         #governor settings
         echo 1 > /sys/devices/system/cpu/cpu0/online
         echo "schedutil" > /sys/devices/system/cpu/cpufreq/policy0/scaling_governor
-        echo 0 > /sys/devices/system/cpu/cpufreq/policy0/schedutil/up_rate_limit_us
-        echo 0 > /sys/devices/system/cpu/cpufreq/policy0/schedutil/down_rate_limit_us
+        #the device tree of msm8953 has no qcom,governor-per-policy: the tunables are global
+        echo 0 > /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us
+        echo 0 > /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us
         #set the hispeed_freq
-        echo 1401600 > /sys/devices/system/cpu/cpufreq/policy0/schedutil/hispeed_freq
+        echo 1401600 > /sys/devices/system/cpu/cpufreq/schedutil/hispeed_freq
         #default value for hispeed_load is 90, for 8953 and sdm450 it should be 85
-        echo 85 > /sys/devices/system/cpu/cpufreq/policy0/schedutil/hispeed_load
-        echo 0 > /sys/devices/system/cpu/cpufreq/policy0/schedutil/pl
-        echo 0 > /sys/devices/system/cpu/cpufreq/policy0/schedutil/rtg_boost_freq
+        echo 85 > /sys/devices/system/cpu/cpufreq/schedutil/hispeed_load
+        echo 0 > /sys/devices/system/cpu/cpufreq/schedutil/pl
+        echo 0 > /sys/devices/system/cpu/cpufreq/schedutil/rtg_boost_freq
 
         echo 652800 > /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq
 
         #input boost params
-        echo 1401600 > /sys/module/cpu_boost/parameters/input_boost_freq
-        echo 40 > /sys/module/cpu_boost/parameters/input_boost_ms
+        echo 1401600 > /sys/devices/system/cpu/cpu_boost/input_boost_freq
+        echo 40 > /sys/devices/system/cpu/cpu_boost/input_boost_ms
 
         # sched_load_boost as -6 is equivalent to target load as 85. It is per cpu tunable.
         echo -6 >  /sys/devices/system/cpu/cpu0/sched_load_boost
