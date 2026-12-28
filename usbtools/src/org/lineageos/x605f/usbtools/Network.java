@@ -39,7 +39,7 @@ abstract class Network extends Remote {
     private Handler mSend;
     private volatile Thread mReader;
     private volatile boolean mStarted;
-    private volatile Closeable mLink;
+    private Closeable mLink;
     private boolean mConnected;
     private String mError;
 
@@ -89,10 +89,13 @@ abstract class Network extends Remote {
             return;
         }
         mStarted = false;
-        mReader.interrupt();
-        mReader = null;
+        final Closeable link;
+        synchronized (this) {
+            mReader.interrupt();
+            mReader = null;
+            link = mLink;
+        }
         // What was sent before, a button that goes up for example, still goes out
-        final Closeable link = mLink;
         mSend.post(() -> close(link));
         mSender.quitSafely();
         mConnected = false;
@@ -100,12 +103,14 @@ abstract class Network extends Remote {
 
     /** The one that {@link #stop} closes: only that ends a read. */
     final void setLink(Closeable link) throws IOException {
-        if (Thread.currentThread() == mReader) {
-            mLink = link;
-        } else {
-            link.close();
-            throw new IOException("stopped");
+        synchronized (this) {
+            if (Thread.currentThread() == mReader) {
+                mLink = link;
+                return;
+            }
         }
+        link.close();
+        throw new IOException("stopped");
     }
 
     private static void close(Closeable link) {

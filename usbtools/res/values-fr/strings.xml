@@ -57,6 +57,7 @@
     <string name="mac_summary">Les raccourcis utilisent Cmd au lieu de Ctrl</string>
     <string name="webcam_info">Le PC voit la caméra avant et la caméra arrière</string>
     <string name="webcam_one">Une seule webcam : ce noyau ou ce port USB ne peut pas en faire deux</string>
+    <string name="webcam_silent">Pas de son : le micro et les haut-parleurs n\'ont pas démarré</string>
     <string name="webcam_sound">Avec le micro et les haut-parleurs</string>
     <string name="back_camera">Caméra arrière</string>
     <string name="switch_camera">Changer de caméra</string>

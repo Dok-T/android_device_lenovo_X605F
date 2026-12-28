@@ -9,6 +9,7 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.preference.ListPreference;
@@ -179,10 +180,12 @@ public class UsbToolsFragment extends PreferenceFragment implements UsbToolsServ
         mCamera.setEnabled(webcams != 2);
         mCamera.setSummary(webcams == 2 ? R.string.camera_on_pc
                 : UsbToolsService.isFrontCamera(getActivity()) ? R.string.front_camera : R.string.back_camera);
-        final boolean two = PreferenceManager.getDefaultSharedPreferences(getActivity())
-                .getBoolean(UsbToolsService.KEY_TWO_WEBCAMS, true);
-        mSummaries[UsbToolsService.MODE_WEBCAM] = getString(!two ? R.string.webcam_single
-                : webcams == 1 ? R.string.webcam_one : R.string.webcam_info);
+        final SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(getActivity());
+        final String info = getString(!preferences.getBoolean(UsbToolsService.KEY_TWO_WEBCAMS, true)
+                ? R.string.webcam_single : webcams == 1 ? R.string.webcam_one : R.string.webcam_info);
+        final boolean silent = webcams > 0 && !UsbToolsService.hasSound()
+                && preferences.getBoolean(UsbToolsService.KEY_WEBCAM_SOUND, true);
+        mSummaries[UsbToolsService.MODE_WEBCAM] = silent ? info + "\n" + getString(R.string.webcam_silent) : info;
         for (int i = 1; i < KEYS.length; i++) {
             final CharSequence summary = mSummaries[i];
             findPreference(KEYS[i]).setSummary(i == mode ? getString(R.string.active, summary) : summary);

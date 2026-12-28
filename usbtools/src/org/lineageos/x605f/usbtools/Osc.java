@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
@@ -29,6 +30,8 @@ final class Osc extends Network {
     static final int OWN_PORT = 9000;
     private static final String PREFIX = "osc:";
     private static final int SILENCE_MS = 5000;
+    /** Bundles in a bundle. The programs send one, or two. */
+    private static final int MAX_DEPTH = 8;
 
     /** The first messages tell the program what we want to know. */
     private final String[] mFirst;
@@ -153,18 +156,25 @@ final class Osc extends Network {
         return new String(text.toByteArray(), StandardCharsets.UTF_8);
     }
 
-    /** Only the first number and the first text of a message count. */
     void onPacket(byte[] data, int from, int size) throws IOException {
+        onPacket(data, from, size, 0);
+    }
+
+    /** Only the first number and the first text of a message count. */
+    private void onPacket(byte[] data, int from, int size, int depth) throws IOException {
         final DataInputStream in = new DataInputStream(new ByteArrayInputStream(data, from, size));
         final String path = readText(in);
         if (path.equals("#bundle")) {
+            if (depth == MAX_DEPTH) {
+                return;
+            }
             for (int at = from + 16; at + 4 <= from + size;) {
                 final int length = (data[at] & 0xff) << 24 | (data[at + 1] & 0xff) << 16 | (data[at + 2] & 0xff) << 8
                         | data[at + 3] & 0xff;
                 if (length <= 0 || length > from + size - at - 4) {
                     return;
                 }
-                onPacket(data, at + 4, length);
+                onPacket(data, at + 4, length, depth + 1);
                 at += 4 + length;
             }
             return;
@@ -239,8 +249,11 @@ final class Osc extends Network {
 
     @Override
     void read() throws IOException {
-        try (DatagramSocket socket = new DatagramSocket(OWN_PORT)) {
+        try (DatagramSocket socket = new DatagramSocket(null)) {
             setLink(socket);
+            // The link of the page before may still be on its way out
+            socket.setReuseAddress(true);
+            socket.bind(new InetSocketAddress(OWN_PORT));
             mAddress = InetAddress.getByName(mHost);
             mSocket = socket;
             socket.setSoTimeout(SILENCE_MS);
