@@ -1,0 +1,27 @@
+Date: Mon, 28 Dec 2026 20:45:00 +0000
+Subject: [PATCH] Do not wait twice for the event thread
+
+Pwr_Down() waits for the event thread and keeps its identifier. TurnOff() then
+deletes the object, and the destructor waits for the same thread again. Bionic
+stops an application that joins a thread that is gone ("invalid pthread_t passed
+to pthread_join"): FM radio crashed each time it was turned off. The failure path
+of Pwr_Up() had the same mistake.
+---
+--- a/FmRadioController.cpp
++++ b/FmRadioController.cpp
+@@ -267,6 +267,7 @@ exit:
+ close_fd:
+     event_listener_canceled = true;
+     pthread_join(event_listener_thread, NULL);
++    event_listener_thread = 0;
+     if (strcmp(value, "rome") != 0) {
+         ret = FmIoctlsInterface::close_fm_patch_dl();
+         if (ret != FM_SUCCESS) {
+@@ -298,6 +299,7 @@ int FmRadioController ::Pwr_Down()
+         ALOGD("%s, event_listener_thread cancelled\n", __func__);
+         event_listener_canceled = true;
+         pthread_join(event_listener_thread, NULL);
++        event_listener_thread = 0;
+     }
+     if (strcmp(value, "rome") != 0) {
+         ret = FmIoctlsInterface::close_fm_patch_dl();
