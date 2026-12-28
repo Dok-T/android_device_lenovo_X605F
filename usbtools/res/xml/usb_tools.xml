@@ -12,6 +12,32 @@
         android:title="@string/stop"
         android:enabled="false" />
 
+    <PreferenceCategory android:title="@string/group_beside">
+
+        <SwitchPreference
+            android:key="with_webcam"
+            android:title="@string/with_webcam"
+            android:defaultValue="false" />
+
+        <SwitchPreference
+            android:key="with_sound"
+            android:title="@string/with_sound"
+            android:defaultValue="false" />
+
+        <SwitchPreference
+            android:key="with_drive"
+            android:title="@string/with_drive"
+            android:summary="@string/with_drive_summary"
+            android:defaultValue="false" />
+
+        <SwitchPreference
+            android:key="with_screen"
+            android:title="@string/with_screen"
+            android:summary="@string/with_screen_summary"
+            android:defaultValue="false" />
+
+    </PreferenceCategory>
+
     <PreferenceCategory android:title="@string/group_write">
 
         <Preference
@@ -103,6 +129,24 @@
             android:key="sound"
             android:title="@string/sound"
             android:summary="@string/sound_summary" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/screen">
+
+        <Preference
+            android:key="screen"
+            android:title="@string/screen"
+            android:summary="@string/screen_summary" />
+
+        <Preference
+            android:key="open_viewer"
+            android:title="@string/open_viewer"
+            android:summary="@string/open_viewer_summary" />
+
+        <Preference
+            android:key="screen_help"
+            android:title="@string/screen_help" />
 
     </PreferenceCategory>
 

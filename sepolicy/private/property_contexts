@@ -1,0 +1,2 @@
+# State of the USB port, set by x605f_usbd
+vendor.x605f.usb_mode    u:object_r:x605f_usb_prop:s0

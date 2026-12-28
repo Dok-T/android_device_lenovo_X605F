@@ -38,7 +38,7 @@ public class MediaWidget extends AppWidgetProvider {
     }
 
     private static RemoteViews getViews(Context context) {
-        final boolean active = UsbToolsService.getMode() == UsbToolsService.MODE_SOUND;
+        final boolean active = UsbToolsService.hasSound();
         final RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.media_widget);
         views.setTextViewText(R.id.state, context.getString(!active ? R.string.media_start
                 : UsbToolsService.isPcConnected() ? R.string.connected : R.string.waiting));

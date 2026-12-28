@@ -3,6 +3,7 @@ type x605f_usbd, domain, coredomain, mlstrustedsubject;
 type x605f_usbd_exec, system_file_type, exec_type, file_type;
 type x605f_usbd_socket, file_type, coredomain_socket, mlstrustedobject;
 type hidg_device, dev_type;
+type x605f_usb_prop, property_type;
 
 init_daemon_domain(x605f_usbd)
 
@@ -24,6 +25,19 @@ allow x605f_usbd audio_device:chr_file rw_file_perms;
 # The touchpad and the controller for Xbox. init makes and mounts them (x605f_usbd.rc)
 allow x605f_usbd functionfs:dir search;
 allow x605f_usbd functionfs:file rw_file_perms;
+
+# The network of the cable, for the second screen: its name, its address, its route and a small DHCP server
+net_domain(x605f_usbd)
+allow x605f_usbd self:capability { net_admin net_raw net_bind_service };
+allow x605f_usbd self:netlink_route_socket nlmsg_write;
+allowxperm x605f_usbd self:udp_socket ioctl { SIOCSIFNAME SIOCSIFADDR SIOCSIFNETMASK SIOCSIFFLAGS };
+
+# ADB cannot work without its USB port: the daemon tells init to stop it (x605f_usbd.rc), but not when it also works
+# over the network
+set_prop(x605f_usbd, x605f_usb_prop)
+get_prop(x605f_usbd, system_radio_prop)
+get_prop(x605f_usbd, exported_system_radio_prop)
+get_prop(x605f_usbd, shell_prop)
 
 # The app chooses what to start, and opens the file of the drive. SELinux keeps the other apps out
 unix_socket_connect(platform_app, x605f_usbd, x605f_usbd)
