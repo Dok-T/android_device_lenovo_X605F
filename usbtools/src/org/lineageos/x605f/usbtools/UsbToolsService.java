@@ -13,6 +13,7 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.drawable.Icon;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.IBinder;
@@ -56,6 +57,8 @@ public class UsbToolsService extends Service {
     static final String KEY_WEBCAM_SOUND = "webcam_sound";
     static final String KEY_XBOX = "xbox";
 
+    static final String ACTION_MEDIA = "media";
+    static final String EXTRA_KEY = "key";
     private static final String ACTION_STOP = "stop";
     private static final String ACTION_CAMERA = "camera";
     private static final String EXTRA_MODE = "mode";
@@ -99,6 +102,17 @@ public class UsbToolsService extends Service {
                 .putExtra(EXTRA_MODE, mode)
                 .setData(file)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION));
+    }
+
+    /** The same, for a button outside of the app. */
+    static PendingIntent getStartIntent(Context context, int mode) {
+        return PendingIntent.getForegroundService(context, 0, new Intent(context, UsbToolsService.class)
+                .putExtra(EXTRA_MODE, mode), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    static PendingIntent getStopIntent(Context context) {
+        return PendingIntent.getForegroundService(context, 0, new Intent(context, UsbToolsService.class)
+                .setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
     static void stop() {
@@ -213,6 +227,12 @@ public class UsbToolsService extends Service {
             switchCamera(this);
             return START_NOT_STICKY;
         }
+        if (intent != null && ACTION_MEDIA.equals(intent.getAction()) && mMode != MODE_OFF) {
+            if (mMode == MODE_SOUND) {
+                mPort.sendMedia(intent.getIntExtra(EXTRA_KEY, 0));
+            }
+            return START_NOT_STICKY;
+        }
         // Android asks for the notification each time, even when the service stops at once
         final int mode = intent == null ? MODE_OFF : intent.getIntExtra(EXTRA_MODE, MODE_OFF);
         if (mode == MODE_OFF) {
@@ -249,6 +269,7 @@ public class UsbToolsService extends Service {
         }
         mWakeLock.acquire();
         changed();
+        MediaWidget.update(this);
         return START_NOT_STICKY;
     }
 
@@ -311,6 +332,7 @@ public class UsbToolsService extends Service {
             post(() -> {
                 mConnected = connected;
                 getSystemService(NotificationManager.class).notify(1, getNotification());
+                MediaWidget.update(UsbToolsService.this);
             });
         }
 
@@ -398,16 +420,23 @@ public class UsbToolsService extends Service {
     private Notification getNotification() {
         final PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, UsbToolsActivity.class),
                 PendingIntent.FLAG_UPDATE_CURRENT);
-        final PendingIntent stop = PendingIntent.getService(this, 0,
-                new Intent(this, UsbToolsService.class).setAction(ACTION_STOP), PendingIntent.FLAG_UPDATE_CURRENT);
         final Notification.Builder builder = new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_usb)
                 .setContentTitle(getString(mMode == MODE_OFF ? R.string.app_name : TITLES[mMode]))
                 .setContentText(getString(mConnected ? R.string.connected : R.string.waiting))
                 .setContentIntent(open)
                 .setOngoing(true)
-                .setShowWhen(false)
-                .addAction(new Notification.Action.Builder(null, getString(R.string.stop), stop).build());
+                .setShowWhen(false);
+        if (mMode == MODE_SOUND) {
+            // The template of a music player shows the icons
+            builder.setStyle(new Notification.MediaStyle().setShowActionsInCompactView(0, 1, 2))
+                    .addAction(getMediaAction(R.drawable.ic_previous, R.string.media_previous, MediaKeys.PREVIOUS))
+                    .addAction(getMediaAction(R.drawable.ic_play_pause, R.string.media_play, MediaKeys.PLAY_PAUSE))
+                    .addAction(getMediaAction(R.drawable.ic_next, R.string.media_next, MediaKeys.NEXT))
+                    .addAction(getMediaAction(R.drawable.ic_mute, R.string.media_mute, MediaKeys.MUTE));
+        }
+        builder.addAction(new Notification.Action.Builder(Icon.createWithResource(this, R.drawable.ic_power),
+                getString(R.string.stop), getStopIntent(this)).build());
         if (mMode == MODE_WEBCAM && mCount == 1) {
             // To change it without leaving the screen of another app
             final PendingIntent camera = PendingIntent.getService(this, 0,
@@ -415,6 +444,11 @@ public class UsbToolsService extends Service {
             builder.addAction(new Notification.Action.Builder(null, getString(R.string.switch_camera), camera).build());
         }
         return builder.build();
+    }
+
+    private Notification.Action getMediaAction(int icon, int title, int key) {
+        return new Notification.Action.Builder(Icon.createWithResource(this, icon), getString(title),
+                MediaKeys.getIntent(this, key)).build();
     }
 
     private void close() {
@@ -454,6 +488,7 @@ public class UsbToolsService extends Service {
         stopForeground(true);
         stopSelf();
         changed();
+        MediaWidget.update(this);
     }
 
     @Override
@@ -463,6 +498,7 @@ public class UsbToolsService extends Service {
             sService = null;
         }
         changed();
+        MediaWidget.update(this);
         super.onDestroy();
     }
 }

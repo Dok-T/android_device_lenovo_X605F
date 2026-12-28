@@ -67,6 +67,14 @@
     <string name="webcam_single">The PC sees one webcam</string>
     <string name="sound">Microphone and speakers</string>
     <string name="sound_summary">The PC listens to the tablet and plays its sound on it</string>
+    <string name="media_previous">Previous</string>
+    <string name="media_play">Play or pause</string>
+    <string name="media_next">Next</string>
+    <string name="media_mute">Mute the PC</string>
+    <string name="media_louder">PC volume up</string>
+    <string name="media_quieter">PC volume down</string>
+    <string name="media_start">Use as the speakers of the PC</string>
+    <string name="media_widget">PC speakers</string>
     <string name="microphone_needed">The microphone permission is needed</string>
     <string name="edit">Edit</string>
     <string name="edit_add">Add</string>

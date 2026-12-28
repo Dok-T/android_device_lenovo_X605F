@@ -67,6 +67,14 @@
     <string name="webcam_single">Le PC voit une seule webcam</string>
     <string name="sound">Micro et haut-parleurs</string>
     <string name="sound_summary">Le PC écoute le micro et envoie son son sur la tablette</string>
+    <string name="media_previous">Précédent</string>
+    <string name="media_play">Lecture ou pause</string>
+    <string name="media_next">Suivant</string>
+    <string name="media_mute">Couper le son du PC</string>
+    <string name="media_louder">Monter le volume du PC</string>
+    <string name="media_quieter">Baisser le volume du PC</string>
+    <string name="media_start">Utiliser comme haut-parleurs du PC</string>
+    <string name="media_widget">Haut-parleurs du PC</string>
     <string name="microphone_needed">L\'autorisation du micro est nécessaire</string>
     <string name="edit">Modifier</string>
     <string name="edit_add">Ajouter</string>
