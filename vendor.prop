@@ -78,11 +78,6 @@ persist.vendor.qcom.bluetooth.soc=pronto
 ro.vendor.bluetooth.wipower=false
 vendor.qcom.bluetooth.soc=pronto
 
-# Camera
-persist.vendor.camera.HAL3.enabled=1
-persist.vendor.camera.display.lmax=1280x720
-persist.vendor.camera.display.umax=1920x1080
-
 # Dalvik, 3 GB of memory
 dalvik.vm.heapgrowthlimit=192m
 dalvik.vm.heapmaxfree=8m
