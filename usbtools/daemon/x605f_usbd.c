@@ -18,6 +18,7 @@
  *   V 1 byte           start 1: the two webcams, 2: the microphone and the speakers, 3: both. 4 more for one webcam only
  *   F number, jpeg     one picture of the webcam 0 (front) or 1 (back)
  *   A sound            what the microphone hears: 48 kHz, 16 bits, one channel
+ *   C 2 bytes          press a media key: its number in the consumer page of HID, low byte first. Only with the sound alone
  *   J 2 bytes          start a game controller: 1 for a gamepad or 7 for a guitar, 1 to be one for Xbox
  *   X 12 bytes         state of the controller: struct xbox without its two first bytes and its end
  *   Y                  start the MIDI controller, the keyboard and the mouse
@@ -259,6 +260,12 @@ static const uint8_t certificate[256] = {
 };
 
 /* The report descriptor that follows, for the HID class */
+/* The media keys of a common keyboard: one at a time, by its number in the consumer page of the HID usage tables */
+static const uint8_t media_desc[] = {
+    0x05, 0x0c, 0x09, 0x01, 0xa1, 0x01, 0x15, 0x00, 0x26, 0xff, 0x03,
+    0x19, 0x00, 0x2a, 0xff, 0x03, 0x75, 0x10, 0x95, 0x01, 0x81, 0x00, 0xc0,
+};
+
 #define HID_DESC 9, 0x21, 0x11, 0x01, 0, 1, 0x22, sizeof(touchpad_desc) & 0xff, sizeof(touchpad_desc) >> 8
 
 static const struct { uint16_t width, height; uint32_t max_size; } sizes[] = {
@@ -268,7 +275,7 @@ static const struct { uint16_t width, height; uint32_t max_size; } sizes[] = {
 static const uint32_t intervals[] = { 333333, 500000, 1000000 };
 
 static int client = -1;
-static int keyboard = -1, mouse = -1, pen = -1, gamepad = -1, midi = -1;
+static int keyboard = -1, mouse = -1, pen = -1, gamepad = -1, midi = -1, media = -1;
 static int touchpad = -1, xbox = -1;                /* the control files of the FunctionFS */
 static uint8_t input_mode, switches;
 /* Reports that wait for the PC. A thread writes them, since FunctionFS has no write without wait */
@@ -1179,6 +1186,7 @@ static void remove_gadget(void)
 {
     static const char *const links[] = {
         "configs/c.1/hid.0", "configs/c.1/hid.1", "configs/c.1/hid.2", "configs/c.1/hid.3",
+        "configs/c.1/hid.4",
         "configs/c.1/mass_storage.0", "configs/c.1/midi.0", "configs/c.1/uac2.0",
         "configs/c.1/uvc.0", "configs/c.1/uvc.1",
     };
@@ -1190,8 +1198,8 @@ static void remove_gadget(void)
         "streaming/header/h", "streaming/mjpeg/m/f1", "streaming/mjpeg/m/f2", "streaming/mjpeg/m", "control/header/h",
     };
     static const char *const dirs[] = {
-        "functions/hid.0", "functions/hid.1", "functions/hid.2", "functions/hid.3", "functions/mass_storage.0",
-        "functions/midi.0", "functions/uac2.0", "functions/uvc.0", "functions/uvc.1",
+        "functions/hid.0", "functions/hid.1", "functions/hid.2", "functions/hid.3", "functions/hid.4",
+        "functions/mass_storage.0", "functions/midi.0", "functions/uac2.0", "functions/uvc.0", "functions/uvc.1",
         "configs/c.1/strings/0x409", "configs/c.1", "strings/0x409",
     };
     char path[128];
@@ -1545,16 +1553,21 @@ static int start_webcam(int wanted)
 
         /* The class of the device is "several interfaces for one function", which Windows needs here. The number
          * changes with what is in it: Windows remembers the drivers by number */
-        failed = make_gadget(count == CAMERAS ? 0x010d + with_sound : count ? 0x0106 + 9 * with_sound : 0x0110, 0xef,
+        failed = make_gadget(count == CAMERAS ? 0x010d + with_sound : count ? 0x0106 + 9 * with_sound : 0x0111, 0xef,
                              count ? "TB-X605F webcam" : "TB-X605F sound");
         for (i = 0; i < count && !failed; i++)
             failed = add_camera(i, count);
         if (!failed && with_sound)
             failed = add_sound();
+        /* The tablet is the speakers of the PC: it can also pause what they play */
+        if (!failed && !count)
+            failed = add_hid(4, 0, 2, media_desc, sizeof(media_desc));
         before = video_devices();
         if (!failed && !bind_gadget()) {
             if (with_sound && start_sound() && !count)
                 return -1;
+            if (!count)
+                media = open_hid(4);
             return open_cameras(count, before);
         }
         LOG("%d webcams, sound %d: %s", count, with_sound, strerror(errno));
@@ -1598,6 +1611,11 @@ static void stop(void)
         usleep(30000);
         close(keyboard);
     }
+    if (media >= 0) {
+        (void)!write(media, none, 2);
+        usleep(30000);
+        close(media);
+    }
     if (mouse >= 0)
         close(mouse);
     if (pen >= 0)
@@ -1610,7 +1628,7 @@ static void stop(void)
         cameras[i].video = -1;
     }
     forget_late_reports();
-    keyboard = mouse = pen = gamepad = midi = -1;
+    keyboard = mouse = pen = gamepad = midi = media = -1;
     remove_gadget();
     give_port_back();
 }
@@ -1693,6 +1711,12 @@ static int handle_message(void)
         memmove(data + 1, data, sizeof(struct pen) - 1);
         data[0] = PEN;
         send_report(OTHER, pen, data, sizeof(struct pen));
+        break;
+    case 'C':
+        /* Pressed, then let go */
+        send_report(OTHER, media, data, 2);
+        memset(data, 0, 2);
+        send_report(OTHER, media, data, 2);
         break;
     case 'P':
         touchpad_fingers(data);

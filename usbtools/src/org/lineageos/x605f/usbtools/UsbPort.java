@@ -167,6 +167,11 @@ final class UsbPort {
         send('A', sound, length, null);
     }
 
+    /** Only with the sound alone. */
+    void sendMedia(int key) {
+        send('C', new byte[] {(byte) key, (byte) (key >> 8)}, 2, null);
+    }
+
     void sendKeys(byte[] report) {
         send('K', report, report.length, null);
     }
