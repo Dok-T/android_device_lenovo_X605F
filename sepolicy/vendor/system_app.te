@@ -2,6 +2,8 @@
 # Tablet settings app: init writes the files, the app shows the values that the kernel has
 r_dir_file(system_app, sysfs_x605f)
 r_dir_file(system_app, sysfs_kgsl)
+# The current speed of the GPU has its own label in the Qualcomm rules
+allow system_app vendor_sysfs_kgsl_gpuclk:file r_file_perms;
 r_dir_file(system_app, sysfs_battery_supply)
 # The files of the LEDs stay closed: Android 15 only lets the vendor image read them
 allow system_app sysfs_leds:dir r_dir_perms;
