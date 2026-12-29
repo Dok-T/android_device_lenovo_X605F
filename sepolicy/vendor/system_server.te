@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: Apache-2.0
+# Shared memory of the kernel (KSM), in the memory statistics
+r_dir_file(system_server, sysfs_memory)

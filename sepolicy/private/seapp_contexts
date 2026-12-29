@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
+# The data services of Qualcomm (dpmserviceapp, uceShimService): the Qualcomm rules expect them with the radio user. The
+# ones of Lenovo have the system user, so they ran as system_app, without the rights of their own domain
+user=system seinfo=platform name=.dataservices domain=vendor_dataservice_app type=system_app_data_file

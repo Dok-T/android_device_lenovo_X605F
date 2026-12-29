@@ -1,7 +1,7 @@
 service x605f_usbd /vendor/bin/x605f_usbd
     class late_start
     user root
-    group root system media_rw sdcard_rw everybody camera audio
+    group root system media_rw sdcard_rw everybody camera audio usb
     socket x605f_usbd stream 0666 system system
 
 # The files of the touchpad and of the controller. SELinux lets no other program than init mount a file system.
@@ -15,6 +15,10 @@ on property:sys.boot_completed=1
     mkdir /config/usb_gadget/x605f/functions/ffs.x605f_pad
     mkdir /dev/x605f_gamepad 0700 root root
     mount functionfs x605f_pad /dev/x605f_gamepad
+    # The daemon unbinds the gadget of Android and binds it again. It is of the usb group: SELinux does not let root
+    # write the files of others
+    chmod 0664 /config/usb_gadget/g1/UDC
+    chmod 0664 /config/usb_gadget/g2/UDC
 
 # ADB loses its USB port during a mode, and starts again every second until it finds one. It waits here instead
 on property:vendor.x605f.usb_mode=1 && property:init.svc.adbd=running

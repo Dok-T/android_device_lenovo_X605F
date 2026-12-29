@@ -12,8 +12,9 @@ on post-fs
     chown system system /lenovocust
     chmod 0771 /lenovocust
     mkdir /mnt/vendor/persist/nv 0775 system system
-    # The addresses and the Wi-Fi country of the tablet are in the persist partition
-    exec u:r:vendor_qti_init_shell:s0 root root -- /vendor/bin/init.x605f.persist.sh
+    # The addresses and the Wi-Fi country of the tablet are in the persist partition. Same user and groups as
+    # wcnss-service, which reads the file beside: SELinux does not let root read the files of others
+    exec u:r:vendor_qti_init_shell:s0 system system wifi radio bluetooth -- /vendor/bin/init.x605f.persist.sh
     setprop ro.boot.wificountrycode ${vendor.x605f.wifi_country}
 
 on boot

@@ -1,6 +1,2 @@
 # SPDX-License-Identifier: Apache-2.0
 set_prop(system_app, x605f_prop)
-
-# The data service of Qualcomm talks to dpmd through three sockets. The policy of Qualcomm gives them all to
-# platform_app, and forgets this one here: the service then tried again every 4 seconds
-allow system_app vendor_dpmd_socket:sock_file w_file_perms;

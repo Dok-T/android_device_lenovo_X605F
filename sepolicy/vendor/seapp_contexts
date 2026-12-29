@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: Apache-2.0
+# Alarm that starts the tablet: the Qualcomm rules expect it with a user of its own, the one of Lenovo has the system user
+user=system seinfo=platform name=com.qualcomm.qti.poweroffalarm domain=poweroffalarm_app type=system_app_data_file

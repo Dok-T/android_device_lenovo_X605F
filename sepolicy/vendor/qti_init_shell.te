@@ -6,5 +6,7 @@ set_prop(qti_init_shell, vendor_bluetooth_prop)
 allow qti_init_shell sysfs_net:file rw_file_perms;
 # init.qcom.post_boot.sh: queue and swap
 allow qti_init_shell { proc_x605f sysfs_x605f }:file rw_file_perms;
+# init.qcom.early_boot.sh: secure_mode of the backlight
+allow qti_init_shell sysfs_leds:file setattr;
 # init.x605f.persist.sh: Wi-Fi country
 set_prop(qti_init_shell, x605f_country_prop)
