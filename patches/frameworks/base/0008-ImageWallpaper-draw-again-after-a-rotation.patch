@@ -1,0 +1,54 @@
+Date: Tue, 29 Dec 2026 18:40:00 +0000
+Subject: [PATCH] ImageWallpaper: draw again after a rotation
+
+The wallpaper surface keeps the same size on both sides, so a rotation brings
+no onSurfaceChanged(). The window manager still asks for a new frame, but
+mNeedRedraw is false and the request is dropped (log of 2026-12-27:
+"onSurfaceRedrawNeeded: mNeedRedraw=false"). The wallpaper keeps a frame drawn
+for the portrait side, with a buffer transform of 0 while the other layers have
+7, and the display has to turn a 1920x1920 layer for each image.
+
+Android 11 removed the test and draws at once. That is not enough here: a
+connected surface only learns the side of the display when it connects or
+queues a buffer, so the frame drawn during the rotation still has the old side.
+Draw once, when the rotation is over, from a new EGL surface.
+
+---
+--- a/packages/SystemUI/src/com/android/systemui/ImageWallpaper.java
++++ b/packages/SystemUI/src/com/android/systemui/ImageWallpaper.java
+@@ -85,6 +85,7 @@
+         private EglHelper mEglHelper;
+         private StatusBarStateController mController;
+         private final Runnable mFinishRenderingTask = this::finishRendering;
++        private final Runnable mRedrawTask = this::redraw;
+         private final boolean mNeedTransition;
+         private boolean mShouldStopTransition;
+         private final boolean mIsHighEndGfx;
+@@ -237,10 +238,27 @@
+                 if (mNeedRedraw) {
+                     drawFrame();
+                     mNeedRedraw = false;
++                } else {
++                    // The display turned. The last frame is still right, but the display needs its
++                    // rotator to show it. Draw again once the rotation is over.
++                    scheduleRedraw();
+                 }
+             });
+         }
+ 
++        private void scheduleRedraw() {
++            if (mWorker == null) return;
++            mWorker.getThreadHandler().removeCallbacks(mRedrawTask);
++            mWorker.getThreadHandler().postDelayed(mRedrawTask, DELAY_FINISH_RENDERING);
++        }
++
++        private void redraw() {
++            if (mEglHelper == null || !getSurfaceHolder().getSurface().isValid()) return;
++            // A connected surface only learns the side of the display from its next frame.
++            mEglHelper.destroyEglSurface();
++            drawFrame();
++        }
++
+         @Override
+         public void onVisibilityChanged(boolean visible) {
+             if (DEBUG) {
