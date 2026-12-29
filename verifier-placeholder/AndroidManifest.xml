@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 The LineageOS Project, SPDX-License-Identifier: Apache-2.0 -->
+<!-- The version is the highest one that Google Play accepts: no store offers an update -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.google.android.verifier"
+    android:versionCode="2100000000"
+    android:versionName="placeholder">
+
+    <application
+        android:allowBackup="false"
+        android:hasCode="false"
+        android:label="Developer Verifier placeholder" />
+</manifest>

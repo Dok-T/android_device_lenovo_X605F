@@ -129,6 +129,10 @@ With the 4.19 kernel, USB Wi-Fi adapters get a `wlanusb0` interface. Android 9 a
 
 Tested on a PC only: the app with Robolectric on Android 9 and 10, the daemon with the 4.19 kernel in QEMU against a virtual computer (keyboard, touchpad, mouse, graphics tablet, CD drive, USB drive, webcams, sound, controllers, MIDI). On the tablet, the keyboard, the mouse and the webcam with the front camera work. Two webcams at once and the Xbox controller need a newer kernel than r50.
 
+## No Android Developer Verifier
+
+`verifier-placeholder/` is an empty application with the name of this Google service, so the Play Store cannot install the real one. This Android version has no verification of its own: only the Play Store looks for the service. Not tested on the tablet.
+
 ## CDs and DVDs
 
 Details: [docs/cd-dvd.md](docs/cd-dvd.md).

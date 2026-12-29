@@ -229,6 +229,10 @@ PRODUCT_PACKAGES += \
     libaptX_encoder \
     libaptXHD_encoder
 
+# Developer verification of Google: an empty application takes the name of its service
+PRODUCT_PACKAGES += \
+    X605FVerifierPlaceholder
+
 # KernelSU Next manager: no module, so nothing in the ROM, without the 4.19 kernel (ksu-next/Android.mk)
 PRODUCT_PACKAGES += \
     x605f-ksu-next
