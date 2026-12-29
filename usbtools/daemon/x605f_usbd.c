@@ -1285,7 +1285,7 @@ static int add_route(int interface)
 static int open_network(void)
 {
     struct sockaddr_in address = { .sin_family = AF_INET, .sin_addr.s_addr = htonl(TABLET_ADDRESS) };
-    struct ifreq r = { 0 };
+    struct ifreq r = { .ifr_name = "" };
     const int on = 1;
 
     network = socket(AF_INET, SOCK_DGRAM | SOCK_NONBLOCK | SOCK_CLOEXEC, 0);
