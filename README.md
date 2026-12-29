@@ -54,6 +54,7 @@ project | change | without it
 `system/libhidl` | the constructor tables of Android 9 are back | 16 services do not start, with Bluetooth, GPS and display colours
 `system/core` | the vendor `libcutils` loads `libprocessgroup` | the GPS service does not start
 `frameworks/base` (`0006`) | the zygote keeps the register `x18` while it loads the GPU driver | Bluetooth stops at each start
+`frameworks/base` (`0008`) | the wallpaper is drawn again when the screen turns | the GPU composes the home screen in each frame of an animation
 
 The other patches belong to the additions above.
 

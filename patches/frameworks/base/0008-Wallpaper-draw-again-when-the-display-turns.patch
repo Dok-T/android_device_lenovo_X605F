@@ -1,0 +1,99 @@
+Date: Tue, 29 Dec 2026 11:09:10 +0000
+Subject: [PATCH] Wallpaper: draw again when the display turns
+
+ImageWallpaper draws its bitmap once. The first buffer is drawn before the
+start turns the tablet from portrait, the natural side of the panel, to
+landscape, so the display needs its rotator to show it. The rotator takes
+the DMA pipe, which leaves three pipes for four layers: the GPU then composes
+the launcher, the status bar and the taskbar in each frame of an animation on
+the home screen. A wallpaper drawn for the current side leaves all four layers
+to the display.
+
+SurfaceView already asks for a new frame when the transform hint changes. Do
+the same in WallpaperService, and let ImageWallpaper draw once for each hint.
+Its renderer is created again, because a connected producer only learns the
+new hint from its next frame.
+
+---
+--- a/core/java/android/service/wallpaper/WallpaperService.java
++++ b/core/java/android/service/wallpaper/WallpaperService.java
+@@ -317,6 +317,7 @@ public abstract class WallpaperService extends Service {
+ 
+         private final Point mSurfaceSize = new Point();
+         private final Point mLastSurfaceSize = new Point();
++        private int mTransformHint;
+         private final Matrix mTmpMatrix = new Matrix();
+         private final float[] mTmpValues = new float[9];
+ 
+@@ -644,6 +645,16 @@ public abstract class WallpaperService extends Service {
+             return mIsInAmbientMode;
+         }
+ 
++        /**
++         * Returns the transform that the display applies to the buffers of the surface, as of the
++         * last {@link #onSurfaceRedrawNeeded}.
++         *
++         * @hide
++         */
++        public int getBufferTransformHint() {
++            return mTransformHint;
++        }
++
+         /**
+          * This will be called when the wallpaper is first started. If true is returned, the system
+          * will zoom in the wallpaper by default and zoom it out as the user interacts,
+@@ -1443,6 +1454,12 @@ public abstract class WallpaperService extends Service {
+ 
+                         redrawNeeded |= creating || (relayoutResult
+                                 & WindowManagerGlobal.RELAYOUT_RES_FIRST_TIME) != 0;
++                        // As SurfaceView does: a buffer drawn for another orientation is still
++                        // right, but the display needs its rotator to show it.
++                        if (mTransformHint != transformHint) {
++                            mTransformHint = transformHint;
++                            redrawNeeded = true;
++                        }
+ 
+                         if (forceReport || creating || surfaceCreating
+                                 || formatChanged || sizeChanged) {
+--- a/packages/SystemUI/src/com/android/systemui/wallpapers/ImageWallpaper.java
++++ b/packages/SystemUI/src/com/android/systemui/wallpapers/ImageWallpaper.java
+@@ -116,6 +116,8 @@ public class ImageWallpaper extends WallpaperService {
+         private final WallpaperLocalColorExtractor mWallpaperLocalColorExtractor;
+         private SurfaceHolder mSurfaceHolder;
+         private boolean mDrawn = false;
++        /** Transform hint of the display when the bitmap was drawn. */
++        private int mDrawnTransformHint;
+         @VisibleForTesting
+         static final int MIN_SURFACE_WIDTH = 128;
+         @VisibleForTesting
+@@ -273,7 +275,9 @@ public class ImageWallpaper extends WallpaperService {
+ 
+         private void drawFrameSynchronized() {
+             synchronized (mLock) {
+-                if (mDrawn) return;
++                // Once is enough for each orientation of the display. It needs its rotator to show
++                // a buffer that was drawn for another one.
++                if (mDrawn && mDrawnTransformHint == getBufferTransformHint()) return;
+                 drawFrameInternal();
+             }
+         }
+@@ -312,6 +316,11 @@ public class ImageWallpaper extends WallpaperService {
+         void drawFrameOnCanvas(Bitmap bitmap) {
+             Trace.beginSection("ImageWallpaper.CanvasEngine#drawFrame");
+             Surface surface = mSurfaceHolder.getSurface();
++            final int transformHint = getBufferTransformHint();
++            if (mDrawn && mDrawnTransformHint != transformHint) {
++                // The renderer of the previous frame, if it is still there, keeps its hint.
++                surface.hwuiDestroy();
++            }
+             Canvas canvas = null;
+             try {
+                 canvas = mWideColorGamut
+@@ -325,6 +334,7 @@ public class ImageWallpaper extends WallpaperService {
+                 try {
+                     canvas.drawBitmap(bitmap, null, dest, null);
+                     mDrawn = true;
++                    mDrawnTransformHint = transformHint;
+                 } finally {
+                     surface.unlockCanvasAndPost(canvas);
+                 }
