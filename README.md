@@ -41,7 +41,7 @@ Left out:
 
 ### Updates
 
-The Updater of LineageOS reads [`22.2/X605F.json`](https://github.com/Dok-T/android_device_lenovo_X605F/blob/ota/22.2/X605F.json) of the `ota` branch. The publish job adds each ROM to it, except the ROMs for the first starts (`bringup`): the update channel must not give a ROM with ADB open.
+The Updater of LineageOS reads [`22.2/X605F.json`](https://github.com/Dok-T/android_device_lenovo_X605F/blob/ota/22.2/X605F.json) of the `ota` branch. The publish job adds each ROM to it, always, the ROMs for the first starts (`bringup`) too.
 
 ### Changes of the Android sources
 
@@ -79,7 +79,7 @@ The first line of each patch is its date. Change it when you change the patch, o
 
 Actions → LineageOS 22.2 trial → Run workflow, on this branch: analysis, then the parts written for the tablet. It uses the free GitHub computers, which stop after 6 hours: `tools/ci/split/` keeps the state of a build for the next job. No release and no signing key.
 
-With `rom` ticked and `from` set to the state of a trial (`<run id>/<part>`), the same workflow adds the Lenovo files, signs the ROM and publishes a prerelease. The state of that job is never saved: it would be public. `bringup` is ticked by default, for the first starts: ADB is open without a question on the screen and SELinux only reports. Untick it for a ROM of every day.
+With `rom` ticked and `from` set to the state of a trial (`<run id>/<part>`), the same workflow adds the Lenovo files, signs the ROM, publishes a prerelease and adds it to the update channel. The state of that job is never saved: it would be public. `bringup` is ticked by default, for the first starts: ADB is open without a question on the screen and SELinux only reports. Untick it for a ROM of every day.
 
 ### Sources
 

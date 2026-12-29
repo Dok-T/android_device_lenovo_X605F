@@ -155,8 +155,7 @@ jobs:
           path: ${{ runner.temp }}/flash/
           retention-days: 3
           if-no-files-found: error
-  # Prerelease, and the update channel of this version (branch ota) for a normal ROM. A ROM for the first starts stays out
-  # of it: the updater must not replace a protected ROM by one with ADB open.
+  # Every ROM becomes a prerelease and goes in the update channel of this version (branch ota), always, with bringup too
   publish:
     needs: rom
     if: github.ref == 'refs/heads/lineage-22.2'
@@ -189,12 +188,10 @@ jobs:
           RELEASE_NOTE: ${{ inputs.bringup && 'For the first starts only, not for daily use. ADB is open without a question on the screen and SELinux only reports.' || '' }}
         run: src/tools/ci/publish_release.sh 22.2 flash "$SHA" ota
       - uses: actions/checkout@v6
-        if: ${{ !inputs.bringup }}
         with:
           ref: ota
           path: feed
       - name: Update the version channel
-        if: ${{ !inputs.bringup }}
         run: |
           rel=$(python3 src/tools/ota_feed.py path --entry ota/entry.json --device X605F)
           python3 src/tools/ota_feed.py add --feed "feed/$rel" --entry ota/entry.json
