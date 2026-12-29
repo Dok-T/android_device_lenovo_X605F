@@ -1,0 +1,95 @@
+Date: Tue, 29 Dec 2026 17:25:00 +0000
+Subject: [PATCH] hal: speak version 1.1 of the interface with the sound trigger library
+
+The sound trigger library of this tablet comes from Android 9 and speaks version
+1.1 of the private interface between the two (sthal_prop_api_version is 0x101).
+This HAL asks for version 2.0. Each side refuses the other: detection of a word
+by the audio processor cannot work, and each time the screen goes on or off the
+log says "audio_extn_sound_trigger_set_parameters: str_params NULL".
+
+Go back to version 1.1, as the LineageOS 22.2 branches of msm8996 and msm8998
+do: the device is a number and not a list, at the offset 0x34 where the library
+reads it. The library knows the events up to AUDIO_EVENT_UPDATE_ECHO_REF, so do
+not send it the state of the screen.
+---
+--- a/hal/audio_extn/soundtrigger.c
++++ b/hal/audio_extn/soundtrigger.c
+@@ -54,8 +54,9 @@
+ #define MINOR_VERSION(ver) ((ver) & 0x00ff)
+ 
+ /* Proprietary interface version used for compatibility with STHAL */
++#define STHAL_PROP_API_VERSION_1_1 MAKE_HAL_VERSION(1, 1)
+ #define STHAL_PROP_API_VERSION_2_0 MAKE_HAL_VERSION(2, 0)
+-#define STHAL_PROP_API_CURRENT_VERSION STHAL_PROP_API_VERSION_2_0
++#define STHAL_PROP_API_CURRENT_VERSION STHAL_PROP_API_VERSION_1_1
+ 
+ #define ST_EVENT_CONFIG_MAX_STR_VALUE 32
+ #define ST_DEVICE_HANDSET_MIC 1
+@@ -130,7 +131,7 @@
+ typedef struct sound_trigger_event_info sound_trigger_event_info_t;
+ 
+ struct sound_trigger_device_info {
+-    struct listnode devices;
++    int device;
+ };
+ 
+ struct sound_trigger_get_param_data {
+@@ -542,7 +543,7 @@
+     if (!st_dev)
+        return;
+ 
+-    list_init(&ev_info.device_info.devices);
++    ev_info.device_info.device = -1;
+ 
+     if (snd_device >= SND_DEVICE_OUT_BEGIN &&
+         snd_device < SND_DEVICE_OUT_END)
+@@ -551,7 +552,7 @@
+         snd_device < SND_DEVICE_IN_END) {
+         device_type = PCM_CAPTURE;
+         if (is_same_as_st_device(snd_device))
+-            update_device_list(&ev_info.device_info.devices, ST_DEVICE_HANDSET_MIC, "", true);
++            ev_info.device_info.device = ST_DEVICE_HANDSET_MIC;
+     } else {
+         ALOGE("%s: invalid device 0x%x, for event %d",
+                            __func__, snd_device, event);
+@@ -596,7 +597,7 @@
+     struct audio_event_info ev_info;
+     audio_event_type_t ev;
+     /*Initialize to invalid device*/
+-    list_init(&ev_info.device_info.devices);
++    ev_info.device_info.device = -1;
+ 
+     if (!st_dev)
+        return;
+@@ -609,7 +610,7 @@
+     if ((uc_info->in_snd_device >= SND_DEVICE_IN_BEGIN &&
+         uc_info->in_snd_device < SND_DEVICE_IN_END)) {
+         if (is_same_as_st_device(uc_info->in_snd_device))
+-            update_device_list(&ev_info.device_info.devices, ST_DEVICE_HANDSET_MIC, "", true);
++            ev_info.device_info.device = ST_DEVICE_HANDSET_MIC;
+     }
+ 
+     raise_event = platform_sound_trigger_usecase_needs_event(uc_info->id);
+@@ -618,10 +619,9 @@
+     if (raise_event) {
+         if (uc_info->type == PCM_PLAYBACK) {
+             if (uc_info->stream.out)
+-                assign_devices(&ev_info.device_info.devices, &uc_info->stream.out->device_list);
++                ev_info.device_info.device = get_device_types(&uc_info->stream.out->device_list);
+             else
+-                reassign_device_list(&ev_info.device_info.devices,
+-                                     AUDIO_DEVICE_OUT_SPEAKER, "");
++                ev_info.device_info.device = AUDIO_DEVICE_OUT_SPEAKER;
+             switch(event) {
+             case ST_EVENT_STREAM_FREE:
+                 st_dev->st_callback(AUDIO_EVENT_PLAYBACK_STREAM_INACTIVE, &ev_info);
+@@ -662,7 +662,8 @@
+ {
+     struct audio_event_info ev_info = {{0}, {0}};
+ 
+-    if (!st_dev)
++    /* This event does not exist before version 2.0 */
++    if (!st_dev || st_dev->sthal_prop_api_version < STHAL_PROP_API_VERSION_2_0)
+         return;
+ 
+     ev_info.u.value = screen_off;

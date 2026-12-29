@@ -55,6 +55,8 @@ project | change | without it
 `system/core` | the vendor `libcutils` loads `libprocessgroup` | the GPS service does not start
 `frameworks/base` (`0006`) | the zygote keeps the register `x18` while it loads the GPU driver | Bluetooth stops at each start
 `frameworks/base` (`0008`) | the wallpaper is drawn again when the screen turns | the GPU composes the home screen in each frame of an animation
+`hardware/qcom-caf/msm8953/audio` | version 1.1 of the interface with the sound trigger library | the audio processor cannot detect a word
+`hardware/google/pixel` | an empty list of cooling devices is not an error | the log fills with errors of the thermal service
 
 The other patches belong to the additions above.
 
@@ -63,7 +65,7 @@ The first line of each patch is its date. Change it when you change the patch, o
 ### Known obstacles
 
 - **Lenovo files of Android 9.** On paper, those that the tablet starts find every library and function that they ask for. A few test programs do not. How they behave on Android 15 is unknown.
-- **Temperature.** No thermal service: the one of LineageOS does not know this chip. The kernel and `thermal-engine` of Lenovo still protect the tablet.
+- **Temperature.** The thermal service only reads: Android sees the temperatures, and the kernel and `thermal-engine` of Lenovo protect the tablet. It declares no cooling device (`patches/hardware/google/pixel`).
 - **Wi-Fi.** The driver is built in the kernel and only starts when the Wi-Fi service loads `pronto_wlan.ko` (`WIFI_DRIVER_MODULE_PATH`), as on LineageOS 16.0 and 17.1. Not tried on Android 15. Management frame protection is off by default (`pmf=0`), as on the other phones with this driver, where the driver stops on mixed WPA2/WPA3 networks. Android still asks for it on a WPA3 network.
 - **Partitions.** The table of the tablet stays as it is: 3 GB for `system`, with `product` and `system_ext` inside, and 1 GB for `vendor`.
 - **Data.** `/data` must be formatted. It is not encrypted: there is no `metadata` partition.
