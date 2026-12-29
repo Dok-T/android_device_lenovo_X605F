@@ -275,6 +275,10 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/sec_config:$(TARGET_COPY_OUT_VENDOR)/etc/sec_config \
     $(call find-copy-subdir-files,*.conf,$(LOCAL_PATH)/configs/irqbalance/,$(TARGET_COPY_OUT_VENDOR)/etc)
 
+# Developer verification of Google: an empty application takes the name of its service
+PRODUCT_PACKAGES += \
+    X605FVerifierPlaceholder
+
 # KernelSU Next manager, installed at the first start
 PRODUCT_PACKAGES += \
     x605f-ksu-next

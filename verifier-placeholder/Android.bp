@@ -1,0 +1,11 @@
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// Empty application with the name of Android Developer Verifier. The Play Store looks for that service before it
+// installs an application. Android refuses to replace this one with it: the signature is not the same.
+// Idea: https://github.com/daboynb/developer-verifier-placeholder
+android_app {
+    name: "X605FVerifierPlaceholder",
+    sdk_version: "current",
+}

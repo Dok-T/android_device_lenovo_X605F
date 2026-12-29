@@ -26,6 +26,7 @@ CD and DVD drives, audio CD player | `cdplayer/`, `patches/system/vold` | Lineag
 Face unlock | `faceunlock/`, `patches/frameworks/base/0004` | the application is the face sensor of Android: lock screen, Settings, setup wizard and applications use it as they are. Weak biometric (class 2): applications that ask for a strong one, such as many banks, refuse it
 ViPER4Android | `viper/` | replaces AudioFX
 KernelSU Next manager | `ksu-next/` |
+No Android Developer Verifier | `verifier-placeholder/` | an empty application has its name, so the Play Store cannot install the real one. Android 15 has no verification of its own: only the Play Store looks for this service
 Restart to EDL | `patches/frameworks/base/0001`, `overlay-lineage/` |
 Charging current and voltage on the lock screen | `patches/frameworks/base/0002` |
 Landscape boot animation | `patches/vendor/lineage` | changes the script of LineageOS
