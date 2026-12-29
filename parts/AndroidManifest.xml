@@ -28,6 +28,10 @@
             <meta-data
                 android:name="com.android.settings.category"
                 android:value="com.android.settings.category.ia.homepage" />
+            <!-- The key of this entry in the home page of the settings, that uses it to highlight the entry -->
+            <meta-data
+                android:name="com.android.settings.keyhint"
+                android:value="top_level_x605f" />
             <meta-data
                 android:name="com.android.settings.icon"
                 android:resource="@drawable/ic_tablet_settings" />
