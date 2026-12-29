@@ -1,0 +1,27 @@
+Date: Tue, 29 Dec 2026 16:08:44 +0000
+Subject: [PATCH] SettingsProvider: do not play an empty ringtone cache
+
+Android copies the chosen sound to a cache and plays that copy first. When the
+copy does not finish, the file stays there, empty. MediaPlayer then ignores the
+error of its own setDataSource() and never tries the sound itself, so
+notifications stay silent until another sound is chosen:
+
+  MediaPlayerService: offset error
+  MediaPlayer: Ignoring IO error while setting data source
+  RingtonePlayer: error loading sound for content://settings/system/notification_sound
+
+Say that the file is not there. MediaPlayer falls back to the sound itself.
+---
+--- a/packages/SettingsProvider/src/com/android/providers/settings/SettingsProvider.java
++++ b/packages/SettingsProvider/src/com/android/providers/settings/SettingsProvider.java
+@@ -831,6 +831,10 @@
+         }
+ 
+         final File cacheFile = getCacheFile(cacheRingtoneSetting, userId);
++        if (!mode.contains("w") && cacheFile.length() == 0) {
++            // The copy did not finish. The caller then plays the sound itself.
++            throw new FileNotFoundException("Ringtone cache is missing or empty: " + cacheFile);
++        }
+         return ParcelFileDescriptor.open(cacheFile, ParcelFileDescriptor.parseMode(mode));
+     }
+ 
