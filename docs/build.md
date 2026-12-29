@@ -5,14 +5,13 @@
 `.github/workflows/lineage-build.yml`. A push runs short checks only. A build is started by hand:
 
 ```bash
-gh workflow run lineage-build.yml -R Dok-T/android_device_lenovo_X605F --ref lineage-16.0 -f ota=true -f kernel_4_19=true
+gh workflow run lineage-build.yml -R Dok-T/android_device_lenovo_X605F --ref lineage-16.0 -f kernel_4_19=true
 ```
 
-Replace the branch by `lineage-17.1` for Android 10. A commit message with `[build]` also starts a build, without the signed zip.
+Replace the branch by `lineage-17.1` for Android 10. A commit message with `[build]` also starts a build. Every build is signed, published as a prerelease and added to the update channel.
 
 option | on | off
 ------:|:---|:---
-`ota` | signed zip for TWRP and for the updater | unsigned `boot.img` and `system.img` only
 `kernel_4_19` | 4.19 kernel of the kernel repository | 3.18 kernel built from source, without Wi-Fi
 
 A build takes about 50 minutes on 16.0 and 1 h 50 on 17.1 with the compiler cache, more without it. A new push on the same branch stops a running build, except a documentation commit with `[skip ci]`.
