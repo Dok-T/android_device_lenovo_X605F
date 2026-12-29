@@ -5,10 +5,6 @@ on:
     branches: [main, lineage-16.0]
   workflow_dispatch:
     inputs:
-      ota:
-        type: boolean
-        description: Zip for TWRP and the updater (boot, system, vendor), signed with the X605F_SIGNING_KEYS secret. Unticked, unsigned boot.img and system.img only
-        default: true
       kernel_4_19:
         type: boolean
         description: boot.img with the 4.19 kernel of the kernel repository (latest-4.19). Unticked, the 3.18 kernel, without Wi-Fi
@@ -77,7 +73,6 @@ jobs:
       WITHOUT_CHECK_API: "true"
       SKIP_ABI_CHECKS: "true"
       LC_ALL: C
-      OTA: ${{ github.event_name == 'workflow_dispatch' && inputs.ota }}
       KERNEL_4_19: ${{ github.event_name != 'workflow_dispatch' || inputs.kernel_4_19 }}
     steps:
       - uses: actions/checkout@v6
@@ -92,7 +87,6 @@ jobs:
           grep -qx "X605F_KERNEL_4_19 := $KERNEL_4_19" BoardConfig.mk
       # Before the hours of build, not after
       - name: Check the signing keys
-        if: env.OTA == 'true'
         env:
           SIGNING_KEYS: ${{ secrets.X605F_SIGNING_KEYS }}
         run: |
@@ -208,15 +202,7 @@ jobs:
           source build/envsetup.sh
           lunch lineage_X605F-userdebug
           command -v java
-          targets=(systemimage bootimage)
-          # Test builds: dex2oat only for the boot image and system_server, apps compile on the tablet at first
-          # boot (63 to 99 %, Java, dex and dexpreopt, took 2 h 25). OTA / release builds keep full dexpreopt.
-          if [ "$OTA" != true ]; then
-            export WITH_DEXPREOPT_BOOT_IMG_AND_SYSTEM_SERVER_ONLY=true
-          fi
-          if [ "$OTA" = true ]; then
-            targets=(target-files-package otatools)
-          fi
+          targets=(target-files-package otatools)
           # Lowest free space of the build, in the log every 5 minutes
           (while sleep 300 >/dev/null 2>&1; do echo "disk: $(df -h --output=avail / | tail -1) free"; done) & disk=$!
           trap 'kill $disk 2>/dev/null || true' EXIT
@@ -239,22 +225,19 @@ jobs:
           fi
           cd "$RUNNER_TEMP/flash"
           sha256sum -- * > SHA256SUMS
-          if [ "$OTA" = true ]; then
-            set -- "$OUT_DIR"/target/product/X605F/obj/PACKAGING/target_files_intermediates/*-target_files-*.zip
-            test "$#" -eq 1 && test -s "$1"
-            python3 "$GITHUB_WORKSPACE/tools/ci/check_vendor.py" "$1"
-            python3 "$GITHUB_WORKSPACE/tools/ci/check_viper.py" "$1"
-            # Signing filled the disk (run 51161127865). The build is finished: only the target-files zip and the
-            # host tools are needed from here.
-            df -h / "$OUT_DIR"
-            mv "$1" "$RUNNER_TEMP/unsigned-target_files.zip"
-            rm -rf "$OUT_DIR/target"
-            df -h / "$OUT_DIR"
-          fi
+          set -- "$OUT_DIR"/target/product/X605F/obj/PACKAGING/target_files_intermediates/*-target_files-*.zip
+          test "$#" -eq 1 && test -s "$1"
+          python3 "$GITHUB_WORKSPACE/tools/ci/check_vendor.py" "$1"
+          python3 "$GITHUB_WORKSPACE/tools/ci/check_viper.py" "$1"
+          # Signing filled the disk (run 51161127865). The build is finished: only the target-files zip and the
+          # host tools are needed from here.
+          df -h / "$OUT_DIR"
+          mv "$1" "$RUNNER_TEMP/unsigned-target_files.zip"
+          rm -rf "$OUT_DIR/target"
+          df -h / "$OUT_DIR"
       # A step of its own: the thousands of build commands before it never see the keys.
       # LineageOS signing guide: sign_target_files_apks -o -d, then ota_from_target_files -k releasekey --block --backup=true.
       - name: Sign the ROM
-        if: env.OTA == 'true'
         working-directory: /mnt/android
         shell: bash
         env:
@@ -290,7 +273,6 @@ jobs:
           df -h /
           (cd "$RUNNER_TEMP/ota" && sha256sum "$name" > SHA256SUMS)
       - uses: actions/upload-artifact@v6
-        if: env.OTA == 'true'
         with:
           name: lineage-ota
           path: ${{ runner.temp }}/ota/
@@ -318,8 +300,8 @@ jobs:
           path: /home/runner/.ccache
           key: lineage-images-ccache-${{ github.sha }}
   # Release of the build, as LibreHU publishes its ROM builds (tools/ci/publish_release.sh): every successful build of
-  # lineage-16.0 becomes one public prerelease, always. With ota, the signed zip goes in the same release and its entry in
-  # the lineage-16.0 channel (branch ota). If only this job failed: lineage-publish-existing.yml.
+  # lineage-16.0 becomes one public prerelease with the signed zip, and its entry goes in
+  # the lineage-16.0 channel (branch ota), always. If only this job failed: lineage-publish-existing.yml.
   publish:
     needs: build
     if: github.ref == 'refs/heads/lineage-16.0'
@@ -330,8 +312,6 @@ jobs:
       cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    env:
-      OTA: ${{ github.event_name == 'workflow_dispatch' && inputs.ota }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -342,26 +322,25 @@ jobs:
           name: lineage-images
           path: flash
       - uses: actions/download-artifact@v7
-        if: env.OTA == 'true'
         with:
           name: lineage-ota
           path: ota
       - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: src/tools/ci/publish_release.sh 16.0 flash "$GITHUB_SHA" ${{ env.OTA == 'true' && 'ota' || '' }}
+        run: src/tools/ci/publish_release.sh 16.0 flash "$GITHUB_SHA" ota
       - uses: actions/checkout@v6
-        if: env.OTA == 'true'
         with:
           ref: ota
           path: feed
       - name: Update the version channel
-        if: env.OTA == 'true'
         run: |
           rel=$(python3 src/tools/ota_feed.py path --entry ota/entry.json --device X605F)
           python3 src/tools/ota_feed.py add --feed "feed/$rel" --entry ota/entry.json
           git -C feed config user.name "X605F CI"
           git -C feed config user.email "ci@x605f.invalid"
           git -C feed add "$rel"
+          # The job can run a second time
+          if git -C feed diff --cached --quiet; then echo "already in the channel"; exit 0; fi
           git -C feed commit -m "Add $(python3 -c 'import json; print(json.load(open("ota/entry.json"))["filename"])') to $(dirname "$rel")"
           git -C feed push origin HEAD:ota
