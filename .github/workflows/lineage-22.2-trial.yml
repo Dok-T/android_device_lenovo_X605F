@@ -94,7 +94,7 @@ jobs:
           # -k: one run shows all the errors
           goals: -k target-files-package otatools
           device: device/lenovo/X605F
-          vendor: 1a71da17875929208e5ec3abfab938cd230a18c6
+          vendor: 9b0b223c8d75c5bf851be7f7bbb74a7b62ec6d3b
           bringup: ${{ inputs.bringup }}
       - name: Stop when the build is not finished
         if: ${{ !contains(fromJSON('["done", "failed"]'), steps.part.outputs.result) }}
