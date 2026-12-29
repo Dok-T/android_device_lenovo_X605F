@@ -1,0 +1,25 @@
+Date: Tue, 29 Dec 2026 17:20:00 +0000
+Subject: [PATCH] thermal: no cooling device is not an error
+
+The configuration of this tablet declares no cooling device: the kernel and
+thermal-engine slow the chip down, and the service only reads temperatures. The
+service then answers "ThermalHal cannot read any sensor data" to each request
+for the list, although nothing failed: 32 stack traces in 2 minutes of a report.
+
+Give the empty list, as the reference service of Android does
+(hardware/interfaces/thermal/aidl/default/Thermal.cpp). A cooling device that is
+declared and cannot be read is still an error. Declaring the cooling devices of
+the kernel is no way out: the service can write their state, that belongs to
+thermal-engine.
+---
+--- a/thermal/thermal-helper.cpp
++++ b/thermal/thermal-helper.cpp
+@@ -1013,7 +1013,7 @@
+         }
+     }
+     *cooling_devices = ret;
+-    return ret.size() > 0;
++    return true;
+ }
+ 
+ ThrottlingSeverity ThermalHelperImpl::getSeverityReference(std::string_view sensor_name) {
