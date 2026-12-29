@@ -1,0 +1,36 @@
+Date: Tue, 29 Dec 2026 16:08:44 +0000
+Subject: [PATCH] wifi_hal: accept the messages of a driver without cld80211
+
+The driver of this tablet sends its messages on a plain netlink socket. The
+header of these messages is read further down, so the check that comes just
+before always fails: each message is refused with "Invalid data received from
+driver", 1232 lines in 4 minutes of a report, and the events of the driver never
+reach Android.
+
+Do the check where the header comes from cld80211, as the Qualcomm branch of this
+file does (lineage-22.2-caf, qcwcn/wifi_hal/wifilogger_diag.cpp).
+---
+--- a/legacy/qcwcn/wifi_hal/wifilogger_diag.cpp
++++ b/legacy/qcwcn/wifi_hal/wifilogger_diag.cpp
+@@ -2676,6 +2676,10 @@
+                     clh = (tAniCLDHdr *)nla_data(tb_vendor[CLD80211_ATTR_DATA]);
+                 }
+             }
++            if (genlh->cmd != WLAN_NL_MSG_OEM && !clh) {
++                ALOGE("Invalid data received from driver");
++                return WIFI_ERROR_UNKNOWN;
++            }
+             if((info->wifihal_ctrl_sock.s > 0) && (genlh->cmd == WLAN_NL_MSG_OEM)) {
+                wifihal_ctrl_event_t *ctrl_evt;
+                wifihal_mon_sock_t *reg;
+@@ -2740,10 +2744,6 @@
+         cmd = wnl->nlh.nlmsg_type;
+     }
+ 
+-    if (!clh) {
+-         ALOGE("Invalid data received from driver");
+-         return WIFI_ERROR_UNKNOWN;
+-    }
+     /* Check nlmsg_type also to avoid processing unintended msgs */
+     if (cmd == ANI_NL_MSG_PUMAC) {
+         if (!info->cldctx) {
