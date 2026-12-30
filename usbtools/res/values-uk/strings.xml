@@ -31,6 +31,8 @@
     <string name="rubber">Гумка</string>
     <string name="undo">Скасувати</string>
     <string name="pressure">Натиск</string>
+    <string name="pen_game">Гра</string>
+    <string name="pen_size">Область</string>
     <string name="tablet_summary">Малюйте на ПК пальцем або стилусом</string>
     <string name="info">Поки одна з функцій увімкнена, передавання файлів і налагодження USB не працюють.</string>
 </resources>

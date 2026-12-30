@@ -31,6 +31,8 @@
     <string name="rubber">Borracha</string>
     <string name="undo">Desfazer</string>
     <string name="pressure">Pressão</string>
+    <string name="pen_game">Jogo</string>
+    <string name="pen_size">Área</string>
     <string name="tablet_summary">Desenhe no PC com o dedo ou uma caneta</string>
     <string name="info">A transferência de arquivos e a depuração USB param enquanto uma destas funções está ativada.</string>
 </resources>

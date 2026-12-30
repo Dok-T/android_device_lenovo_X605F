@@ -31,6 +31,9 @@ public class KeyboardActivity extends Activity
     static final String KEY_LAYOUT = "layout";
     static final String KEY_PRESSURE = "pressure";
     static final String KEY_SCREEN = "pc_screen";
+    static final String KEY_GAME = "pen_game";
+    static final String KEY_MOVE = "pen_move";
+    static final String KEY_SIZE = "pen_size";
     /** Followed by true for the graphics tablet, which needs more room than the touchpad. */
     static final String KEY_KEYS = "keys_";
     /** Followed by true in portrait. */
@@ -193,24 +196,37 @@ public class KeyboardActivity extends Activity
         final LinearLayout row = createRow(false);
         final boolean pressure = mPreferences.getBoolean(KEY_PRESSURE, true);
         final int screen = mPreferences.getInt(KEY_SCREEN, 0);
+        final int size = mPreferences.getInt(KEY_SIZE, 0);
+        final boolean game = mPreferences.getBoolean(KEY_GAME, false);
+        // In a game, the keyboard of the PC often clicks: this one stays on then
+        final boolean move = game && mPreferences.getBoolean(KEY_MOVE, false);
+        mPen.setGame(game);
         mPen.setPressure(pressure);
-        mPen.setShape(screen);
+        mPen.setShape(screen, size);
         mPen.setRubber(false);
-        mPen.setHover(false);
+        mPen.setHover(move);
         mPen.setButton(false);
+        add(row, createChoice(R.string.pen_game, game, () -> set(KEY_GAME, !game)), 1);
         // One hand on these, the other one draws
-        add(row, createHold(R.string.pen_move, mPen::setHover), 1);
+        add(row, game ? createChoice(R.string.pen_move, move, () -> set(KEY_MOVE, !move))
+                : createHold(R.string.pen_move, mPen::setHover), 1);
         add(row, createHold(R.string.right_click, mPen::setButton), 1);
-        final Button rubber = createButton(R.string.rubber);
-        rubber.setOnClickListener(view -> {
-            view.setActivated(!view.isActivated());
-            mPen.setRubber(view.isActivated());
-        });
-        add(row, rubber, 1);
-        final Button undo = createButton(R.string.undo);
-        undo.setOnClickListener(view -> onShortcut(Keys.CTRL_BIT, Keys.find(getLayout(this), 'Z')));
-        add(row, undo, 1);
-        add(row, createChoice(R.string.pressure, pressure, () -> set(KEY_PRESSURE, !pressure)), 1);
+        if (!game) {
+            final Button rubber = createButton(R.string.rubber);
+            rubber.setOnClickListener(view -> {
+                view.setActivated(!view.isActivated());
+                mPen.setRubber(view.isActivated());
+            });
+            add(row, rubber, 1);
+            final Button undo = createButton(R.string.undo);
+            undo.setOnClickListener(view -> onShortcut(Keys.CTRL_BIT, Keys.find(getLayout(this), 'Z')));
+            add(row, undo, 1);
+            add(row, createChoice(R.string.pressure, pressure, () -> set(KEY_PRESSURE, !pressure)), 1);
+        }
+        final Button area = createChoice(R.string.pen_size, false, () ->
+                mPreferences.edit().putInt(KEY_SIZE, (size + 1) % PenView.SIZES.length).apply());
+        area.setText(getString(R.string.pen_size) + " " + PenView.SIZES[size] + " %");
+        add(row, area, 1);
         final Button shape = createChoice(R.string.tablet, false, () ->
                 mPreferences.edit().putInt(KEY_SCREEN, (screen + 1) % PenView.SCREENS.length).apply());
         shape.setText("PC " + PenView.SCREENS[screen]);
@@ -404,5 +420,10 @@ public class KeyboardActivity extends Activity
     @Override
     public void onPen(int state, int x, int y, int pressure) {
         post(port -> port.sendPen(state, x, y, pressure));
+    }
+
+    @Override
+    public void onPlace(int buttons, int x, int y) {
+        post(port -> port.sendPlace(buttons, x, y));
     }
 }

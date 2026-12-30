@@ -31,6 +31,8 @@
     <string name="rubber">橡皮擦</string>
     <string name="undo">復原</string>
     <string name="pressure">壓感</string>
+    <string name="pen_game">遊戲</string>
+    <string name="pen_size">區域</string>
     <string name="tablet_summary">用手指或觸控筆在電腦上繪畫</string>
     <string name="info">啟用其中一項功能時，檔案傳輸和 USB 偵錯會停止。</string>
 </resources>

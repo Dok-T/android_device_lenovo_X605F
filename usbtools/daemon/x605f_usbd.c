@@ -14,6 +14,7 @@
  *   M 5 bytes          buttons, x, y, wheel and sideways wheel of the mouse
  *   P 28 bytes         fingers on the touchpad, only after T 1: struct touch without its number
  *   G 7 bytes          the pen of a graphics tablet: struct pen without its number
+ *   Z 5 bytes          the mouse of a graphics tablet: struct place without its number
  *   D 2 bytes + file   start the drive: 1 for a CD drive, 1 to let the PC write. The file comes with SCM_RIGHTS
  *   V 1 byte           start 1: the two webcams, 2: the microphone and the speakers, 3: both. 4 more for one webcam only
  *   F number, jpeg     one picture of the webcam 0 (front) or 1 (back)
@@ -190,6 +191,13 @@ struct __attribute__((packed)) pen {
     uint16_t x, y, pressure;                        /* 0 to 32767, pressure 0 to 1023 */
 };
 
+/* The mouse next to it. It goes to a place, as the pen does */
+struct __attribute__((packed)) place {
+    uint8_t number;
+    uint8_t buttons;                                /* 1: left, 2: right */
+    uint16_t x, y;                                  /* 0 to 32767 */
+};
+
 static const uint8_t pen_desc[] = {
     0x05, 0x0d, 0x09, 0x01, 0xa1, 0x01, 0x85, PEN, 0x09, 0x20, 0xa1, 0x00, /* a stylus, which has: */
     0x09, 0x42, 0x09, 0x44, 0x09, 0x3c, 0x09, 0x45, 0x09, 0x32, /* the five states above */
@@ -200,9 +208,13 @@ static const uint8_t pen_desc[] = {
     0x45, 0x00, 0x65, 0x00, 0x55, 0x00,
     0x05, 0x0d, 0x09, 0x30, 0x26, 0xff, 0x03, 0x81, 0x02,       /* pressure */
     0xc0, 0xc0,
-    /* A mouse that never moves, as Microsoft advises: before 6.4, Linux ignores a pen that comes alone */
+    /* A mouse for the games. When a pen touches, Windows first waits to know if it holds or moves.
+     * Microsoft advises a mouse next to a pen, and Linux before 6.4 ignores a pen that comes alone */
     0x05, 0x01, 0x09, 0x02, 0xa1, 0x01, 0x85, POINTER, 0x09, 0x01, 0xa1, 0x00,
-    0x09, 0x30, 0x09, 0x31, 0x15, 0x81, 0x25, 0x7f, 0x75, 0x08, 0x95, 0x02, 0x81, 0x06, 0xc0, 0xc0,
+    0x05, 0x09, 0x19, 0x01, 0x29, 0x02, 0x25, 0x01, 0x75, 0x01, 0x95, 0x02, 0x81, 0x02, /* two buttons */
+    0x95, 0x06, 0x81, 0x03,
+    0x05, 0x01, 0x09, 0x30, 0x09, 0x31, 0x26, 0xff, 0x7f, 0x75, 0x10, 0x95, 0x02, 0x81, 0x02, /* x and y */
+    0xc0, 0xc0,
 };
 
 /*
@@ -2093,6 +2105,11 @@ static int handle_message(void)
         memmove(data + 1, data, sizeof(struct pen) - 1);
         data[0] = PEN;
         send_report(OTHER, pen, data, sizeof(struct pen));
+        break;
+    case 'Z':
+        memmove(data + 1, data, sizeof(struct place) - 1);
+        data[0] = POINTER;
+        send_report(OTHER, pen, data, sizeof(struct place));
         break;
     case 'C':
         /* Pressed, then let go */

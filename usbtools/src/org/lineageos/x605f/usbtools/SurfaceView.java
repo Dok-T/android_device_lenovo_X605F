@@ -374,9 +374,8 @@ final class SurfaceView extends View {
                 moveStick(control, x, y);
                 break;
             case Control.TRACKPAD:
-                if (finger.moved) {
-                    mPlayer.moveMouse(dx * 1.4f, dy * 1.4f);
-                }
+                // At once, even if this becomes a tap: a game must not wait for the first 8 dp of each touch
+                mPlayer.moveMouse(dx * 1.4f, dy * 1.4f);
                 break;
             default:
                 break;
