@@ -160,7 +160,7 @@ jobs:
             git -C "$dst" checkout -q --detach FETCH_HEAD
             test "$(git -C "$dst" rev-parse HEAD)" = "$rev"
           }
-          get_tree vendor/lenovo/X605F Dok-T/android_vendor_lenovo_X605F 2f8712855ee591f55200fb8d433a17c68d2284e4
+          get_tree vendor/lenovo/X605F Dok-T/android_vendor_lenovo_X605F bc845a5bf82da217e655b8528c6a09bb9e4daeeb
           bash vendor/lenovo/X605F/fetch-blobs.sh
           get_tree kernel/lenovo/X605F Dok-T/android_kernel_lenovo_X605F 71070ded2014ecbb12c9fdb173522657f3dc931d
           # M10 device tree files, as Lenovo's AndroidKernel.mk does: LineageOS does not use that makefile. Without
