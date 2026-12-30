@@ -33,6 +33,11 @@
     <string name="pressure">Presiune</string>
     <string name="pen_game">Joc</string>
     <string name="pen_size">Zonă</string>
+    <string name="pen_multi">Multitouch</string>
+    <string name="pen_inside">Doar în zonă</string>
+    <string name="lock_android">Blochează Android</string>
+    <string name="lock_buttons">Blochează butoanele</string>
+    <string name="unlock">Țineți apăsat pentru deblocare</string>
     <string name="tablet_summary">Desenați pe PC cu degetul sau cu un stylus</string>
     <string name="info">Transferul de fișiere și remedierea erorilor prin USB se opresc cât timp una dintre aceste funcții este activă.</string>
 </resources>

@@ -34,6 +34,11 @@
     <string name="pressure">Pressure</string>
     <string name="pen_game">Game</string>
     <string name="pen_size">Area</string>
+    <string name="pen_multi">Multi-touch</string>
+    <string name="pen_inside">Inside only</string>
+    <string name="lock_android">Lock Android</string>
+    <string name="lock_buttons">Lock buttons</string>
+    <string name="unlock">Hold to unlock</string>
     <string name="tablet_summary">Draw on the PC with a finger or a stylus</string>
     <string name="info">File transfer and USB debugging stop while one of these is on.</string>
     <string name="group_write">Write and point</string>

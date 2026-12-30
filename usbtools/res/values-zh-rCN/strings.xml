@@ -33,6 +33,11 @@
     <string name="pressure">压感</string>
     <string name="pen_game">游戏</string>
     <string name="pen_size">区域</string>
+    <string name="pen_multi">多点触控</string>
+    <string name="pen_inside">仅限区域内</string>
+    <string name="lock_android">锁定 Android</string>
+    <string name="lock_buttons">锁定按钮</string>
+    <string name="unlock">长按解锁</string>
     <string name="tablet_summary">用手指或触控笔在电脑上绘画</string>
     <string name="info">启用其中一项功能时，文件传输和 USB 调试会停止。</string>
 </resources>

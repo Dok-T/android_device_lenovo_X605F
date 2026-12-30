@@ -33,6 +33,11 @@
     <string name="pressure">Pressione</string>
     <string name="pen_game">Gioco</string>
     <string name="pen_size">Area</string>
+    <string name="pen_multi">Multitouch</string>
+    <string name="pen_inside">Solo nell\'area</string>
+    <string name="lock_android">Blocca Android</string>
+    <string name="lock_buttons">Blocca pulsanti</string>
+    <string name="unlock">Tieni premuto per sbloccare</string>
     <string name="tablet_summary">Disegna sul PC con un dito o uno stilo</string>
     <string name="info">Il trasferimento di file e il debug USB si interrompono mentre una di queste funzioni è attiva.</string>
 </resources>

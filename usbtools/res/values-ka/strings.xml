@@ -33,6 +33,11 @@
     <string name="pressure">დაწოლა</string>
     <string name="pen_game">თამაში</string>
     <string name="pen_size">არე</string>
+    <string name="pen_multi">მულტიტაჩი</string>
+    <string name="pen_inside">მხოლოდ არეში</string>
+    <string name="lock_android">Android-ის ჩაკეტვა</string>
+    <string name="lock_buttons">ღილაკების ჩაკეტვა</string>
+    <string name="unlock">გასახსნელად დააყოვნეთ</string>
     <string name="tablet_summary">დახატეთ კომპიუტერში თითით ან სტილუსით</string>
     <string name="info">როცა რომელიმე ჩართულია, ფაილების გადაცემა და USB გამართვა ჩერდება.</string>
 </resources>
