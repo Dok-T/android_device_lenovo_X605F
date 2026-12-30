@@ -221,6 +221,11 @@ final class UsbPort {
                 (byte) (pressure >> 8)}, 7, null);
     }
 
+    /** The mouse of the graphics tablet, which goes to a place. */
+    void sendPlace(int buttons, int x, int y) {
+        send('Z', new byte[] {(byte) buttons, (byte) x, (byte) (x >> 8), (byte) y, (byte) (y >> 8)}, 5, null);
+    }
+
     /** The first byte is the number of the webcam. */
     void sendPicture(byte[] jpeg, int length) {
         send('F', jpeg, length, null);

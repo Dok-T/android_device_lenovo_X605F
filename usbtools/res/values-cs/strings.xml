@@ -31,6 +31,8 @@
     <string name="rubber">Guma</string>
     <string name="undo">Zpět</string>
     <string name="pressure">Přítlak</string>
+    <string name="pen_game">Hra</string>
+    <string name="pen_size">Plocha</string>
     <string name="tablet_summary">Kreslete na PC prstem nebo stylusem</string>
     <string name="info">Když je některá funkce zapnutá, přenos souborů a ladění USB nefungují.</string>
 </resources>

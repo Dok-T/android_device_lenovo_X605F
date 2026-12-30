@@ -31,6 +31,8 @@
     <string name="rubber">Silgi</string>
     <string name="undo">Geri al</string>
     <string name="pressure">Basınç</string>
+    <string name="pen_game">Oyun</string>
+    <string name="pen_size">Alan</string>
     <string name="tablet_summary">Parmakla veya kalemle PC\'de çizin</string>
     <string name="info">Bunlardan biri açıkken dosya aktarımı ve USB hata ayıklaması durur.</string>
 </resources>

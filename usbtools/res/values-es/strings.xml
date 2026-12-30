@@ -31,6 +31,8 @@
     <string name="rubber">Goma</string>
     <string name="undo">Deshacer</string>
     <string name="pressure">Presión</string>
+    <string name="pen_game">Juego</string>
+    <string name="pen_size">Área</string>
     <string name="tablet_summary">Dibuja en el PC con un dedo o un lápiz</string>
     <string name="info">La transferencia de archivos y la depuración USB se detienen mientras una de estas funciones está activada.</string>
 </resources>

@@ -31,6 +31,8 @@
     <string name="rubber">Radieră</string>
     <string name="undo">Anulați</string>
     <string name="pressure">Presiune</string>
+    <string name="pen_game">Joc</string>
+    <string name="pen_size">Zonă</string>
     <string name="tablet_summary">Desenați pe PC cu degetul sau cu un stylus</string>
     <string name="info">Transferul de fișiere și remedierea erorilor prin USB se opresc cât timp una dintre aceste funcții este activă.</string>
 </resources>
