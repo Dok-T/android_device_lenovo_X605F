@@ -9,3 +9,5 @@ set_prop(vendor_init, x605f_prop)
 get_prop(vendor_init, x605f_country_prop)
 # vendor.prop: vendor.video.disable.ubwc
 set_prop(vendor_init, vendor_video_prop)
+# vendor.prop: persist.camera.eis.enable
+set_prop(vendor_init, camera_prop)

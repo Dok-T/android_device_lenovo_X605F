@@ -78,6 +78,10 @@ persist.vendor.qcom.bluetooth.soc=pronto
 ro.vendor.bluetooth.wipower=false
 vendor.qcom.bluetooth.soc=pronto
 
+# Camera: no video stabilisation. The Lenovo driver uses it for each video of the rear camera, also when
+# the application does not ask for it. The image processor (CPP) then uses a wrong address and drops the images.
+persist.camera.eis.enable=0
+
 # Dalvik, 3 GB of memory
 dalvik.vm.heapgrowthlimit=192m
 dalvik.vm.heapmaxfree=8m
