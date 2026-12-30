@@ -18,4 +18,8 @@
 <resources>
     <dimen name="status_bar_padding_start">12dp</dimen>
     <dimen name="status_bar_padding_end">12dp</dimen>
+
+    <!-- Lock of the lock screen: the picture is what the padding leaves of a 72dp square. The 48px of Android leave
+         12 pixels at 240 dpi. 16dp: value of Android for large screens (2bcb8113908f) and of the Pixel Tablet. -->
+    <dimen name="lock_icon_padding">16dp</dimen>
 </resources>

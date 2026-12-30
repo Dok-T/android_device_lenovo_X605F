@@ -1,0 +1,55 @@
+Date: Wed, 30 Dec 2026 02:45:27 +0000
+Subject: [PATCH] SystemUI: hide the quick settings tiles on the lock screen of a large screen
+
+With face unlock that skips the lock screen (KeyguardBypassController), the lock screen
+keeps the collapsed quick settings and moves them up by their height to hide them. On a
+large screen in portrait, their frame starts below the shade header (56dp at sw720dp), so
+the bottom of the tiles stayed on the lock screen: 56dp less 40dp of padding, 24 pixels
+at 240 dpi. The view now goes up by the top of the frame too. The other caller only wants
+the height of the visible part: nothing changes there.
+---
+--- a/packages/SystemUI/src/com/android/systemui/shade/QuickSettingsControllerImpl.java
++++ b/packages/SystemUI/src/com/android/systemui/shade/QuickSettingsControllerImpl.java
+@@ -741,8 +741,13 @@ public class QuickSettingsControllerImpl implements QuickSettingsController, Dum
+         }
+     }
+ 
+-    /** Returns amount header should be translated */
+-    private float getHeaderTranslation() {
++    /**
++     * Returns amount header should be translated
++     *
++     * @param frameTop where the frame of the header starts. On a large screen this is below the
++     *                 shade header: a hidden header has to go up by this height too.
++     */
++    private float getHeaderTranslation(int frameTop) {
+         if (mSplitShadeEnabled) {
+             // in split shade QS don't translate, just (un)squish and overshoot
+             return 0;
+@@ -759,7 +764,7 @@ public class QuickSettingsControllerImpl implements QuickSettingsController, Dum
+         }
+         if (mKeyguardBypassController.getBypassEnabled() && mBarState == KEYGUARD) {
+             appearAmount = mNotificationStackScrollLayoutController.calculateAppearFractionBypass();
+-            startHeight = -mQs.getQsMinExpansionHeight();
++            startHeight = -mQs.getQsMinExpansionHeight() - frameTop;
+         }
+         float translation = MathUtils.lerp(startHeight, 0, Math.min(1.0f, appearAmount));
+         return Math.min(0, translation);
+@@ -1091,7 +1096,7 @@ public class QuickSettingsControllerImpl implements QuickSettingsController, Dum
+         mQs.setQsExpansion(
+                 adjustedExpansionFraction,
+                 mShadeExpandedFraction,
+-                getHeaderTranslation(),
++                getHeaderTranslation(mQsFrame.getTop()),
+                 squishiness
+         );
+         if (QuickStepContract.ALLOW_BACK_GESTURE_IN_SHADE
+@@ -1161,7 +1166,7 @@ public class QuickSettingsControllerImpl implements QuickSettingsController, Dum
+         if (mTransitioningToFullShadeProgress > 0.0f) {
+             return mTransitionToFullShadePosition;
+         } else {
+-            int qsBottomYFrom = (int) getHeaderTranslation() + mQs.getQsMinExpansionHeight();
++            int qsBottomYFrom = (int) getHeaderTranslation(0) + mQs.getQsMinExpansionHeight();
+             int expandedTopMargin = mUseLargeScreenShadeHeader ? mLargeScreenShadeHeaderHeight : 0;
+             int qsBottomYTo = mQs.getDesiredHeight() + expandedTopMargin;
+             return (int) MathUtils.lerp(qsBottomYFrom, qsBottomYTo, qsExpansionFraction);
