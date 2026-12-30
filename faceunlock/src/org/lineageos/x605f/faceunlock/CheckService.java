@@ -15,7 +15,7 @@ import android.os.Looper;
 import android.os.Message;
 import android.os.Messenger;
 import android.os.RemoteException;
-import android.util.Log;
+import android.util.Slog;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -100,12 +100,12 @@ public class CheckService extends Service {
         final FaceData data = new FaceData(this);
         // Never take the camera from a call
         if (!data.isEnrolled() || !mBusyCameras.isEmpty()) {
-            Log.i(TAG, "no check, cameras in use: " + mBusyCameras);
+            Slog.i(TAG, "no check, cameras in use: " + mBusyCameras);
             reply(client, RESULT_UNAVAILABLE);
             return;
         }
         mCheck = new FaceCheck(this, mWorker, data, (check, result) -> {
-            Log.i(TAG, "face check: " + result);
+            Slog.i(TAG, "face check: " + result);
             switch (result) {
                 case OWNER:
                     reply(client, RESULT_OWNER);
@@ -126,7 +126,7 @@ public class CheckService extends Service {
         try {
             client.send(Message.obtain(null, MSG_RESULT, result, 0));
         } catch (RemoteException e) {
-            Log.w(TAG, "reply", e);
+            Slog.w(TAG, "reply", e);
         }
     }
 }

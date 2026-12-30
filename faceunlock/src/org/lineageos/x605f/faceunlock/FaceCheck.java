@@ -9,7 +9,7 @@ import android.content.Context;
 import android.graphics.SurfaceTexture;
 import android.os.Handler;
 import android.os.SystemClock;
-import android.util.Log;
+import android.util.Slog;
 
 import java.io.IOException;
 import java.util.List;
@@ -53,12 +53,13 @@ final class FaceCheck implements FrontCamera.Listener {
     private int mPhotos;
     private int mOthers;
     private float mReal;
-    /** For the log, to know why an owner is refused. */
+    /** For the system log, to know why an owner is refused: the main log keeps two minutes only. */
     private long mStart;
     private int mPictures;
     private int mFaces;
     private float mLikeness = -1;
     private float mLastReal = -1;
+    private int mLight;
 
     /** @param handler thread for the camera and the engine */
     FaceCheck(Context context, Handler handler, FaceData data, Listener listener) {
@@ -90,7 +91,7 @@ final class FaceCheck implements FrontCamera.Listener {
         try {
             mCamera = FrontCamera.open(mTexture, 0, this);
         } catch (IOException e) {
-            Log.w(TAG, "face check", e);
+            Slog.w(TAG, "face check", e);
             finish(Result.NOBODY);
         }
     }
@@ -109,11 +110,12 @@ final class FaceCheck implements FrontCamera.Listener {
         try {
             engine = mEngine.get();
         } catch (InterruptedException | ExecutionException e) {
-            Log.e(TAG, "models", e);
+            Slog.e(TAG, "models", e);
             finish(Result.NOBODY);
             return;
         }
         mPictures++;
+        mLight = light(nv21, width * height);
         final float[] face = mFinder.find(engine, nv21, width, height);
         if (face == null) {
             mKnown = 0;
@@ -151,6 +153,16 @@ final class FaceCheck implements FrontCamera.Listener {
         }
     }
 
+    /** Average light of the picture, 0 to 255: tells a dark room from a camera that shows nobody. */
+    private static int light(byte[] nv21, int pixels) {
+        final int step = 61;
+        long sum = 0;
+        for (int i = 0; i < pixels; i += step) {
+            sum += nv21[i] & 0xff;
+        }
+        return (int) (sum * step / pixels);
+    }
+
     private void onTimeout() {
         finish(mPhotos > 0 ? Result.PHOTO : mOthers > 0 ? Result.OTHER_FACE : Result.NOBODY);
     }
@@ -158,9 +170,10 @@ final class FaceCheck implements FrontCamera.Listener {
     private void finish(Result result) {
         if (!mStopped) {
             close();
-            Log.i(TAG, String.format(Locale.ROOT, "%s after %d ms: %d pictures, %d faces, likeness %.2f of %.2f, real %.2f",
+            Slog.i(TAG, String.format(Locale.ROOT,
+                    "%s after %d ms: %d pictures, %d faces, likeness %.2f of %.2f, real %.2f, light %d",
                     result, SystemClock.elapsedRealtime() - mStart, mPictures, mFaces, mLikeness, FaceData.SAME_FACE,
-                    mLastReal));
+                    mLastReal, mLight));
             mListener.onResult(this, result);
         }
     }
@@ -181,7 +194,7 @@ final class FaceCheck implements FrontCamera.Listener {
             try {
                 mEngine.get().close();
             } catch (InterruptedException | ExecutionException e) {
-                Log.e(TAG, "models", e);
+                Slog.e(TAG, "models", e);
             }
         }
     }
