@@ -33,6 +33,11 @@
     <string name="pressure">Basınç</string>
     <string name="pen_game">Oyun</string>
     <string name="pen_size">Alan</string>
+    <string name="pen_multi">Çoklu dokunma</string>
+    <string name="pen_inside">Yalnızca alan içi</string>
+    <string name="lock_android">Android\'i kilitle</string>
+    <string name="lock_buttons">Düğmeleri kilitle</string>
+    <string name="unlock">Kilidi açmak için basılı tutun</string>
     <string name="tablet_summary">Parmakla veya kalemle PC\'de çizin</string>
     <string name="info">Bunlardan biri açıkken dosya aktarımı ve USB hata ayıklaması durur.</string>
 </resources>

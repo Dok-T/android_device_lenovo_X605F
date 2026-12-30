@@ -33,6 +33,11 @@
     <string name="pressure">Druk</string>
     <string name="pen_game">Game</string>
     <string name="pen_size">Gebied</string>
+    <string name="pen_multi">Multitouch</string>
+    <string name="pen_inside">Alleen in gebied</string>
+    <string name="lock_android">Android vergrendelen</string>
+    <string name="lock_buttons">Knoppen vergrendelen</string>
+    <string name="unlock">Vasthouden om te ontgrendelen</string>
     <string name="tablet_summary">Teken op de pc met een vinger of stylus</string>
     <string name="info">Bestandsoverdracht en USB-foutopsporing stoppen zolang een van deze functies aanstaat.</string>
 </resources>

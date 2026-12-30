@@ -33,6 +33,11 @@
     <string name="pressure">Нажим</string>
     <string name="pen_game">Игра</string>
     <string name="pen_size">Область</string>
+    <string name="pen_multi">Мультитач</string>
+    <string name="pen_inside">Только в области</string>
+    <string name="lock_android">Заблокировать Android</string>
+    <string name="lock_buttons">Заблокировать кнопки</string>
+    <string name="unlock">Удерживайте для разблокировки</string>
     <string name="tablet_summary">Рисуйте на ПК пальцем или стилусом</string>
     <string name="info">Пока одна из функций включена, передача файлов и отладка по USB не работают.</string>
 </resources>

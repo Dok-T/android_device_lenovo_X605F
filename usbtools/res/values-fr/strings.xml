@@ -34,6 +34,11 @@
     <string name="pressure">Pression</string>
     <string name="pen_game">Jeu</string>
     <string name="pen_size">Zone</string>
+    <string name="pen_multi">Multitouch</string>
+    <string name="pen_inside">Zone seulement</string>
+    <string name="lock_android">Bloquer Android</string>
+    <string name="lock_buttons">Bloquer les boutons</string>
+    <string name="unlock">Maintenir pour débloquer</string>
     <string name="tablet_summary">Dessiner sur le PC au doigt ou au stylet</string>
     <string name="info">Le transfert de fichiers et le débogage USB s\'arrêtent tant qu\'une de ces fonctions est active.</string>
     <string name="group_write">Écrire et pointer</string>

@@ -33,6 +33,11 @@
     <string name="pressure">Lực nhấn</string>
     <string name="pen_game">Trò chơi</string>
     <string name="pen_size">Vùng</string>
+    <string name="pen_multi">Đa điểm</string>
+    <string name="pen_inside">Chỉ trong vùng</string>
+    <string name="lock_android">Khóa Android</string>
+    <string name="lock_buttons">Khóa nút</string>
+    <string name="unlock">Giữ để mở khóa</string>
     <string name="tablet_summary">Vẽ trên PC bằng ngón tay hoặc bút cảm ứng</string>
     <string name="info">Tính năng truyền tệp và gỡ lỗi USB sẽ dừng khi một trong các chức năng này đang bật.</string>
 </resources>
