@@ -36,7 +36,6 @@ public class EnrollActivity extends Activity implements TextureView.SurfaceTextu
     /** Limits of the size of the face, as a share of the shortest side of the picture. */
     private static final float SMALLEST = 0.25f;
     private static final float LARGEST = 0.85f;
-    private static final float DARKEST = 45;
     /** Samples from the front before the hint to turn the head. */
     private static final int FROM_THE_FRONT = 4;
     /** Below this mean, the photo check would refuse the owner too often with this camera. */
@@ -280,7 +279,7 @@ public class EnrollActivity extends Activity implements TextureView.SurfaceTextu
             if (Math.hypot(x, y) > Math.min(width, height) * 0.3f) {
                 return R.string.hint_center;
             }
-            if (face[FaceEngine.LIGHT] < DARKEST) {
+            if (face[FaceEngine.LIGHT] < FaceEngine.DARKEST) {
                 return R.string.hint_light;
             }
             final float[] features = mEngine.measure();

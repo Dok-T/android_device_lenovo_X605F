@@ -1,4 +1,4 @@
-Date: Sun, 27 Dec 2026 16:10:29 +0000
+Date: Wed, 30 Dec 2026 02:45:09 +0000
 Subject: [PATCH] Let the X605FFaceUnlock app be the face sensor
 
 The tablet has no face sensor. When the system has the X605FFaceUnlock app, a face
@@ -6,7 +6,11 @@ sensor of the system server binds to this app for each check: it looks for the o
 with the front camera. The lock screen, Settings, the setup wizard and BiometricPrompt
 of Android 15 then work with it as they are.
 
-The app only says yes or no. It is a weak biometric (class 2), with no authenticator ID
+While it looks, the app tells what it sees (looking, too dark, too far, no face): the
+lock screen shows it with the messages that Android has for this, and face_acquired_vendor
+of the overlay for the first one.
+
+The app only says yes or no in the end. It is a weak biometric (class 2), with no authenticator ID
 and an empty auth token, because nothing runs in the secure environment: keys that need
 a biometric still refuse the face. Five other faces or photos in a row lock the face
 until the screen lock is used.
@@ -98,7 +102,7 @@ until the screen lock is used.
              //   moved from vendor to system_ext partition without a device manifest. So
 --- /dev/null
 +++ b/services/core/java/com/android/server/biometrics/sensors/face/aidl/AppFaceHal.java
-@@ -0,0 +1,505 @@
+@@ -0,0 +1,544 @@
 +/*
 + * Copyright (C) 2026 The LineageOS Project
 + * SPDX-License-Identifier: Apache-2.0
@@ -119,6 +123,9 @@ until the screen lock is used.
 +import android.hardware.biometrics.common.ICancellationSignal;
 +import android.hardware.biometrics.common.OperationContext;
 +import android.hardware.biometrics.common.SensorStrength;
++import android.hardware.biometrics.face.AcquiredInfo;
++import android.hardware.biometrics.face.AuthenticationFrame;
++import android.hardware.biometrics.face.BaseFrame;
 +import android.hardware.biometrics.face.EnrollmentStageConfig;
 +import android.hardware.biometrics.face.Error;
 +import android.hardware.biometrics.face.FaceEnrollOptions;
@@ -169,14 +176,21 @@ until the screen lock is used.
 +    private static final int MSG_CHECK = 1;
 +    private static final int MSG_RESULT = 2;
 +    private static final int MSG_DELETE = 3;
++    private static final int MSG_HINT = 4;
 +    private static final int RESULT_OWNER = 0;
 +    private static final int RESULT_OTHER_FACE = 1;
 +    private static final int RESULT_NOBODY = 2;
 +    private static final int RESULT_UNAVAILABLE = 3;
++    private static final int HINT_LOOKING = 0;
++    private static final int HINT_DARK = 1;
++    private static final int HINT_FAR = 2;
++    private static final int HINT_NO_FACE = 3;
 +
 +    private static final int SENSOR_ID = 0;
 +    /** The app has one face for each user. */
 +    private static final int FACE_ID = 1;
++    /** "Looking for your face" in face_acquired_vendor, in the overlay of the device. */
++    private static final int VENDOR_LOOKING = 0;
 +    /** The app gives up after 8 seconds. It may have to start first. */
 +    private static final long TIMEOUT_MS = 15000;
 +    /** Other faces or photos in a row before the screen lock is needed. */
@@ -428,6 +442,33 @@ until the screen lock is used.
 +            }
 +        }
 +
++        /** Android shows the message of the frame on the lock screen. */
++        void onHint(Check check, int hint) {
++            if (mCheck != check) {
++                return;
++            }
++            final AuthenticationFrame frame = new AuthenticationFrame();
++            frame.data = new BaseFrame();
++            switch (hint) {
++                case HINT_LOOKING:
++                    frame.data.acquiredInfo = AcquiredInfo.VENDOR;
++                    frame.data.vendorCode = VENDOR_LOOKING;
++                    break;
++                case HINT_DARK:
++                    frame.data.acquiredInfo = AcquiredInfo.TOO_DARK;
++                    break;
++                case HINT_FAR:
++                    frame.data.acquiredInfo = AcquiredInfo.TOO_FAR;
++                    break;
++                case HINT_NO_FACE:
++                    frame.data.acquiredInfo = AcquiredInfo.NOT_DETECTED;
++                    break;
++                default:
++                    return;
++            }
++            post(() -> mCallback.onAuthenticationFrame(frame));
++        }
++
 +        void onResult(Check check, int result) {
 +            if (mCheck != check) {
 +                return;
@@ -562,6 +603,8 @@ until the screen lock is used.
 +            public void handleMessage(Message message) {
 +                if (message.what == MSG_RESULT) {
 +                    mSession.onResult(Check.this, message.arg1);
++                } else if (message.what == MSG_HINT) {
++                    mSession.onHint(Check.this, message.arg1);
 +                }
 +            }
 +        });

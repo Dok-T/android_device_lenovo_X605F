@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <!-- Messages of the X605FFaceUnlock app that Android does not have, numbered in AppFaceHal
+         (patches/frameworks/base/0004) -->
+    <string-array name="face_acquired_vendor">
+        <item>Looking for your face…</item>
+    </string-array>
+</resources>

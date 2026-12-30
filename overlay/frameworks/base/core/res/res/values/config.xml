@@ -305,4 +305,10 @@
     <bool name="config_voice_capable">false</bool>
     <bool name="config_sms_capable">true</bool>
 
+    <!-- The dialog of the apps already says that it looks for the face: "Looking for your face" (0 in
+         face_acquired_vendor) is for the lock screen only -->
+    <integer-array name="config_face_acquire_vendor_biometricprompt_ignorelist" translatable="false">
+        <item>0</item>
+    </integer-array>
+
 </resources>

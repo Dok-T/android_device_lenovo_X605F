@@ -23,6 +23,8 @@ final class FaceEngine implements AutoCloseable {
     static final int HEIGHT = 5;
     static final int LIGHT = 6;
     static final int SCORE = 7;
+    /** Darker than this, a face is not clear enough. */
+    static final float DARKEST = 45;
 
     private static final int THREADS = 4;
 

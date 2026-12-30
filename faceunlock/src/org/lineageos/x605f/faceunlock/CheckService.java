@@ -34,10 +34,15 @@ public class CheckService extends Service {
     private static final int MSG_CHECK = 1;
     private static final int MSG_RESULT = 2;
     private static final int MSG_DELETE = 3;
+    private static final int MSG_HINT = 4;
     private static final int RESULT_OWNER = 0;
     private static final int RESULT_OTHER_FACE = 1;
     private static final int RESULT_NOBODY = 2;
     private static final int RESULT_UNAVAILABLE = 3;
+    private static final int HINT_LOOKING = 0;
+    private static final int HINT_DARK = 1;
+    private static final int HINT_FAR = 2;
+    private static final int HINT_NO_FACE = 3;
 
     private final Handler mMain = new Handler(Looper.getMainLooper()) {
         @Override
@@ -101,30 +106,51 @@ public class CheckService extends Service {
         // Never take the camera from a call
         if (!data.isEnrolled() || !mBusyCameras.isEmpty()) {
             Slog.i(TAG, "no check, cameras in use: " + mBusyCameras);
-            reply(client, RESULT_UNAVAILABLE);
+            reply(client, MSG_RESULT, RESULT_UNAVAILABLE);
             return;
         }
-        mCheck = new FaceCheck(this, mWorker, data, (check, result) -> {
-            Slog.i(TAG, "face check: " + result);
-            switch (result) {
-                case OWNER:
-                    reply(client, RESULT_OWNER);
-                    break;
-                case OTHER_FACE:
-                case PHOTO:
-                    reply(client, RESULT_OTHER_FACE);
-                    break;
-                case NOBODY:
-                    reply(client, RESULT_NOBODY);
-                    break;
+        mCheck = new FaceCheck(this, mWorker, data, new FaceCheck.Listener() {
+            @Override
+            public void onHint(FaceCheck.Hint hint) {
+                switch (hint) {
+                    case LOOKING:
+                        reply(client, MSG_HINT, HINT_LOOKING);
+                        break;
+                    case DARK:
+                        reply(client, MSG_HINT, HINT_DARK);
+                        break;
+                    case FAR:
+                        reply(client, MSG_HINT, HINT_FAR);
+                        break;
+                    case NO_FACE:
+                        reply(client, MSG_HINT, HINT_NO_FACE);
+                        break;
+                }
+            }
+
+            @Override
+            public void onResult(FaceCheck check, FaceCheck.Result result) {
+                Slog.i(TAG, "face check: " + result);
+                switch (result) {
+                    case OWNER:
+                        reply(client, MSG_RESULT, RESULT_OWNER);
+                        break;
+                    case OTHER_FACE:
+                    case PHOTO:
+                        reply(client, MSG_RESULT, RESULT_OTHER_FACE);
+                        break;
+                    case NOBODY:
+                        reply(client, MSG_RESULT, RESULT_NOBODY);
+                        break;
+                }
             }
         });
         mCheck.start();
     }
 
-    private static void reply(Messenger client, int result) {
+    private static void reply(Messenger client, int what, int value) {
         try {
-            client.send(Message.obtain(null, MSG_RESULT, result, 0));
+            client.send(Message.obtain(null, what, value, 0));
         } catch (RemoteException e) {
             Slog.w(TAG, "reply", e);
         }

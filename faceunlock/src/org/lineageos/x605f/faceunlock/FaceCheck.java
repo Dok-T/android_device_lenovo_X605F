@@ -22,13 +22,22 @@ final class FaceCheck implements FrontCamera.Listener {
 
     enum Result { OWNER, OTHER_FACE, PHOTO, NOBODY }
 
+    /** What the user can know while the camera looks. */
+    enum Hint { LOOKING, DARK, FAR, NO_FACE }
+
+    /** Called on the thread of the camera. */
     interface Listener {
-        /** Called once, on the thread of the camera, unless stop() comes first. */
+        /** At the start, then once more if the check lasts. */
+        void onHint(Hint hint);
+
+        /** Called once, unless stop() comes first. */
         void onResult(FaceCheck check, Result result);
     }
 
     private static final String TAG = "X605FFace";
     private static final long TIMEOUT = 8000;
+    /** The lock screen takes a message away after about four seconds. */
+    private static final long SECOND_HINT = 4000;
     /** Pictures in a row that must show the owner. */
     private static final int NEEDED = 2;
     private static final float REAL_FACE = 0.5f;
@@ -43,12 +52,14 @@ final class FaceCheck implements FrontCamera.Listener {
     private final boolean mRefusePhotos;
     private final Listener mListener;
     private final Runnable mTimeout = this::onTimeout;
+    private final Runnable mSecondHint = this::onSecondHint;
     private final FaceFinder mFinder = new FaceFinder();
 
     private FutureTask<FaceEngine> mEngine;
     private SurfaceTexture mTexture;
     private FrontCamera mCamera;
     private boolean mStopped;
+    private boolean mFar;
     private int mKnown;
     private int mPhotos;
     private int mOthers;
@@ -93,7 +104,10 @@ final class FaceCheck implements FrontCamera.Listener {
         } catch (IOException e) {
             Slog.w(TAG, "face check", e);
             finish(Result.NOBODY);
+            return;
         }
+        mListener.onHint(Hint.LOOKING);
+        mHandler.postDelayed(mSecondHint, SECOND_HINT);
     }
 
     @Override
@@ -122,7 +136,8 @@ final class FaceCheck implements FrontCamera.Listener {
             return;
         }
         final float longest = Math.max(face[FaceEngine.PICTURE_WIDTH], face[FaceEngine.PICTURE_HEIGHT]);
-        final float[] features = face[FaceEngine.WIDTH] < SMALLEST * longest ? null : engine.measure();
+        mFar = face[FaceEngine.WIDTH] < SMALLEST * longest;
+        final float[] features = mFar ? null : engine.measure();
         if (features == null) {
             mKnown = 0;
             return;
@@ -163,6 +178,16 @@ final class FaceCheck implements FrontCamera.Listener {
         return (int) (sum * step / pixels);
     }
 
+    private void onSecondHint() {
+        if (mPictures == 0 || mFaces > 0) {
+            mListener.onHint(Hint.LOOKING);
+        } else if (mFar) {
+            mListener.onHint(Hint.FAR);
+        } else {
+            mListener.onHint(mLight < FaceEngine.DARKEST ? Hint.DARK : Hint.NO_FACE);
+        }
+    }
+
     private void onTimeout() {
         finish(mPhotos > 0 ? Result.PHOTO : mOthers > 0 ? Result.OTHER_FACE : Result.NOBODY);
     }
@@ -184,6 +209,7 @@ final class FaceCheck implements FrontCamera.Listener {
         }
         mStopped = true;
         mHandler.removeCallbacks(mTimeout);
+        mHandler.removeCallbacks(mSecondHint);
         if (mCamera != null) {
             mCamera.close();
         }
