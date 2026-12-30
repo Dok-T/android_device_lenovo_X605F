@@ -31,6 +31,8 @@
     <string name="rubber">ยางลบ</string>
     <string name="undo">เลิกทำ</string>
     <string name="pressure">แรงกด</string>
+    <string name="pen_game">เกม</string>
+    <string name="pen_size">พื้นที่</string>
     <string name="tablet_summary">วาดบนพีซีด้วยนิ้วหรือสไตลัส</string>
     <string name="info">การโอนไฟล์และการแก้ไขข้อบกพร่อง USB จะหยุดเมื่อเปิดฟังก์ชันเหล่านี้</string>
 </resources>

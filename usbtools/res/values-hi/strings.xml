@@ -31,6 +31,8 @@
     <string name="rubber">इरेज़र</string>
     <string name="undo">पूर्ववत करें</string>
     <string name="pressure">दबाव</string>
+    <string name="pen_game">गेम</string>
+    <string name="pen_size">क्षेत्र</string>
     <string name="tablet_summary">उंगली या स्टाइलस से पीसी पर ड्रॉ करें</string>
     <string name="info">इनमें से कुछ चालू होने पर फ़ाइल ट्रांसफ़र और USB डीबगिंग रुक जाते हैं.</string>
 </resources>

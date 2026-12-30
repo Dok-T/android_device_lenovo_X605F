@@ -31,6 +31,8 @@
     <string name="rubber">Gum</string>
     <string name="undo">Ongedaan maken</string>
     <string name="pressure">Druk</string>
+    <string name="pen_game">Game</string>
+    <string name="pen_size">Gebied</string>
     <string name="tablet_summary">Teken op de pc met een vinger of stylus</string>
     <string name="info">Bestandsoverdracht en USB-foutopsporing stoppen zolang een van deze functies aanstaat.</string>
 </resources>

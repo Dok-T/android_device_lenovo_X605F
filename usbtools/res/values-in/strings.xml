@@ -31,6 +31,8 @@
     <string name="rubber">Penghapus</string>
     <string name="undo">Urungkan</string>
     <string name="pressure">Tekanan</string>
+    <string name="pen_game">Game</string>
+    <string name="pen_size">Area</string>
     <string name="tablet_summary">Gambar di PC dengan jari atau stilus</string>
     <string name="info">Transfer file dan proses debug USB berhenti selama salah satu fungsi ini aktif.</string>
 </resources>

@@ -11,16 +11,23 @@ import android.graphics.Paint;
 import android.graphics.RectF;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 
 /**
  * A graphics tablet: each place here is one place on the screen of the PC. The screen of the tablet feels no pen that
  * is only near, so a button moves the pointer without a line.
+ *
+ * For a game, the PC gets a mouse in place of the pen: Windows waits after each touch of a pen, to know if it holds or
+ * moves. The newest finger counts then, and not the hand that rests on the glass.
  */
 final class PenView extends View {
 
     interface Listener {
         /** x and y from 0 to 32767, pressure from 0 to 1023. */
         void onPen(int state, int x, int y, int pressure);
+
+        /** The same places. Buttons: 1 left, 2 right. */
+        void onPlace(int buttons, int x, int y);
     }
 
     private static final int DRAWS = 1;
@@ -29,15 +36,22 @@ final class PenView extends View {
     private static final int RUBS_OUT = 8;
     private static final int NEAR = 16;
     private static final int MAX_PRESSURE = 1023;
+    private static final int LEFT = 1;
+    private static final int RIGHT = 2;
 
     static final String[] SCREENS = {"16:9", "16:10", "21:9", "4:3"};
     private static final float[] SHAPES = {16 / 9f, 16 / 10f, 21 / 9f, 4 / 3f};
+    /** In percent of the room. A small one needs less of the arm. */
+    static final int[] SIZES = {100, 80, 60, 40};
 
     private final Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF mArea = new RectF();
     private final Listener mListener;
     private final float mDensity;
+    private final int mSlop;
     private int mShape;
+    private int mSize;
+    private boolean mGame;
     private boolean mHover;
     private boolean mButton;
     private boolean mRubber;
@@ -45,6 +59,8 @@ final class PenView extends View {
     /** What the pen does until it goes up. */
     private int mState;
     private int mFinger = -1;
+    /** Where the other fingers were when the one that counts went up. */
+    private MotionEvent mOthers;
     private int mX;
     private int mY;
     /** The lightest and the hardest touch so far: they are not the same for a finger and for a stylus. */
@@ -56,13 +72,20 @@ final class PenView extends View {
         super(context);
         mListener = listener;
         mDensity = getResources().getDisplayMetrics().density;
+        mSlop = ViewConfiguration.get(context).getScaledTouchSlop();
         setBackgroundColor(0xff202124);
         setContentDescription(context.getString(R.string.tablet));
     }
 
-    void setShape(int shape) {
+    void setShape(int shape, int size) {
         mShape = shape;
+        mSize = size;
         setArea();
+    }
+
+    /** Only while no finger is there. */
+    void setGame(boolean on) {
+        mGame = on;
     }
 
     void setHover(boolean on) {
@@ -87,7 +110,7 @@ final class PenView extends View {
         final float height = getHeight() - 2 * border;
         final float shape = SHAPES[mShape];
         // The same shape as the screen of the PC: a circle stays a circle
-        final float w = Math.min(width, height * shape);
+        final float w = Math.min(width, height * shape) * SIZES[mSize] / 100;
         final float left = (getWidth() - w) / 2;
         final float top = (getHeight() - w / shape) / 2;
         mArea.set(left, top, left + w, top + w / shape);
@@ -126,17 +149,55 @@ final class PenView extends View {
 
     private void draw(MotionEvent event, int index, boolean first) {
         setPlace(event, index);
+        if (mGame) {
+            mListener.onPlace(mHover ? 0 : (mState & BUTTON) != 0 ? RIGHT : LEFT, mX, mY);
+            return;
+        }
         final int contact = mHover ? 0 : (mState & RUBBER) != 0 ? RUBS_OUT : DRAWS;
         final int pressure = getPressure(event, index, first);
         send(mState | contact, contact == 0 ? 0 : pressure);
     }
 
+    /** The pen comes near, then touches. */
+    private void start(MotionEvent event, int index) {
+        release();
+        mFinger = event.getPointerId(index);
+        mState = NEAR | (mRubber ? RUBBER : 0) | (mButton ? BUTTON : 0);
+        setPlace(event, index);
+        if (mGame) {
+            mListener.onPlace(0, mX, mY);
+        } else {
+            send(mState, 0);
+        }
+        draw(event, index, true);
+    }
+
     /** The pen goes up, then away: a PC wants to see both. */
     void release() {
-        if (mFinger != -1) {
-            mFinger = -1;
+        if (mOthers != null) {
+            mOthers.recycle();
+            mOthers = null;
+        }
+        if (mFinger == -1) {
+            return;
+        }
+        mFinger = -1;
+        if (mGame) {
+            mListener.onPlace(0, mX, mY);
+        } else {
             send(mState, 0);
             send(0, 0);
+        }
+    }
+
+    /** Another finger goes on, if it moves. */
+    private void findOther(MotionEvent event) {
+        for (int i = 0; mOthers != null && i < event.getPointerCount(); i++) {
+            final int before = mOthers.findPointerIndex(event.getPointerId(i));
+            if (before >= 0 && Math.hypot(event.getX(i) - mOthers.getX(before),
+                    event.getY(i) - mOthers.getY(before)) > mSlop) {
+                start(event, i);
+            }
         }
     }
 
@@ -146,31 +207,28 @@ final class PenView extends View {
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
                 requestUnbufferedDispatch(event);
-                mFinger = event.getPointerId(0);
-                mState = NEAR | (mRubber ? RUBBER : 0) | (mButton ? BUTTON : 0);
-                setPlace(event, 0);
-                send(mState, 0);
-                draw(event, 0, true);
+                start(event, 0);
                 return true;
             case MotionEvent.ACTION_POINTER_DOWN:
                 // A hand that rests on the glass while a stylus comes: the stylus wins
                 final int first = event.findPointerIndex(mFinger);
-                if (event.getToolType(index) == MotionEvent.TOOL_TYPE_STYLUS
-                        && (first < 0 || event.getToolType(first) != MotionEvent.TOOL_TYPE_STYLUS)) {
-                    release();
-                    mFinger = event.getPointerId(index);
-                    draw(event, index, true);
+                final boolean stylus = first >= 0 && event.getToolType(first) == MotionEvent.TOOL_TYPE_STYLUS;
+                if (!stylus && (mGame || event.getToolType(index) == MotionEvent.TOOL_TYPE_STYLUS)) {
+                    start(event, index);
                 }
                 return true;
             case MotionEvent.ACTION_MOVE:
                 final int moved = event.findPointerIndex(mFinger);
                 if (moved >= 0) {
                     draw(event, moved, false);
+                } else {
+                    findOther(event);
                 }
                 return true;
             case MotionEvent.ACTION_POINTER_UP:
                 if (event.getPointerId(index) == mFinger) {
                     release();
+                    mOthers = mGame ? MotionEvent.obtain(event) : null;
                 }
                 return true;
             case MotionEvent.ACTION_UP:

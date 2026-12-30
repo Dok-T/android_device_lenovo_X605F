@@ -31,6 +31,8 @@
     <string name="rubber">Gomma</string>
     <string name="undo">Annulla</string>
     <string name="pressure">Pressione</string>
+    <string name="pen_game">Gioco</string>
+    <string name="pen_size">Area</string>
     <string name="tablet_summary">Disegna sul PC con un dito o uno stilo</string>
     <string name="info">Il trasferimento di file e il debug USB si interrompono mentre una di queste funzioni è attiva.</string>
 </resources>
