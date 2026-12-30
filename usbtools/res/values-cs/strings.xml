@@ -33,6 +33,11 @@
     <string name="pressure">Přítlak</string>
     <string name="pen_game">Hra</string>
     <string name="pen_size">Plocha</string>
+    <string name="pen_multi">Více prstů</string>
+    <string name="pen_inside">Jen na ploše</string>
+    <string name="lock_android">Zamknout Android</string>
+    <string name="lock_buttons">Zamknout tlačítka</string>
+    <string name="unlock">Podržením odemknete</string>
     <string name="tablet_summary">Kreslete na PC prstem nebo stylusem</string>
     <string name="info">Když je některá funkce zapnutá, přenos souborů a ladění USB nefungují.</string>
 </resources>

@@ -18,10 +18,8 @@ import java.util.Arrays;
  */
 final class TouchpadView extends View {
 
-    interface Listener {
+    interface Listener extends TwoFingers.Listener {
         void onMove(int x, int y);
-
-        void onScroll(int x, int y);
 
         void onButton(int button, boolean down);
 
@@ -30,9 +28,6 @@ final class TouchpadView extends View {
 
         /** A key with modifiers, down then up. */
         void onShortcut(int modifiers, int key);
-
-        /** The wheel with Ctrl, as most programs zoom. */
-        void onZoom(int steps);
     }
 
     static final int LEFT = 1;
@@ -46,21 +41,15 @@ final class TouchpadView extends View {
     private static final int TAP_TIME = 200;
 
     private final Listener mListener;
+    private final TwoFingers mTwoFingers;
     private final float mDensity;
     private final float mSlop;
     private float mX;
     private float mY;
     private float mRestX;
     private float mRestY;
-    private float mRestScrollX;
-    private float mRestScrollY;
-    private float mRestZoom;
-    private float mSpread;
     private float mSwipeX;
     private float mSwipeY;
-    /** Two fingers do one thing until they go up. */
-    private boolean mZooming;
-    private boolean mScrolling;
     private boolean mSwiped;
     private boolean mPrecise;
     /** The finger in each of the five places of a report, or -1. */
@@ -77,6 +66,7 @@ final class TouchpadView extends View {
     TouchpadView(Context context, Listener listener) {
         super(context);
         mListener = listener;
+        mTwoFingers = new TwoFingers(context, listener);
         mDensity = getResources().getDisplayMetrics().density;
         mSlop = ViewConfiguration.get(context).getScaledTouchSlop();
         setBackgroundColor(0xff202124);
@@ -179,21 +169,9 @@ final class TouchpadView extends View {
         mListener.onButton(button, down);
     }
 
-    private static float middle(MotionEvent event, boolean vertical, int without) {
-        float sum = 0;
-        int count = 0;
-        for (int i = 0; i < event.getPointerCount(); i++) {
-            if (i != without) {
-                sum += vertical ? event.getY(i) : event.getX(i);
-                count++;
-            }
-        }
-        return sum / count;
-    }
-
     private void setPlace(MotionEvent event, int without) {
-        mX = middle(event, false, without);
-        mY = middle(event, true, without);
+        mX = TwoFingers.middle(event, false, without);
+        mY = TwoFingers.middle(event, true, without);
     }
 
     @Override
@@ -206,8 +184,9 @@ final class TouchpadView extends View {
             case MotionEvent.ACTION_DOWN:
                 mFingers = 1;
                 mDistance = 0;
-                mRestX = mRestY = mRestScrollX = mRestScrollY = mRestZoom = mSwipeX = mSwipeY = 0;
-                mZooming = mScrolling = mSwiped = false;
+                mRestX = mRestY = mSwipeX = mSwipeY = 0;
+                mSwiped = false;
+                mTwoFingers.start();
                 mDownTime = mLastMove = event.getEventTime();
                 setPlace(event, -1);
                 // The left button of the tap before stays down: this finger drags
@@ -219,7 +198,7 @@ final class TouchpadView extends View {
             case MotionEvent.ACTION_POINTER_DOWN:
                 mFingers = Math.max(mFingers, event.getPointerCount());
                 setPlace(event, -1);
-                mSpread = getSpread(event);
+                mTwoFingers.setSpread(event);
                 return true;
             case MotionEvent.ACTION_POINTER_UP:
                 setPlace(event, event.getActionIndex());
@@ -235,44 +214,6 @@ final class TouchpadView extends View {
                 return true;
             default:
                 return true;
-        }
-    }
-
-    private static float getSpread(MotionEvent event) {
-        return (float) Math.hypot(event.getX(0) - event.getX(1), event.getY(0) - event.getY(1));
-    }
-
-    private void moveTwo(MotionEvent event, float x, float y) {
-        final float spread = getSpread(event);
-        if (!mZooming && !mScrolling) {
-            mSwipeX += x;
-            mSwipeY += y;
-            if (Math.abs(spread - mSpread) > 3 * mSlop) {
-                mZooming = true;
-            } else if (Math.hypot(mSwipeX, mSwipeY) > mSlop) {
-                mScrolling = true;
-            }
-            return;
-        }
-        if (mZooming) {
-            mRestZoom += (spread - mSpread) / mDensity / 24;
-            mSpread = spread;
-            final int steps = (int) mRestZoom;
-            mRestZoom -= steps;
-            if (steps != 0) {
-                mListener.onZoom(steps);
-            }
-            return;
-        }
-        // The page follows the fingers, like on the tablet
-        mRestScrollX -= x / mDensity / 16;
-        mRestScrollY += y / mDensity / 16;
-        final int columns = (int) mRestScrollX;
-        final int lines = (int) mRestScrollY;
-        mRestScrollX -= columns;
-        mRestScrollY -= lines;
-        if (columns != 0 || lines != 0) {
-            mListener.onScroll(columns, lines);
         }
     }
 
@@ -294,8 +235,8 @@ final class TouchpadView extends View {
     }
 
     private void move(MotionEvent event) {
-        final float x = middle(event, false, -1) - mX;
-        final float y = middle(event, true, -1) - mY;
+        final float x = TwoFingers.middle(event, false, -1) - mX;
+        final float y = TwoFingers.middle(event, true, -1) - mY;
         mX += x;
         mY += y;
         final float distance = (float) Math.hypot(x, y);
@@ -311,7 +252,7 @@ final class TouchpadView extends View {
             return;
         }
         if (event.getPointerCount() > 1) {
-            moveTwo(event, x, y);
+            mTwoFingers.move(event, x, y);
             return;
         }
         // A fast finger goes farther

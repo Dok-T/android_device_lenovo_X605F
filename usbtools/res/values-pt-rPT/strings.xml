@@ -33,6 +33,11 @@
     <string name="pressure">Pressão</string>
     <string name="pen_game">Jogo</string>
     <string name="pen_size">Área</string>
+    <string name="pen_multi">Multitoque</string>
+    <string name="pen_inside">Só na área</string>
+    <string name="lock_android">Bloquear Android</string>
+    <string name="lock_buttons">Bloquear botões</string>
+    <string name="unlock">Manter premido para desbloquear</string>
     <string name="tablet_summary">Desenhe no PC com o dedo ou uma caneta</string>
     <string name="info">A transferência de ficheiros e a depuração USB param enquanto uma destas funções estiver ativada.</string>
 </resources>

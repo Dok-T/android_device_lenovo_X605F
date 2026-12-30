@@ -33,6 +33,11 @@
     <string name="pressure">壓感</string>
     <string name="pen_game">遊戲</string>
     <string name="pen_size">區域</string>
+    <string name="pen_multi">多點觸控</string>
+    <string name="pen_inside">僅限區域內</string>
+    <string name="lock_android">鎖定 Android</string>
+    <string name="lock_buttons">鎖定按鈕</string>
+    <string name="unlock">長按解鎖</string>
     <string name="tablet_summary">用手指或觸控筆在電腦上繪畫</string>
     <string name="info">啟用其中一項功能時，檔案傳輸和 USB 偵錯會停止。</string>
 </resources>
