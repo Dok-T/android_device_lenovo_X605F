@@ -35,6 +35,8 @@
     <string name="pen_size">Vùng</string>
     <string name="pen_multi">Đa điểm</string>
     <string name="pen_inside">Chỉ trong vùng</string>
+    <string name="pen_no_hand">Bỏ qua bàn tay</string>
+    <string name="pen_free">Hình tự do</string>
     <string name="lock_android">Khóa Android</string>
     <string name="lock_buttons">Khóa nút</string>
     <string name="unlock">Giữ để mở khóa</string>

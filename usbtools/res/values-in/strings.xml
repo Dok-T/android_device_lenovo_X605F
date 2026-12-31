@@ -35,6 +35,8 @@
     <string name="pen_size">Area</string>
     <string name="pen_multi">Multisentuh</string>
     <string name="pen_inside">Hanya di area</string>
+    <string name="pen_no_hand">Abaikan tangan</string>
+    <string name="pen_free">Bentuk bebas</string>
     <string name="lock_android">Kunci Android</string>
     <string name="lock_buttons">Kunci tombol</string>
     <string name="unlock">Tahan untuk membuka</string>

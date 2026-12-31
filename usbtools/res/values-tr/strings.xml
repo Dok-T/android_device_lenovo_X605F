@@ -35,6 +35,8 @@
     <string name="pen_size">Alan</string>
     <string name="pen_multi">Çoklu dokunma</string>
     <string name="pen_inside">Yalnızca alan içi</string>
+    <string name="pen_no_hand">Eli yok say</string>
+    <string name="pen_free">Serbest biçim</string>
     <string name="lock_android">Android\'i kilitle</string>
     <string name="lock_buttons">Düğmeleri kilitle</string>
     <string name="unlock">Kilidi açmak için basılı tutun</string>

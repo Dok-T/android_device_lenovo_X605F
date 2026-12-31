@@ -35,6 +35,8 @@
     <string name="pen_size">Zonă</string>
     <string name="pen_multi">Multitouch</string>
     <string name="pen_inside">Doar în zonă</string>
+    <string name="pen_no_hand">Ignoră mâna</string>
+    <string name="pen_free">Formă liberă</string>
     <string name="lock_android">Blochează Android</string>
     <string name="lock_buttons">Blochează butoanele</string>
     <string name="unlock">Țineți apăsat pentru deblocare</string>

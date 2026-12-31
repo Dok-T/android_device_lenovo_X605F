@@ -35,6 +35,8 @@
     <string name="pen_size">พื้นที่</string>
     <string name="pen_multi">มัลติทัช</string>
     <string name="pen_inside">เฉพาะในพื้นที่</string>
+    <string name="pen_no_hand">ไม่สนใจมือ</string>
+    <string name="pen_free">รูปทรงอิสระ</string>
     <string name="lock_android">ล็อก Android</string>
     <string name="lock_buttons">ล็อกปุ่ม</string>
     <string name="unlock">กดค้างเพื่อปลดล็อก</string>

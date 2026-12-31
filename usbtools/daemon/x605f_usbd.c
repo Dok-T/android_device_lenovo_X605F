@@ -309,6 +309,7 @@ static const uint32_t intervals[] = { 333333, 500000, 1000000 };
 
 static int client = -1;
 static int keyboard = -1, mouse = -1, pen = -1, gamepad = -1, midi = -1, media = -1;
+static struct place last_place;                     /* what the PC knows of the mouse of the graphics tablet */
 static int touchpad = -1, xbox = -1;                /* the control files of the FunctionFS */
 static uint8_t input_mode, switches;
 /* Reports that wait for the PC. A thread writes them, since FunctionFS has no write without wait */
@@ -1011,7 +1012,7 @@ static void remove_xbox(void)
     xbox = -1;
 }
 
-enum { KEYBOARD, MOUSE, OTHER, MEDIA, REPORTS };
+enum { KEYBOARD, MOUSE, OTHER, MEDIA, PLACE, REPORTS };
 static void send_report(int which, int fd, const uint8_t *data, size_t size);
 static void forget_late_reports(void);
 
@@ -1988,6 +1989,11 @@ static void close_mode(void)
         (void)!write(keyboard, none, 8);
         (void)!write(mouse, none, 5);
         (void)!write(pen, &away, sizeof(away));
+        if (last_place.buttons) {
+            /* Where it is: another place would move the pointer */
+            last_place.buttons = last_place.wheel = last_place.sideways = 0;
+            (void)!write(pen, &last_place, sizeof(last_place));
+        }
         usleep(30000);
         close(keyboard);
     }
@@ -2035,6 +2041,17 @@ static void forget_beside(void)
 /* The state that a PC which takes nothing, asleep for example, gets when it wakes up */
 static struct { int fd, error; size_t size; uint8_t data[16]; } late[REPORTS];
 
+/* The pen and the mouse of a graphics tablet share a file */
+static int is_late(int fd)
+{
+    int i;
+
+    for (i = 0; i < REPORTS; i++)
+        if (late[i].size && late[i].fd == fd)
+            return 1;
+    return 0;
+}
+
 static void send_report(int which, int fd, const uint8_t *data, size_t size)
 {
     /* Longer than a busy PC needs, so that no key gets lost. A PC that sleeps costs this only once */
@@ -2043,7 +2060,7 @@ static void send_report(int which, int fd, const uint8_t *data, size_t size)
     if (fd < 0 || size > sizeof(late->data))
         return;
     /* EAGAIN: the PC did not take the last one yet. A lost key release would repeat the key for ever */
-    while (!late[which].size) {
+    while (!is_late(fd)) {
         struct pollfd p = { fd, POLLOUT, 0 };
 
         if (write(fd, data, size) >= 0) {
@@ -2069,6 +2086,9 @@ static void send_report(int which, int fd, const uint8_t *data, size_t size)
     /* The buttons of the mouse are a state, its moves are not */
     if (which == MOUSE)
         memset(late[which].data + 1, 0, size - 1);
+    /* Neither are the turns of a wheel */
+    if (which == PLACE)
+        memset(late[which].data + offsetof(struct place, wheel), 0, size - offsetof(struct place, wheel));
 }
 
 static void forget_late_reports(void)
@@ -2112,7 +2132,8 @@ static int handle_message(void)
     case 'Z':
         memmove(data + 1, data, sizeof(struct place) - 1);
         data[0] = POINTER;
-        send_report(OTHER, pen, data, sizeof(struct place));
+        memcpy(&last_place, data, sizeof(last_place));
+        send_report(PLACE, pen, data, sizeof(struct place));
         break;
     case 'C':
         /* Pressed, then let go */
@@ -2188,7 +2209,8 @@ static void serve(void)
                               { late[0].size ? late[0].fd : -1, POLLOUT, 0 },
                               { late[1].size ? late[1].fd : -1, POLLOUT, 0 },
                               { late[2].size ? late[2].fd : -1, POLLOUT, 0 },
-                              { late[3].size ? late[3].fd : -1, POLLOUT, 0 }, { network, POLLIN, 0 } };
+                              { late[3].size ? late[3].fd : -1, POLLOUT, 0 },
+                              { late[4].size ? late[4].fd : -1, POLLOUT, 0 }, { network, POLLIN, 0 } };
         int i;
 
         if (poll(p, ARRAY_SIZE(p), 500) < 0 && errno != EINTR)

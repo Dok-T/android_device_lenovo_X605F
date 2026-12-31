@@ -35,6 +35,8 @@
     <string name="pen_size">არე</string>
     <string name="pen_multi">მულტიტაჩი</string>
     <string name="pen_inside">მხოლოდ არეში</string>
+    <string name="pen_no_hand">ხელის იგნორირება</string>
+    <string name="pen_free">თავისუფალი ფორმა</string>
     <string name="lock_android">Android-ის ჩაკეტვა</string>
     <string name="lock_buttons">ღილაკების ჩაკეტვა</string>
     <string name="unlock">გასახსნელად დააყოვნეთ</string>
