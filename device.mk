@@ -24,9 +24,9 @@ PRODUCT_SOONG_NAMESPACES += \
     hardware/google/pixel \
     vendor/qcom/opensource/usb/etc
 
-# Boot animation: the panel is 1200x1920, portrait
-TARGET_SCREEN_HEIGHT := 1920
-TARGET_SCREEN_WIDTH := 1200
+# Boot animation: the tablet starts in landscape, see ro.bootanim in system.prop
+TARGET_SCREEN_HEIGHT := 1200
+TARGET_SCREEN_WIDTH := 1920
 TARGET_BOOTANIMATION_HALF_RES := true
 
 # Device characteristics
