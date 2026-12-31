@@ -115,7 +115,7 @@ Details: [docs/usb-tools.md](docs/usb-tools.md), [docs/usb-network.md](docs/usb-
 `usbtools/` adds "USB tools" to the apps and to the connected devices of the Android settings. The tablet becomes one of these for a PC:
 
 - a keyboard and a touchpad, with the US, UK, French, German and Spanish layouts. The PC makes the gestures, as with the touchpad of a laptop. Wheel and middle click. The touchpad goes above, below or beside the keyboard, in landscape and in portrait;
-- a graphics tablet, with pressure, button and eraser;
+- a graphics tablet, with pressure, button and eraser. The area moves and changes size, and a hand may rest on the glass;
 - a USB drive that starts the PC from an ISO or IMG file. ISO files without a hard disk part are shown as a CD drive;
 - two webcams, front and back, 1280x720 or 640x480, with a microphone;
 - speakers and a microphone, without the webcams;

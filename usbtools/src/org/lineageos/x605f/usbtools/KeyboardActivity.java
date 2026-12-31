@@ -43,6 +43,10 @@ public class KeyboardActivity extends Activity
     static final String KEY_MULTI = "pen_multi_";
     /** Followed by true for the graphics tablet, which needs more room than the touchpad. */
     static final String KEY_KEYS = "keys_";
+    /** Followed by true for a game, where each touch must count at once. */
+    static final String KEY_NO_HAND = "pen_no_hand_";
+    /** Followed by w, h, x or y, and by true in portrait. */
+    static final String KEY_FRAME = "pen_frame_";
     /** Followed by true in portrait. */
     static final String KEY_PLACE = "place_";
 
@@ -51,6 +55,9 @@ public class KeyboardActivity extends Activity
     private static final int BELOW = 2;
     private static final int LEFT = 3;
     private static final String[] ARROWS = {"\u25b2", "\u25b6", "\u25bc", "\u25c0"};
+    /** The middle, then the corners. */
+    private static final String[] CORNERS = {"\u25c6", "\u25e4", "\u25e5", "\u25e2", "\u25e3"};
+    private static final float[][] PLACES = {{0.5f, 0.5f}, {0, 0}, {1, 0}, {1, 1}, {0, 1}};
 
     /** What a hand on the glass can open: the notifications, the navigation, a notification that pops up. */
     private static final int BARS = StatusBarManager.DISABLE_EXPAND | StatusBarManager.DISABLE_NOTIFICATION_ALERTS
@@ -80,6 +87,8 @@ public class KeyboardActivity extends Activity
     /** For the graphics tablet. Not kept when this screen closes, so that nobody finds it locked. */
     private boolean mAndroidLocked;
     private boolean mButtonsLocked;
+    /** The fingers move the frame of the graphics tablet. */
+    private boolean mFrameEdited;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -172,7 +181,11 @@ public class KeyboardActivity extends Activity
 
         final LinearLayout pad = createRow(true);
         add(pad, tablet ? mPen : mTouchpad, 1);
-        final LinearLayout buttons = tablet ? createPenButtons() : createMouseButtons();
+        if (tablet) {
+            setPen();
+        }
+        final LinearLayout buttons = !tablet ? createMouseButtons()
+                : mFrameEdited ? createFrameButtons() : createPenButtons();
         if (tablet && mButtonsLocked) {
             disableAll(bar);
             disableAll(buttons);
@@ -229,7 +242,10 @@ public class KeyboardActivity extends Activity
     /** One touch locks. A hand that rests must not unlock: this takes a long one. */
     private Button createButtonsLock() {
         final Button view = createChoice(mButtonsLocked ? R.string.unlock : R.string.lock_buttons, mButtonsLocked,
-                () -> mButtonsLocked = true);
+                () -> {
+                    mButtonsLocked = true;
+                    mFrameEdited = false;
+                });
         if (mButtonsLocked) {
             view.setOnClickListener(null);
             view.setOnLongClickListener(v -> {
@@ -265,6 +281,7 @@ public class KeyboardActivity extends Activity
         if (mMode != mode) {
             mMode = mode;
             lockAndroid(false);
+            mFrameEdited = false;
             UsbToolsService.start(this, mode, null);
         }
     }
@@ -283,24 +300,68 @@ public class KeyboardActivity extends Activity
         return row;
     }
 
+    private boolean isGame() {
+        return mPreferences.getBoolean(KEY_GAME, false);
+    }
+
+    private boolean isMulti(boolean game) {
+        return mPreferences.getBoolean(KEY_MULTI + game, game);
+    }
+
+    /** A hand that rests and two fingers that wait look the same: only one of both. */
+    private boolean isNoHand(boolean game) {
+        return mPreferences.getBoolean(KEY_NO_HAND + game, !isMulti(game));
+    }
+
+    /** In a game, the keyboard of the PC often clicks: this one stays on then. */
+    private boolean isMoveKept(boolean game) {
+        return game && mPreferences.getBoolean(KEY_MOVE, false);
+    }
+
+    private PenView.Frame getFrame() {
+        final PenView.Frame frame = new PenView.Frame();
+        // Before the frame could move, there were only these sizes
+        final float size = PenView.SIZES[mPreferences.getInt(KEY_SIZE, 0)] / 100f;
+        frame.width = mPreferences.getFloat(KEY_FRAME + "w" + isPortrait(), size);
+        frame.height = mPreferences.getFloat(KEY_FRAME + "h" + isPortrait(), size);
+        frame.x = mPreferences.getFloat(KEY_FRAME + "x" + isPortrait(), frame.x);
+        frame.y = mPreferences.getFloat(KEY_FRAME + "y" + isPortrait(), frame.y);
+        return frame;
+    }
+
+    private void setFrame(PenView.Frame frame) {
+        mPreferences.edit()
+                .putFloat(KEY_FRAME + "w" + isPortrait(), frame.width)
+                .putFloat(KEY_FRAME + "h" + isPortrait(), frame.height)
+                .putFloat(KEY_FRAME + "x" + isPortrait(), frame.x)
+                .putFloat(KEY_FRAME + "y" + isPortrait(), frame.y).apply();
+    }
+
+    private void setPen() {
+        final boolean game = isGame();
+        mPen.setGame(game);
+        mPen.setNoHand(isNoHand(game));
+        mPen.setMulti(isMulti(game));
+        mPen.setInsideOnly(mPreferences.getBoolean(KEY_INSIDE, true));
+        mPen.setPressure(mPreferences.getBoolean(KEY_PRESSURE, true));
+        mPen.setFrame(mPreferences.getInt(KEY_SCREEN, 0), getFrame());
+        mPen.setRubber(mRubber);
+        mPen.setHover(isMoveKept(game));
+        mPen.setButton(false);
+        mPen.setEditor(mFrameEdited ? frame -> {
+            setFrame(frame);
+            // The words of the buttons change. Not while the finger is still on its way up
+            mPage.post(this::arrange);
+        } : null);
+    }
+
     private LinearLayout createPenButtons() {
         final LinearLayout row = createRow(false);
         final boolean pressure = mPreferences.getBoolean(KEY_PRESSURE, true);
-        final int screen = mPreferences.getInt(KEY_SCREEN, 0);
-        final int size = mPreferences.getInt(KEY_SIZE, 0);
-        final boolean game = mPreferences.getBoolean(KEY_GAME, false);
-        // In a game, the keyboard of the PC often clicks: this one stays on then
-        final boolean move = game && mPreferences.getBoolean(KEY_MOVE, false);
-        final boolean multi = mPreferences.getBoolean(KEY_MULTI + game, game);
-        final boolean inside = mPreferences.getBoolean(KEY_INSIDE, true);
-        mPen.setGame(game);
-        mPen.setMulti(multi);
-        mPen.setInsideOnly(inside);
-        mPen.setPressure(pressure);
-        mPen.setShape(screen, size);
-        mPen.setRubber(mRubber);
-        mPen.setHover(move);
-        mPen.setButton(false);
+        final boolean game = isGame();
+        final boolean move = isMoveKept(game);
+        final boolean noHand = isNoHand(game);
+        final boolean multi = !noHand && isMulti(game);
         add(row, createChoice(R.string.pen_game, game, () -> set(KEY_GAME, !game)), 1);
         // One hand on these, the other one draws
         add(row, game ? createChoice(R.string.pen_move, move, () -> set(KEY_MOVE, !move))
@@ -313,17 +374,72 @@ public class KeyboardActivity extends Activity
             add(row, undo, 1);
             add(row, createChoice(R.string.pressure, pressure, () -> set(KEY_PRESSURE, !pressure)), 1);
         }
-        add(row, createChoice(R.string.pen_multi, multi, () -> set(KEY_MULTI + game, !multi)), 1);
-        add(row, createChoice(R.string.pen_inside, inside, () -> set(KEY_INSIDE, !inside)), 1);
-        final Button area = createChoice(R.string.pen_size, false, () ->
-                mPreferences.edit().putInt(KEY_SIZE, (size + 1) % PenView.SIZES.length).apply());
-        area.setText(getString(R.string.pen_size) + " " + PenView.SIZES[size] + " %");
-        add(row, area, 1);
-        final Button shape = createChoice(R.string.tablet, false, () ->
-                mPreferences.edit().putInt(KEY_SCREEN, (screen + 1) % PenView.SCREENS.length).apply());
-        shape.setText("PC " + PenView.SCREENS[screen]);
-        add(row, shape, 1);
+        add(row, createChoice(R.string.pen_no_hand, noHand, () -> set(KEY_NO_HAND + game, !noHand)), 1);
+        add(row, createChoice(R.string.pen_multi, multi, () -> {
+            set(KEY_NO_HAND + game, false);
+            set(KEY_MULTI + game, !multi);
+        }), 1);
+        add(row, createChoice(R.string.pen_size, false, () -> mFrameEdited = true), 1);
         return row;
+    }
+
+    /** What the fingers do on the frame, also for those who cannot drag it. */
+    private LinearLayout createFrameButtons() {
+        final LinearLayout row = createRow(false);
+        final PenView.Frame frame = getFrame();
+        final int screen = mPreferences.getInt(KEY_SCREEN, 0);
+        final boolean inside = mPreferences.getBoolean(KEY_INSIDE, true);
+        final int size = Math.round(frame.width * 100);
+        final Button area = createChoice(R.string.pen_size, false, () -> {
+            frame.width = frame.height = getNextSize(size) / 100f;
+            setFrame(frame);
+        });
+        area.setText(getString(R.string.pen_size) + " " + size + " %");
+        add(row, area, 1);
+        final Button shape = createChoice(R.string.pen_free, false, () -> {
+            final int next = (screen + 1) % (PenView.FREE + 1);
+            if (next == PenView.FREE) {
+                setFrame(mPen.getFreeFrame());
+            }
+            mPreferences.edit().putInt(KEY_SCREEN, next).apply();
+        });
+        if (screen != PenView.FREE) {
+            shape.setText("PC " + PenView.SCREENS[screen]);
+        }
+        add(row, shape, 1);
+        final int corner = getCorner(frame);
+        final Button place = createChoice(R.string.place, false, () -> {
+            final float[] next = PLACES[(corner + 1) % PLACES.length];
+            frame.x = next[0];
+            frame.y = next[1];
+            setFrame(frame);
+        });
+        if (corner >= 0) {
+            place.setText(getString(R.string.place) + " " + CORNERS[corner]);
+        }
+        add(row, place, 1);
+        add(row, createChoice(R.string.pen_inside, inside, () -> set(KEY_INSIDE, !inside)), 1);
+        add(row, createChoice(R.string.edit_done, true, () -> mFrameEdited = false), 1);
+        return row;
+    }
+
+    private static int getNextSize(int size) {
+        for (int smaller : PenView.SIZES) {
+            if (smaller < size) {
+                return smaller;
+            }
+        }
+        return PenView.SIZES[0];
+    }
+
+    /** -1 for a place that a finger chose. */
+    private static int getCorner(PenView.Frame frame) {
+        for (int i = 0; i < PLACES.length; i++) {
+            if (frame.x == PLACES[i][0] && frame.y == PLACES[i][1]) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     private static GradientDrawable createBackground(float density) {
@@ -469,6 +585,7 @@ public class KeyboardActivity extends Activity
             mMode = mode;
             lockAndroid(false);
             mButtonsLocked = false;
+            mFrameEdited = false;
             arrange();
         }
         mKeys.setLights(UsbToolsService.getLights());

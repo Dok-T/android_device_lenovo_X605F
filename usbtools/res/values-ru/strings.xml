@@ -35,6 +35,8 @@
     <string name="pen_size">Область</string>
     <string name="pen_multi">Мультитач</string>
     <string name="pen_inside">Только в области</string>
+    <string name="pen_no_hand">Не замечать руку</string>
+    <string name="pen_free">Свободная форма</string>
     <string name="lock_android">Заблокировать Android</string>
     <string name="lock_buttons">Заблокировать кнопки</string>
     <string name="unlock">Удерживайте для разблокировки</string>

@@ -36,6 +36,8 @@
     <string name="pen_size">Zone</string>
     <string name="pen_multi">Multitouch</string>
     <string name="pen_inside">Zone seulement</string>
+    <string name="pen_no_hand">Ignorer la main</string>
+    <string name="pen_free">Forme libre</string>
     <string name="lock_android">Bloquer Android</string>
     <string name="lock_buttons">Bloquer les boutons</string>
     <string name="unlock">Maintenir pour débloquer</string>
