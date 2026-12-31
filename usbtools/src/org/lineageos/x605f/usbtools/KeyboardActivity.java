@@ -308,9 +308,9 @@ public class KeyboardActivity extends Activity
         return mPreferences.getBoolean(KEY_MULTI + game, game);
     }
 
-    /** A hand that rests and two fingers that wait look the same: only one of both. */
+    /** A hand that rests and two fingers that wait look the same: only one of both. A game must not wait for a move. */
     private boolean isNoHand(boolean game) {
-        return mPreferences.getBoolean(KEY_NO_HAND + game, !isMulti(game));
+        return mPreferences.getBoolean(KEY_NO_HAND + game, !game && !isMulti(game));
     }
 
     /** In a game, the keyboard of the PC often clicks: this one stays on then. */
