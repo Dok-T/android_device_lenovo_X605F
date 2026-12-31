@@ -15,7 +15,7 @@ on:
         default: false
       bringup:
         type: boolean
-        description: "ROM for the first starts: ADB open without a question, SELinux only reports. Not for daily use"
+        description: "ROM for the first starts: SELinux only reports. Not for daily use"
         default: true
       goals:
         type: string
@@ -185,7 +185,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ needs.rom.outputs.sha }}
-          RELEASE_NOTE: ${{ inputs.bringup && 'For the first starts only, not for daily use. ADB is open without a question on the screen and SELinux only reports.' || '' }}
+          RELEASE_NOTE: ${{ inputs.bringup && 'For the first starts only, not for daily use. SELinux only reports.' || '' }}
         run: src/tools/ci/publish_release.sh 22.2 flash "$SHA" ota
       - uses: actions/checkout@v6
         with:

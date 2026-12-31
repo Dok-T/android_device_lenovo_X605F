@@ -4,12 +4,9 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
-# First starts of this version: ADB is open without a question on the screen and SELinux only reports. Never for daily
-# use. tools/ci/split/part.sh sets it for the builds that ask for it.
+# First starts of this version: SELinux only reports. Never for daily use. tools/ci/split/part.sh sets it for the builds
+# that ask for it. ADB always asks on the screen.
 X605F_BRINGUP := false
-ifeq ($(X605F_BRINGUP),true)
-WITH_ADB_INSECURE := true
-endif
 
 # Inherit from those products. Most specific first.
 $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit.mk)

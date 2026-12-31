@@ -12,7 +12,7 @@ inputs:
     description: What to build again after a fix
   bringup:
     required: true
-    description: '"true" for a first start: ADB open, SELinux permissive'
+    description: '"true" for a first start: SELinux permissive'
   signing-keys:
     required: true
     description: X605F_SIGNING_KEYS
