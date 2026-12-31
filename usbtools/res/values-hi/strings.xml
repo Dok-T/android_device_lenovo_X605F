@@ -35,6 +35,8 @@
     <string name="pen_size">क्षेत्र</string>
     <string name="pen_multi">मल्टी-टच</string>
     <string name="pen_inside">केवल क्षेत्र में</string>
+    <string name="pen_no_hand">हाथ अनदेखा करें</string>
+    <string name="pen_free">मुक्त आकार</string>
     <string name="lock_android">Android लॉक करें</string>
     <string name="lock_buttons">बटन लॉक करें</string>
     <string name="unlock">अनलॉक के लिए दबाए रखें</string>

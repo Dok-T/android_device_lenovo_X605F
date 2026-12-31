@@ -35,6 +35,8 @@
     <string name="pen_size">Gebied</string>
     <string name="pen_multi">Multitouch</string>
     <string name="pen_inside">Alleen in gebied</string>
+    <string name="pen_no_hand">Hand negeren</string>
+    <string name="pen_free">Vrije vorm</string>
     <string name="lock_android">Android vergrendelen</string>
     <string name="lock_buttons">Knoppen vergrendelen</string>
     <string name="unlock">Vasthouden om te ontgrendelen</string>

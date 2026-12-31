@@ -35,6 +35,8 @@
     <string name="pen_size">區域</string>
     <string name="pen_multi">多點觸控</string>
     <string name="pen_inside">僅限區域內</string>
+    <string name="pen_no_hand">忽略手掌</string>
+    <string name="pen_free">自由比例</string>
     <string name="lock_android">鎖定 Android</string>
     <string name="lock_buttons">鎖定按鈕</string>
     <string name="unlock">長按解鎖</string>

@@ -35,6 +35,8 @@
     <string name="pen_size">영역</string>
     <string name="pen_multi">멀티터치</string>
     <string name="pen_inside">영역 안에서만</string>
+    <string name="pen_no_hand">손 무시</string>
+    <string name="pen_free">자유 비율</string>
     <string name="lock_android">Android 잠금</string>
     <string name="lock_buttons">버튼 잠금</string>
     <string name="unlock">길게 눌러 잠금 해제</string>

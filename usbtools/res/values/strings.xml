@@ -36,6 +36,8 @@
     <string name="pen_size">Area</string>
     <string name="pen_multi">Multi-touch</string>
     <string name="pen_inside">Inside only</string>
+    <string name="pen_no_hand">Ignore hand</string>
+    <string name="pen_free">Free shape</string>
     <string name="lock_android">Lock Android</string>
     <string name="lock_buttons">Lock buttons</string>
     <string name="unlock">Hold to unlock</string>

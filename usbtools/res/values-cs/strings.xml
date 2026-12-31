@@ -35,6 +35,8 @@
     <string name="pen_size">Plocha</string>
     <string name="pen_multi">Více prstů</string>
     <string name="pen_inside">Jen na ploše</string>
+    <string name="pen_no_hand">Ignorovat ruku</string>
+    <string name="pen_free">Volný tvar</string>
     <string name="lock_android">Zamknout Android</string>
     <string name="lock_buttons">Zamknout tlačítka</string>
     <string name="unlock">Podržením odemknete</string>
