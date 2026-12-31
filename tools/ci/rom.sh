@@ -32,7 +32,7 @@ check() {
 	# The additions of this tree
 	unzip -Z1 "$1" > "$images/files.txt"
 	for f in SYSTEM/app/{X605FSettings/X605FSettings,X605FUsbTools/X605FUsbTools,X605FCdPlayer/X605FCdPlayer,X605FFaceUnlock/X605FFaceUnlock}.apk \
-		SYSTEM/bin/x605f_cdd SYSTEM/etc/init/{x605f_cdd,x605f-ksu-next}.rc SYSTEM/etc/ksu-next/{install.sh,KernelSU_Next.bin} \
+		SYSTEM/bin/x605f_cdd SYSTEM/etc/init/{x605f_cdd,x605f-dexopt,x605f-ksu-next}.rc SYSTEM/etc/dexopt/dexopt.sh SYSTEM/etc/ksu-next/{install.sh,KernelSU_Next.bin} \
 		VENDOR/bin/x605f_usbd VENDOR/bin/hw/vendor.lineage.health-service.default \
 		VENDOR/etc/init/{x605f_usbd,init.x605f.settings}.rc; do
 		grep -qx "$f" "$images/files.txt" || { echo "::error::$f is not in the ROM"; fail=1; }

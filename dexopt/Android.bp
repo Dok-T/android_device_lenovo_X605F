@@ -1,0 +1,18 @@
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// Compile the applications after each start, see dexopt.sh
+prebuilt_etc {
+    name: "x605f-dexopt",
+    src: "dexopt.sh",
+    filename: "dexopt.sh",
+    sub_dir: "dexopt",
+    required: ["x605f-dexopt.rc"],
+}
+
+prebuilt_etc {
+    name: "x605f-dexopt.rc",
+    src: "x605f-dexopt.rc",
+    sub_dir: "init",
+}

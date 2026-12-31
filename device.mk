@@ -283,6 +283,10 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     x605f-ksu-next
 
+# Applications compiled after each start
+PRODUCT_PACKAGES += \
+    x605f-dexopt
+
 # Light: backlight and RGB LED
 PRODUCT_PACKAGES += \
     android.hardware.light-service.x605f

@@ -42,3 +42,7 @@ ro.bootanim.set_orientation_logical_0=ORIENTATION_90
 
 # The charging screen of a tablet that is off, in landscape like the boot animation
 ro.minui.default_rotation=ROTATION_RIGHT
+
+# Compilation of applications in the background (dexopt/): four of the eight cores, the others stay free for the screen
+dalvik.vm.background-dex2oat-cpu-set=0,1,2,3
+dalvik.vm.background-dex2oat-threads=4

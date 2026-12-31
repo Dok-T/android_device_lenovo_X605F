@@ -1,0 +1,20 @@
+Date: Thu, 31 Dec 2026 22:30:00 +0000
+Subject: [PATCH] MimeMap: types of split application files
+
+Android has no type for .apkm, .apks and .xapk files, so they get
+application/octet-stream. The Files application names a type by its first
+extension: these files were all called "BIN file".
+
+These are the types that the applications which open such files declare.
+vendor.mime.types is the place that Android gives for additions.
+---
+--- a/mime/java-res/vendor.mime.types
++++ b/mime/java-res/vendor.mime.types
+@@ -39,3 +39,7 @@
+ #
+ # Add your custom mappings below this line (with no "#" at the start of the line):
+ 
++# Applications in several parts: APKMirror, SAI, APKPure
++application/vnd.android.apkm apkm
++application/vnd.android.apks apks
++application/vnd.android.xapk xapk
