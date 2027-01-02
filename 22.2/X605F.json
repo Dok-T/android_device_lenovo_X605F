@@ -1,6 +1,15 @@
 {
   "response": [
     {
+      "datetime": 1798863601,
+      "filename": "lineage-22.2-20270102-UNOFFICIAL-X605F.zip",
+      "id": "99d2e9814b1785d674f004550755fcd5a83d4ed1037aa4c9091ed82259d890e5",
+      "romtype": "UNOFFICIAL",
+      "size": 1136657377,
+      "url": "https://github.com/Dok-T/android_device_lenovo_X605F/releases/download/lineage-22.2-20270102-0420-081d1cb-k4.19/lineage-22.2-20270102-UNOFFICIAL-X605F.zip",
+      "version": "22.2"
+    },
+    {
       "datetime": 1798754955,
       "filename": "lineage-22.2-20261231-UNOFFICIAL-X605F.zip",
       "id": "6d8e2f08540aa8796043800f1c7ef70d9ffa28067bd96d8280d7782f79caf97b",
